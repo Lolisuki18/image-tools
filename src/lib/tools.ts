@@ -28,7 +28,7 @@ export const tools: Tool[] = [
     name: "Đổi định dạng ảnh",
     shortDescription: "Chuyển đổi qua lại giữa JPG, PNG, WebP.",
     icon: FileImage,
-    available: false,
+    available: true,
   },
   {
     slug: "xoa-nen-anh",

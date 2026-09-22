@@ -48,26 +48,39 @@ function withTimeout<T>(
   });
 }
 
+// `globalExecuting` is shared across every call (passed in by the caller via
+// a ref) so the concurrency limit holds even when two calls overlap in time
+// (e.g. a fresh upload while a settings-change recompress is still running) —
+// a Set local to a single call only throttled that call's own batch.
 async function runWithConcurrency<T>(
   items: T[],
   limit: number,
-  worker: (item: T) => Promise<void>
+  worker: (item: T) => Promise<void>,
+  globalExecuting: Set<Promise<void>>
 ): Promise<void> {
-  const executing = new Set<Promise<void>>();
+  const own: Promise<void>[] = [];
   for (const item of items) {
-    const p = worker(item).finally(() => executing.delete(p));
-    executing.add(p);
-    if (executing.size >= limit) {
-      await Promise.race(executing);
+    const p = worker(item).finally(() => globalExecuting.delete(p));
+    globalExecuting.add(p);
+    own.push(p);
+    if (globalExecuting.size >= limit) {
+      await Promise.race(globalExecuting);
     }
   }
-  await Promise.all(executing);
+  await Promise.all(own);
 }
 
 export function useImageCompressor() {
   const [items, setItems] = useState<CompressImageItem[]>([]);
   const itemsRef = useRef<CompressImageItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
+  const activeTasksRef = useRef<Set<Promise<void>>>(new Set());
+  // Tracks ids removed via removeItem/clearAll, updated synchronously at the
+  // moment of removal. Deliberately NOT a positive "does itemsRef contain
+  // this id" check — itemsRef only syncs via the effect below, which lags
+  // one tick behind a freshly-added item's synchronous processing kickoff,
+  // so that check would (and did) wrongly skip every brand-new item.
+  const removedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     itemsRef.current = items;
@@ -75,12 +88,22 @@ export function useImageCompressor() {
 
   const compressOne = useCallback(
     async (id: string, fileToCompress: File, quality: number, convertToWebP: boolean) => {
+      // Item may have been removed while it was still queued behind the
+      // concurrency cap.
+      if (removedIdsRef.current.has(id)) return;
+
+      // A newer call for the same id (e.g. a settings-change recompress
+      // firing while an initial upload's compression is still in flight)
+      // supersedes any still-running attempt — abort it before taking over.
+      abortControllersRef.current.get(id)?.abort();
+      const controller = new AbortController();
+      abortControllersRef.current.set(id, controller);
+      const isCurrent = () => abortControllersRef.current.get(id) === controller;
+
       try {
         const fileType = convertToWebP ? "image/webp" : undefined;
         let compressedBlob: Blob;
         try {
-          const controller = new AbortController();
-          abortControllersRef.current.set(id, controller);
           compressedBlob = await withTimeout(
             imageCompression(fileToCompress, {
               useWebWorker: true,
@@ -88,6 +111,7 @@ export function useImageCompressor() {
               maxSizeMB: 50,
               maxWidthOrHeight: MAX_WIDTH_OR_HEIGHT,
               fileType,
+              signal: controller.signal,
             }),
             COMPRESSION_TIMEOUT_MS,
             "Nén ảnh mất quá nhiều thời gian (worker bị treo)",
@@ -95,8 +119,6 @@ export function useImageCompressor() {
           );
         } catch {
           // Web worker có thể bị treo với một số file — thử lại trên main thread.
-          const controller = new AbortController();
-          abortControllersRef.current.set(id, controller);
           compressedBlob = await withTimeout(
             imageCompression(fileToCompress, {
               useWebWorker: false,
@@ -111,6 +133,11 @@ export function useImageCompressor() {
             () => controller.abort()
           );
         }
+
+        // Superseded (removed, or a newer attempt took over) while we were
+        // awaiting — drop this stale result instead of leaking a blob URL
+        // nothing will ever revoke, or clobbering the newer attempt's state.
+        if (!isCurrent()) return;
         abortControllersRef.current.delete(id);
         const compressedUrl = URL.createObjectURL(compressedBlob);
         const outputFileName = convertToWebP
@@ -118,20 +145,21 @@ export function useImageCompressor() {
           : fileToCompress.name;
 
         setItems((prev) =>
-          prev.map((item) =>
-            item.id === id
-              ? {
-                  ...item,
-                  status: "done",
-                  compressedBlob,
-                  compressedUrl,
-                  compressedSize: compressedBlob.size,
-                  outputFileName,
-                }
-              : item
-          )
+          prev.map((item) => {
+            if (item.id !== id) return item;
+            if (item.compressedUrl) URL.revokeObjectURL(item.compressedUrl);
+            return {
+              ...item,
+              status: "done",
+              compressedBlob,
+              compressedUrl,
+              compressedSize: compressedBlob.size,
+              outputFileName,
+            };
+          })
         );
       } catch (error) {
+        if (!isCurrent()) return;
         abortControllersRef.current.delete(id);
         setItems((prev) =>
           prev.map((item) =>
@@ -161,8 +189,11 @@ export function useImageCompressor() {
         )
       );
 
-      await runWithConcurrency(targets, MAX_CONCURRENT_COMPRESSIONS, ({ id, file }) =>
-        compressOne(id, file, quality, convertToWebP)
+      await runWithConcurrency(
+        targets,
+        MAX_CONCURRENT_COMPRESSIONS,
+        ({ id, file }) => compressOne(id, file, quality, convertToWebP),
+        activeTasksRef.current
       );
     },
     [compressOne]
@@ -199,6 +230,7 @@ export function useImageCompressor() {
   );
 
   const removeItem = useCallback((id: string) => {
+    removedIdsRef.current.add(id);
     abortControllersRef.current.get(id)?.abort();
     abortControllersRef.current.delete(id);
     setItems((prev) => {
@@ -216,6 +248,7 @@ export function useImageCompressor() {
     abortControllersRef.current.clear();
     setItems((prev) => {
       prev.forEach((item) => {
+        removedIdsRef.current.add(item.id);
         URL.revokeObjectURL(item.previewUrl);
         if (item.compressedUrl) URL.revokeObjectURL(item.compressedUrl);
       });

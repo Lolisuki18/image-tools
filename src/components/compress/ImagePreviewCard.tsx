@@ -11,7 +11,7 @@ type ImagePreviewCardProps = {
 
 export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardProps) {
   const reduction =
-    item.status === "done" && item.compressedSize
+    item.status === "done" && item.compressedSize !== undefined
       ? Math.max(0, Math.round((1 - item.compressedSize / item.originalSize) * 100))
       : null;
 
