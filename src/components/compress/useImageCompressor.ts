@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
 import type { CompressImageItem } from "./types";
@@ -11,55 +11,23 @@ function createId() {
 
 export function useImageCompressor() {
   const [items, setItems] = useState<CompressImageItem[]>([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const itemsRef = useRef<CompressImageItem[]>([]);
 
-  const addFiles = useCallback((files: File[]) => {
-    const newItems: CompressImageItem[] = files.map((file) => ({
-      id: createId(),
-      file,
-      previewUrl: URL.createObjectURL(file),
-      originalSize: file.size,
-      status: "pending",
-    }));
-    setItems((prev) => [...prev, ...newItems]);
-  }, []);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
-  const removeItem = useCallback((id: string) => {
-    setItems((prev) => {
-      const target = prev.find((item) => item.id === id);
-      if (target) {
-        URL.revokeObjectURL(target.previewUrl);
-        if (target.compressedUrl) URL.revokeObjectURL(target.compressedUrl);
-      }
-      return prev.filter((item) => item.id !== id);
-    });
-  }, []);
+  const compressIds = useCallback(async (ids: string[], quality: number) => {
+    if (ids.length === 0) return;
 
-  const clearAll = useCallback(() => {
-    setItems((prev) => {
-      prev.forEach((item) => {
-        URL.revokeObjectURL(item.previewUrl);
-        if (item.compressedUrl) URL.revokeObjectURL(item.compressedUrl);
-      });
-      return [];
-    });
-  }, []);
+    setItems((prev) =>
+      prev.map((item) =>
+        ids.includes(item.id) ? { ...item, status: "processing" as const } : item
+      )
+    );
 
-  const compressAll = useCallback(async (quality: number) => {
-    setIsProcessing(true);
-
-    const idsToProcess: string[] = [];
-    setItems((prev) => {
-      idsToProcess.push(...prev.map((item) => item.id));
-      return prev.map((item) => ({ ...item, status: "processing" as const }));
-    });
-
-    for (const id of idsToProcess) {
-      let fileToCompress: File | undefined;
-      setItems((prev) => {
-        fileToCompress = prev.find((item) => item.id === id)?.file;
-        return prev;
-      });
+    for (const id of ids) {
+      const fileToCompress = itemsRef.current.find((item) => item.id === id)?.file;
       if (!fileToCompress) continue;
 
       try {
@@ -98,8 +66,55 @@ export function useImageCompressor() {
         );
       }
     }
+  }, []);
 
-    setIsProcessing(false);
+  const addFiles = useCallback(
+    (files: File[], quality: number) => {
+      const newItems: CompressImageItem[] = files.map((file) => ({
+        id: createId(),
+        file,
+        previewUrl: URL.createObjectURL(file),
+        originalSize: file.size,
+        status: "pending",
+      }));
+      setItems((prev) => [...prev, ...newItems]);
+      compressIds(
+        newItems.map((item) => item.id),
+        quality
+      );
+    },
+    [compressIds]
+  );
+
+  const recompressAll = useCallback(
+    (quality: number) => {
+      compressIds(
+        itemsRef.current.map((item) => item.id),
+        quality
+      );
+    },
+    [compressIds]
+  );
+
+  const removeItem = useCallback((id: string) => {
+    setItems((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target) {
+        URL.revokeObjectURL(target.previewUrl);
+        if (target.compressedUrl) URL.revokeObjectURL(target.compressedUrl);
+      }
+      return prev.filter((item) => item.id !== id);
+    });
+  }, []);
+
+  const clearAll = useCallback(() => {
+    setItems((prev) => {
+      prev.forEach((item) => {
+        URL.revokeObjectURL(item.previewUrl);
+        if (item.compressedUrl) URL.revokeObjectURL(item.compressedUrl);
+      });
+      return [];
+    });
   }, []);
 
   const downloadAllAsZip = useCallback(async () => {
@@ -139,22 +154,22 @@ export function useImageCompressor() {
   const stats = useMemo(() => {
     const total = items.length;
     const done = items.filter((item) => item.status === "done").length;
+    const processing = items.some((item) => item.status === "processing");
     const originalTotal = items.reduce((sum, item) => sum + item.originalSize, 0);
     const compressedTotal = items.reduce(
       (sum, item) => sum + (item.compressedSize ?? 0),
       0
     );
-    return { total, done, originalTotal, compressedTotal };
+    return { total, done, processing, originalTotal, compressedTotal };
   }, [items]);
 
   return {
     items,
-    isProcessing,
     stats,
     addFiles,
     removeItem,
     clearAll,
-    compressAll,
+    recompressAll,
     downloadAllAsZip,
   };
 }
