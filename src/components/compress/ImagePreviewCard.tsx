@@ -27,7 +27,9 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-800">{item.file.name}</p>
+        <p className="truncate text-sm font-medium text-slate-800">
+          {item.outputFileName ?? item.file.name}
+        </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
           <span>{formatBytes(item.originalSize)}</span>
           {item.status === "done" && item.compressedSize !== undefined && (
@@ -60,7 +62,7 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
         {item.status === "done" && item.compressedUrl && (
           <a
             href={item.compressedUrl}
-            download={item.file.name}
+            download={item.outputFileName ?? item.file.name}
             className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
           >
             <Download size={14} />

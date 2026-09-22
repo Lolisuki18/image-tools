@@ -3,12 +3,16 @@
 type CompressionSettingsProps = {
   quality: number;
   onQualityChange: (quality: number) => void;
+  convertToWebP: boolean;
+  onConvertToWebPChange: (value: boolean) => void;
   disabled?: boolean;
 };
 
 export default function CompressionSettings({
   quality,
   onQualityChange,
+  convertToWebP,
+  onConvertToWebPChange,
   disabled,
 }: CompressionSettingsProps) {
   return (
@@ -34,6 +38,17 @@ export default function CompressionSettings({
         <span>Nén nhiều hơn</span>
         <span>Chất lượng cao hơn</span>
       </div>
+
+      <label className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          checked={convertToWebP}
+          disabled={disabled}
+          onChange={(e) => onConvertToWebPChange(e.target.checked)}
+          className="h-4 w-4 accent-blue-600 disabled:opacity-50"
+        />
+        Chuyển sang WebP để nén tốt hơn (khuyến nghị cho PNG)
+      </label>
     </div>
   );
 }

@@ -12,6 +12,7 @@ const RECOMPRESS_DEBOUNCE_MS = 450;
 
 export default function CompressionTool() {
   const [quality, setQuality] = useState(70);
+  const [convertToWebP, setConvertToWebP] = useState(false);
   const {
     items,
     stats,
@@ -29,10 +30,10 @@ export default function CompressionTool() {
       return;
     }
     const timer = setTimeout(() => {
-      recompressAll(quality);
+      recompressAll(quality, convertToWebP);
     }, RECOMPRESS_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [quality, recompressAll]);
+  }, [quality, convertToWebP, recompressAll]);
 
   const doneCount = stats.done;
   const canDownloadZip = doneCount >= 2;
@@ -43,13 +44,15 @@ export default function CompressionTool() {
 
   return (
     <div className="space-y-4">
-      <UploadZone onFilesSelected={(files) => addFiles(files, quality)} />
+      <UploadZone onFilesSelected={(files) => addFiles(files, quality, convertToWebP)} />
 
       {items.length > 0 && (
         <>
           <CompressionSettings
             quality={quality}
             onQualityChange={setQuality}
+            convertToWebP={convertToWebP}
+            onConvertToWebPChange={setConvertToWebP}
             disabled={stats.processing}
           />
 

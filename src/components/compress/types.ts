@@ -9,5 +9,6 @@ export type CompressImageItem = {
   compressedBlob?: Blob;
   compressedUrl?: string;
   compressedSize?: number;
+  outputFileName?: string;
   errorMessage?: string;
 };
