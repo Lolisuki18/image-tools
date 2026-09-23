@@ -8,6 +8,13 @@ type CompressionSettingsProps = {
   disabled?: boolean;
 };
 
+/** Returns a colour class based on quality level */
+function qualityColor(q: number) {
+  if (q <= 40) return "text-red-500";
+  if (q <= 65) return "text-amber-500";
+  return "text-success";
+}
+
 export default function CompressionSettings({
   quality,
   onQualityChange,
@@ -16,39 +23,66 @@ export default function CompressionSettings({
   disabled,
 }: CompressionSettingsProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center justify-between">
-        <label htmlFor="quality" className="text-sm font-medium text-slate-700">
-          Mức chất lượng nén
-        </label>
-        <span className="text-sm font-semibold text-blue-600">{quality}%</span>
-      </div>
-      <input
-        id="quality"
-        type="range"
-        min={10}
-        max={95}
-        step={5}
-        value={quality}
-        disabled={disabled}
-        onChange={(e) => onQualityChange(Number(e.target.value))}
-        className="mt-3 w-full accent-blue-600 disabled:opacity-50"
-      />
-      <div className="mt-1 flex justify-between text-xs text-slate-400">
-        <span>Nén nhiều hơn</span>
-        <span>Chất lượng cao hơn</span>
-      </div>
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {/* Gradient accent top */}
+      <div className="h-0.5 bg-gradient-to-r from-primary to-violet-400" />
 
-      <label className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+      <div className="p-5">
+        {/* Quality slider */}
+        <div className="flex items-center justify-between">
+          <label htmlFor="quality" className="text-sm font-semibold text-slate-700">
+            Mức chất lượng nén
+          </label>
+          <span className={`text-sm font-bold transition-colors duration-300 ${qualityColor(quality)}`}>
+            {quality}%
+          </span>
+        </div>
+
         <input
-          type="checkbox"
-          checked={convertToWebP}
+          id="quality"
+          type="range"
+          min={10}
+          max={95}
+          step={5}
+          value={quality}
           disabled={disabled}
-          onChange={(e) => onConvertToWebPChange(e.target.checked)}
-          className="h-4 w-4 accent-blue-600 disabled:opacity-50"
+          onChange={(e) => onQualityChange(Number(e.target.value))}
+          className="mt-3 w-full disabled:cursor-not-allowed disabled:opacity-50"
         />
-        Chuyển sang WebP để nén tốt hơn (khuyến nghị cho PNG)
-      </label>
+
+        <div className="mt-1.5 flex justify-between text-xs text-slate-400">
+          <span>Nén nhiều hơn</span>
+          <span>Chất lượng cao hơn</span>
+        </div>
+
+        {/* WebP toggle */}
+        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+          <div>
+            <p className="text-sm font-medium text-slate-700">
+              Chuyển sang WebP
+            </p>
+            <p className="text-xs text-slate-400">Khuyến nghị cho PNG</p>
+          </div>
+
+          {/* Custom toggle switch */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={convertToWebP}
+            disabled={disabled}
+            onClick={() => onConvertToWebPChange(!convertToWebP)}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+              convertToWebP ? "bg-primary" : "bg-slate-200"
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${
+                convertToWebP ? "translate-x-5" : "translate-x-0"
+              }`}
+            />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

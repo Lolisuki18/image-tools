@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, PackageOpen, Trash2 } from "lucide-react";
+import { Loader2, PackageOpen, Trash2, TrendingDown } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import CompressionSettings from "./CompressionSettings";
 import ImagePreviewCard from "./ImagePreviewCard";
 import { useImageCompressor } from "./useImageCompressor";
 import { formatBytes } from "@/lib/format";
+import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 
 const RECOMPRESS_DEBOUNCE_MS = 450;
 
@@ -43,7 +45,7 @@ export default function CompressionTool() {
       : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <UploadZone onFilesSelected={(files) => addFiles(files, quality, convertToWebP)} />
 
       {items.length > 0 && (
@@ -56,58 +58,59 @@ export default function CompressionTool() {
             disabled={stats.processing}
           />
 
+          {/* Action bar */}
           <div className="flex flex-wrap items-center gap-3">
             {stats.processing && (
-              <span className="inline-flex items-center gap-2 text-sm font-medium text-blue-600">
-                <Loader2 size={16} className="animate-spin" />
-                Đang tự động nén ({doneCount}/{stats.total})...
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+                <Loader2 size={15} className="animate-spin" />
+                Đang nén ({doneCount}/{stats.total})...
               </span>
             )}
 
             {canDownloadZip && (
-              <button
-                type="button"
-                onClick={downloadAllAsZip}
-                className="inline-flex items-center gap-2 rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50"
-              >
-                <PackageOpen size={16} />
+              <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
+                <PackageOpen size={15} />
                 Tải tất cả (.zip)
-              </button>
+              </Button>
             )}
 
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={clearAll}
               disabled={stats.processing}
-              className="ml-auto inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ml-auto text-slate-400 hover:text-red-500"
             >
-              <Trash2 size={16} />
+              <Trash2 size={15} />
               Xóa tất cả
-            </button>
+            </Button>
           </div>
 
+          {/* Progress bar */}
           {stats.processing && (
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-              <div
-                className="h-full bg-blue-600 transition-all"
-                style={{ width: `${(doneCount / stats.total) * 100}%` }}
-              />
+            <ProgressBar value={(doneCount / stats.total) * 100} />
+          )}
+
+          {/* Overall stats */}
+          {!stats.processing && overallReduction !== null && (
+            <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+              <TrendingDown size={18} className="shrink-0 text-success" />
+              <p className="text-sm text-slate-700">
+                Tổng dung lượng:{" "}
+                <span className="font-medium">{formatBytes(stats.originalTotal)}</span>
+                {" → "}
+                <span className="font-semibold text-slate-900">
+                  {formatBytes(stats.compressedTotal)}
+                </span>{" "}
+                <span className="font-bold text-success">
+                  (giảm {overallReduction}%)
+                </span>
+              </p>
             </div>
           )}
 
-          {!stats.processing && overallReduction !== null && (
-            <p className="text-sm text-slate-600">
-              Tổng dung lượng: {formatBytes(stats.originalTotal)} →{" "}
-              <span className="font-medium text-slate-800">
-                {formatBytes(stats.compressedTotal)}
-              </span>{" "}
-              <span className="font-medium text-green-700">
-                (giảm {overallReduction}%)
-              </span>
-            </p>
-          )}
-
-          <div className="space-y-2">
+          {/* Image list */}
+          <div className="space-y-2.5">
             {items.map((item) => (
               <ImagePreviewCard key={item.id} item={item} onRemove={removeItem} />
             ))}

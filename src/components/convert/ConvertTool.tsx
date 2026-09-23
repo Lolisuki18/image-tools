@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, PackageOpen, Trash2 } from "lucide-react";
+import { Loader2, PackageOpen, Trash2, CheckCircle2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import ConversionSettings from "./ConversionSettings";
 import ConvertPreviewCard from "./ConvertPreviewCard";
 import { useImageConverter } from "./useImageConverter";
+import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { ImageFormat } from "./types";
 
 const RECONVERT_DEBOUNCE_MS = 450;
@@ -55,7 +57,7 @@ export default function ConvertTool() {
   const canDownloadZip = doneCount >= 2;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <UploadZone
         onFilesSelected={(files) => addFiles(files, targetFormat, quality)}
         acceptedTypes={SOURCE_ACCEPTED_TYPES}
@@ -72,52 +74,53 @@ export default function ConvertTool() {
             disabled={stats.processing}
           />
 
+          {/* Action bar */}
           <div className="flex flex-wrap items-center gap-3">
             {stats.processing && (
-              <span className="inline-flex items-center gap-2 text-sm font-medium text-blue-600">
-                <Loader2 size={16} className="animate-spin" />
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+                <Loader2 size={15} className="animate-spin" />
                 Đang chuyển đổi ({doneCount}/{stats.total})...
               </span>
             )}
 
             {canDownloadZip && (
-              <button
-                type="button"
-                onClick={downloadAllAsZip}
-                className="inline-flex items-center gap-2 rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50"
-              >
-                <PackageOpen size={16} />
+              <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
+                <PackageOpen size={15} />
                 Tải tất cả (.zip)
-              </button>
+              </Button>
             )}
 
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={clearAll}
               disabled={stats.processing}
-              className="ml-auto inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ml-auto text-slate-400 hover:text-red-500"
             >
-              <Trash2 size={16} />
+              <Trash2 size={15} />
               Xóa tất cả
-            </button>
+            </Button>
           </div>
 
+          {/* Progress */}
           {stats.processing && (
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-              <div
-                className="h-full bg-blue-600 transition-all"
-                style={{ width: `${(doneCount / stats.total) * 100}%` }}
-              />
+            <ProgressBar value={(doneCount / stats.total) * 100} />
+          )}
+
+          {/* Done summary */}
+          {!stats.processing && stats.total > 0 && (
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <CheckCircle2 size={15} className="shrink-0 text-success" />
+              Đã chuyển đổi xong{" "}
+              <span className="font-semibold text-slate-800">
+                {doneCount}/{stats.total}
+              </span>{" "}
+              ảnh.
             </div>
           )}
 
-          {!stats.processing && stats.total > 0 && (
-            <p className="text-sm text-slate-600">
-              Đã chuyển đổi xong {doneCount}/{stats.total} ảnh.
-            </p>
-          )}
-
-          <div className="space-y-2">
+          {/* Image list */}
+          <div className="space-y-2.5">
             {items.map((item) => (
               <ConvertPreviewCard key={item.id} item={item} onRemove={removeItem} />
             ))}

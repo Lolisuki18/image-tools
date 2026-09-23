@@ -1,28 +1,42 @@
 import Link from "next/link";
 import type { Tool } from "@/lib/tools";
+import { Badge } from "@/components/ui/Badge";
 
 export default function ToolCard({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
 
-  const content = (
+  const inner = (
     <>
-      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white">
+      {/* Icon */}
+      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-violet-100 text-primary transition-all duration-200 group-hover:from-primary group-hover:to-primary-dark group-hover:text-white group-hover:shadow-md">
         <Icon size={22} />
       </span>
-      <h3 className="mt-4 font-semibold text-slate-900">{tool.name}</h3>
-      <p className="mt-1 text-sm text-slate-500">{tool.shortDescription}</p>
+
+      <div className="mt-4 flex-1">
+        <h3 className="font-semibold text-slate-900">{tool.name}</h3>
+        <p className="mt-1 text-sm text-slate-500">{tool.shortDescription}</p>
+      </div>
+
       {!tool.available && (
-        <span className="mt-3 inline-block w-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
-          Sắp ra mắt
-        </span>
+        <div className="mt-3">
+          <Badge variant="default" className="animate-pulse">
+            🕐 Sắp ra mắt
+          </Badge>
+        </div>
+      )}
+
+      {tool.available && (
+        <p className="mt-3 flex items-center gap-1 text-xs font-medium text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          Dùng ngay →
+        </p>
       )}
     </>
   );
 
   if (!tool.available) {
     return (
-      <div className="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 opacity-70">
-        {content}
+      <div className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 opacity-60">
+        {inner}
       </div>
     );
   }
@@ -30,9 +44,14 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link
       href={`/${tool.slug}`}
-      className="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
     >
-      {content}
+      {/* Top accent bar */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary to-violet-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+      />
+      {inner}
     </Link>
   );
 }

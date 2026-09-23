@@ -1,21 +1,42 @@
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>
-          © {year} Hub Xử Lý Ảnh. Mọi công cụ chạy trực tiếp trên trình duyệt của bạn.
-        </p>
-        <div className="flex gap-4">
-          <Link href="/gioi-thieu" className="hover:text-blue-600">
-            Giới thiệu
-          </Link>
-          <Link href="/chinh-sach-bao-mat" className="hover:text-blue-600">
-            Chính sách bảo mật
-          </Link>
+    <footer className="mt-auto border-t border-slate-200 bg-white">
+      {/* Gradient accent line */}
+      <div className="h-0.5 bg-gradient-to-r from-primary via-violet-400 to-primary-dark" />
+
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Brand + privacy badge */}
+          <div className="flex flex-col gap-1.5">
+            <p className="text-sm font-semibold text-slate-700">
+              © {year} Hub Xử Lý Ảnh
+            </p>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 text-xs font-medium text-primary">
+              <ShieldCheck size={12} />
+              100% xử lý trên trình duyệt — ảnh không rời khỏi thiết bị của bạn
+            </span>
+          </div>
+
+          {/* Links */}
+          <div className="flex gap-5 text-sm text-slate-500">
+            <Link
+              href="/gioi-thieu"
+              className="transition-colors hover:text-primary"
+            >
+              Giới thiệu
+            </Link>
+            <Link
+              href="/chinh-sach-bao-mat"
+              className="transition-colors hover:text-primary"
+            >
+              Chính sách bảo mật
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

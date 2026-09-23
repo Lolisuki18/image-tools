@@ -1,7 +1,9 @@
 "use client";
 
-import { Download, Loader2, Trash2, TriangleAlert } from "lucide-react";
+import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2 } from "lucide-react";
 import { formatBytes } from "@/lib/format";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import type { ConvertImageItem } from "./types";
 
 type ConvertPreviewCardProps = {
@@ -15,69 +17,86 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
       ? Math.round(((item.convertedSize - item.originalSize) / item.originalSize) * 100)
       : null;
 
+  const isOutputPNG = item.outputFileName?.endsWith(".png");
+
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-3">
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-        {/* eslint-disable-next-line @next/next/no-img-element -- blob URL thumbnail, no benefit from next/image optimization */}
+    <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
+      {/* Thumbnail */}
+      <div
+        className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 ${isOutputPNG ? "bg-checkerboard" : "bg-slate-100"}`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- blob URL thumbnail */}
         <img
           src={item.previewUrl}
           alt={item.file.name}
           className="h-full w-full object-cover"
         />
+        {item.status === "done" && (
+          <span className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            <CheckCircle2 size={11} />
+          </span>
+        )}
       </div>
 
+      {/* Info */}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-800">
+        <p className="truncate text-sm font-semibold text-slate-800">
           {item.outputFileName ?? item.file.name}
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-          <span>{formatBytes(item.originalSize)}</span>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-xs text-slate-400">{formatBytes(item.originalSize)}</span>
+
           {item.status === "done" && item.convertedSize !== undefined && (
             <>
-              <span>→</span>
-              <span className="font-medium text-slate-700">
+              <span className="text-xs text-slate-300">→</span>
+              <span className="text-xs font-medium text-slate-700">
                 {formatBytes(item.convertedSize)}
               </span>
               {sizeDeltaPercent !== null && (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
-                  {sizeDeltaPercent > 0 ? "+" : ""}
-                  {sizeDeltaPercent}%
-                </span>
+                <Badge variant={sizeDeltaPercent <= 0 ? "success" : "warning"}>
+                  {sizeDeltaPercent > 0 ? "+" : ""}{sizeDeltaPercent}%
+                </Badge>
               )}
             </>
           )}
+
           {item.status === "processing" && (
-            <span className="flex items-center gap-1 text-blue-600">
-              <Loader2 size={12} className="animate-spin" /> Đang chuyển đổi...
+            <span className="flex items-center gap-1 text-xs text-primary">
+              <Loader2 size={11} className="animate-spin" />
+              Đang chuyển đổi...
             </span>
           )}
+
           {item.status === "error" && (
-            <span className="flex items-center gap-1 text-red-600">
-              <TriangleAlert size={12} /> {item.errorMessage ?? "Lỗi khi chuyển đổi"}
+            <span className="flex items-center gap-1 text-xs text-red-500">
+              <TriangleAlert size={11} />
+              {item.errorMessage ?? "Lỗi khi chuyển đổi"}
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      {/* Actions */}
+      <div className="flex shrink-0 items-center gap-1.5">
         {item.status === "done" && item.convertedUrl && (
           <a
             href={item.convertedUrl}
             download={item.outputFileName ?? item.file.name}
-            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
           >
-            <Download size={14} />
+            <Download size={13} />
             Tải về
           </a>
         )}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => onRemove(item.id)}
-          className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+          className="p-1.5 text-slate-400 hover:text-red-500"
           aria-label="Xóa ảnh"
         >
-          <Trash2 size={16} />
-        </button>
+          <Trash2 size={15} />
+        </Button>
       </div>
     </div>
   );
