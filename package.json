@@ -11,6 +11,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@imgly/background-removal": "^1.7.0",
     "browser-image-compression": "^2.0.2",
     "jszip": "^3.10.2",
     "lucide-react": "^1.45.0",

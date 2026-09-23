@@ -35,7 +35,7 @@ export const tools: Tool[] = [
     name: "Xóa nền ảnh",
     shortDescription: "Tự động xóa phông nền ảnh chỉ với một cú nhấp.",
     icon: Eraser,
-    available: false,
+    available: true,
   },
   {
     slug: "tao-qr-code",
