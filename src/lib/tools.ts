@@ -49,7 +49,7 @@ export const tools: Tool[] = [
     name: "Ghép PDF",
     shortDescription: "Gộp, xoay, cắt trang PDF ngay trên trình duyệt.",
     icon: FileStack,
-    available: false,
+    available: true,
   },
 ];
 

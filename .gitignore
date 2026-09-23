@@ -43,3 +43,6 @@ next-env.d.ts
 # project docs/plan (not part of the deployed site)
 docs
 .claude
+
+# copied from node_modules/pdfjs-dist at predev/prebuild — see scripts/copy-pdf-worker.mjs
+/public/pdfjs
