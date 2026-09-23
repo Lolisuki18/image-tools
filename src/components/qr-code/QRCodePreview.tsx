@@ -1,0 +1,237 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { QRStyleOptions } from "./types";
+import { renderQRCodeToCanvas } from "@/lib/qr/qr-canvas";
+import { generateQRCodeSVG } from "@/lib/qr/qr-svg";
+import { checkQRContrast } from "@/lib/qr/contrast";
+import {
+  Download,
+  Copy,
+  Check,
+  TriangleAlert,
+  FileCode2,
+  Sparkles,
+} from "lucide-react";
+import { Button } from "@/components/ui/Button";
+
+type QRCodePreviewProps = {
+  qrData: string;
+  options: QRStyleOptions;
+  titleHint?: string;
+};
+
+export default function QRCodePreview({ qrData, options, titleHint }: QRCodePreviewProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [resolution, setResolution] = useState<number>(1024);
+  const [isCopied, setIsCopied] = useState(false);
+
+  // Kiểm tra độ tương phản
+  const contrastResult = checkQRContrast(
+    options.foregroundColor,
+    options.backgroundColor,
+    options.transparentBackground,
+  );
+
+  // Vẽ Canvas mỗi khi qrData hoặc options thay đổi
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    if (!qrData.trim()) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    renderQRCodeToCanvas(canvas, qrData, options, 600).catch((err) =>
+      console.error("Render QR Canvas error:", err),
+    );
+  }, [qrData, options]);
+
+  // Tải ảnh PNG chất lượng cao
+  const handleDownloadPNG = async () => {
+    if (!qrData.trim()) return;
+
+    // Tạo canvas off-screen để render đúng độ phân giải đã chọn
+    const offscreenCanvas = document.createElement("canvas");
+    await renderQRCodeToCanvas(offscreenCanvas, qrData, options, resolution);
+
+    offscreenCanvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `qrcode_${Date.now()}_${resolution}x${resolution}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }, "image/png");
+  };
+
+  // Tải file SVG vector
+  const handleDownloadSVG = () => {
+    if (!qrData.trim()) return;
+
+    const svgString = generateQRCodeSVG(qrData, options, 512);
+    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `qrcode_${Date.now()}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Sao chép ảnh vào Clipboard
+  const handleCopyToClipboard = async () => {
+    if (!qrData.trim()) return;
+
+    try {
+      const offscreenCanvas = document.createElement("canvas");
+      // Clipboard paste thường dùng chuẩn 512px
+      await renderQRCodeToCanvas(offscreenCanvas, qrData, options, 512);
+
+      offscreenCanvas.toBlob(async (blob) => {
+        if (!blob) return;
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob }),
+          ]);
+          setIsCopied(true);
+          setTimeout(() => setIsCopied(false), 2500);
+        } catch (err) {
+          console.error("Clipboard write error:", err);
+        }
+      }, "image/png");
+    } catch (err) {
+      console.error("Copy error:", err);
+    }
+  };
+
+  const hasData = Boolean(qrData.trim());
+
+  return (
+    <div className="space-y-4">
+      {/* Khung Card Preview */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="h-0.5 bg-gradient-to-r from-primary to-violet-500" />
+
+        <div className="p-5 flex flex-col items-center justify-center">
+          {/* Vùng hiển thị Canvas */}
+          <div
+            className={`relative flex items-center justify-center rounded-2xl p-4 transition-all duration-300 ${
+              options.transparentBackground ? "bg-checkerboard" : "bg-slate-50/70"
+            }`}
+          >
+            <canvas
+              ref={canvasRef}
+              className={`max-h-[300px] max-w-[300px] w-full h-auto aspect-square object-contain rounded-xl transition-opacity duration-200 ${
+                hasData ? "opacity-100 shadow-sm" : "opacity-0"
+              }`}
+            />
+
+            {!hasData && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-slate-400">
+                <Sparkles size={36} className="text-slate-300 mb-2 animate-pulse" />
+                <p className="text-sm font-semibold text-slate-600">Chưa có dữ liệu</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Nhập thông tin bên trái để xem trước mã QR trực tiếp tại đây.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {titleHint && hasData && (
+            <p className="mt-3 text-center text-xs font-medium text-slate-500 max-w-[280px] truncate">
+              {titleHint}
+            </p>
+          )}
+
+          {/* Cảnh báo độ tương phản / Inverted QR */}
+          {hasData && contrastResult.warningMessage && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-left text-xs text-amber-800">
+              <TriangleAlert size={16} className="shrink-0 text-amber-600 mt-0.5" />
+              <span>{contrastResult.warningMessage}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Khung Tùy chọn Xuất File */}
+        <div className="border-t border-slate-100 bg-slate-50/70 p-4 space-y-3">
+          <div className="flex items-center justify-between text-xs text-slate-600">
+            <span className="font-semibold">Độ phân giải tải ảnh (PNG):</span>
+            <div className="flex items-center gap-1.5">
+              {[
+                { size: 512, label: "512px" },
+                { size: 1024, label: "1024px (HD)" },
+                { size: 2048, label: "2048px (In)" },
+              ].map((res) => (
+                <button
+                  key={res.size}
+                  type="button"
+                  onClick={() => setResolution(res.size)}
+                  className={`rounded-lg px-2 py-1 font-medium transition-all ${
+                    resolution === res.size
+                      ? "bg-primary text-white shadow-sm"
+                      : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  {res.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {/* Tải PNG */}
+            <Button
+              variant="primary"
+              size="md"
+              disabled={!hasData}
+              onClick={handleDownloadPNG}
+              className="flex-1 justify-center gap-1.5"
+            >
+              <Download size={15} />
+              Tải ảnh PNG
+            </Button>
+
+            {/* Tải SVG */}
+            <Button
+              variant="secondary"
+              size="md"
+              disabled={!hasData}
+              onClick={handleDownloadSVG}
+              className="justify-center gap-1.5"
+              title="File vector SVG không bị vỡ nét khi phóng to in ấn"
+            >
+              <FileCode2 size={15} />
+              Tải SVG
+            </Button>
+
+            {/* Sao chép Clipboard */}
+            <Button
+              variant="ghost"
+              size="md"
+              disabled={!hasData}
+              onClick={handleCopyToClipboard}
+              className="justify-center gap-1.5"
+              title="Sao chép ảnh vào bộ nhớ tạm"
+            >
+              {isCopied ? (
+                <>
+                  <Check size={15} className="text-emerald-600" />
+                  <span className="text-emerald-600 font-semibold">Đã chép!</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={15} />
+                  <span>Chép</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -42,7 +42,7 @@ export const tools: Tool[] = [
     name: "Tạo QR Code",
     shortDescription: "Tạo mã QR nhanh từ văn bản hoặc đường dẫn.",
     icon: QrCode,
-    available: false,
+    available: true,
   },
   {
     slug: "ghep-pdf",

@@ -1,0 +1,28 @@
+import type { BankInfo } from "@/components/qr-code/types";
+
+export const VIETNAM_BANKS: BankInfo[] = [
+  { bin: "970436", shortName: "Vietcombank", name: "Ngân hàng Ngoại Thương Việt Nam" },
+  { bin: "970422", shortName: "MBBank", name: "Ngân hàng Quân Đội" },
+  { bin: "970407", shortName: "Techcombank", name: "Ngân hàng Kỹ Thương Việt Nam" },
+  { bin: "970432", shortName: "VPBank", name: "Ngân hàng Việt Nam Thịnh Vượng" },
+  { bin: "970416", shortName: "ACB", name: "Ngân hàng Á Châu" },
+  { bin: "970418", shortName: "BIDV", name: "Ngân hàng Đầu tư và Phát triển Việt Nam" },
+  { bin: "970415", shortName: "VietinBank", name: "Ngân hàng Công Thương Việt Nam" },
+  { bin: "970423", shortName: "TPBank", name: "Ngân hàng Tiên Phong" },
+  { bin: "970405", shortName: "Agribank", name: "Ngân hàng Nông nghiệp & PT Nông thôn" },
+  { bin: "970403", shortName: "Sacombank", name: "Ngân hàng Sài Gòn Thương Tín" },
+  { bin: "970441", shortName: "VIB", name: "Ngân hàng Quốc tế Việt Nam" },
+  { bin: "970437", shortName: "HDBank", name: "Ngân hàng Phát triển TP.HCM" },
+  { bin: "970448", shortName: "OCB", name: "Ngân hàng Phương Đông" },
+  { bin: "970426", shortName: "MSB", name: "Ngân hàng Hàng Hải" },
+  { bin: "970443", shortName: "SHB", name: "Ngân hàng Sài Gòn - Hà Nội" },
+  { bin: "970440", shortName: "SeABank", name: "Ngân hàng Đông Nam Á" },
+  { bin: "970431", shortName: "Eximbank", name: "Ngân hàng Xuất Nhập Khẩu" },
+  { bin: "970449", shortName: "LPBank", name: "Ngân hàng Lộc Phát Việt Nam" },
+  { bin: "546034", shortName: "Cake by VPBank", name: "Ngân hàng số Cake by VPBank" },
+  { bin: "963388", shortName: "Timo", name: "Ngân hàng số Timo by BVBank" },
+  { bin: "970428", shortName: "NamABank", name: "Ngân hàng Nam Á" },
+  { bin: "970409", shortName: "BacABank", name: "Ngân hàng Bắc Á" },
+  { bin: "970412", shortName: "PVcomBank", name: "Ngân hàng Đại Chúng Việt Nam" },
+  { bin: "970452", shortName: "KienlongBank", name: "Ngân hàng Kiên Long" },
+];
