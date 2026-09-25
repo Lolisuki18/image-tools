@@ -4,6 +4,8 @@ import {
   Eraser,
   QrCode,
   FileStack,
+  Crop,
+  Stamp,
   type LucideIcon,
 } from "lucide-react";
 
@@ -49,6 +51,20 @@ export const tools: Tool[] = [
     name: "Ghép PDF",
     shortDescription: "Gộp, xoay, cắt trang PDF ngay trên trình duyệt.",
     icon: FileStack,
+    available: true,
+  },
+  {
+    slug: "cat-thu-nho-anh",
+    name: "Crop & Resize ảnh",
+    shortDescription: "Cắt ảnh theo tỷ lệ 16:9, 1:1, 4:3 hoặc thu nhỏ kích thước.",
+    icon: Crop,
+    available: true,
+  },
+  {
+    slug: "dong-dau-anh",
+    name: "Đóng dấu ảnh (Watermark)",
+    shortDescription: "Đóng logo hoặc chữ chìm lên hàng loạt ảnh, xuất file ZIP.",
+    icon: Stamp,
     available: true,
   },
 ];

@@ -1,3 +1,5 @@
+import { isImageBitmap, loadDrawable, throwIfAborted } from "./imageLoader";
+
 export type ImageFormat = "jpeg" | "png" | "webp";
 
 const MIME_TYPE: Record<ImageFormat, string> = {
@@ -11,38 +13,6 @@ export const FORMAT_EXTENSION: Record<ImageFormat, string> = {
   png: "png",
   webp: "webp",
 };
-
-type Drawable = ImageBitmap | HTMLImageElement;
-
-function isImageBitmap(drawable: Drawable): drawable is ImageBitmap {
-  return typeof ImageBitmap !== "undefined" && drawable instanceof ImageBitmap;
-}
-
-function throwIfAborted(signal?: AbortSignal) {
-  if (signal?.aborted) {
-    throw new DOMException("Aborted", "AbortError");
-  }
-}
-
-async function loadDrawable(file: File): Promise<Drawable> {
-  try {
-    return await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    // createImageBitmap can fail on some codecs/color spaces (notably in
-    // Safari). Retrying it would likely fail identically, so fall back to
-    // an <img> element instead — browsers already auto-apply EXIF
-    // orientation to <img>, so no extra option is needed here.
-    const url = URL.createObjectURL(file);
-    try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      return img;
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-}
 
 export async function convertImageToFormat(
   file: File,

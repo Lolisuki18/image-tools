@@ -100,6 +100,13 @@ export default function ChinhSachBaoMatPage() {
           thị quảng cáo, hoàn toàn tách biệt khỏi việc xử lý ảnh/PDF vốn diễn
           ra offline trong trình duyệt của bạn.
         </p>
+        <p className="text-slate-600">
+          Nếu bạn mở nút &ldquo;Ủng hộ&rdquo; ở footer, mã QR chuyển khoản
+          được tải trực tiếp từ dịch vụ VietQR — thao tác này gửi yêu cầu tới
+          máy chủ của VietQR (bao gồm địa chỉ IP của bạn) giống như tải bất kỳ
+          hình ảnh nào từ một trang khác. Chúng tôi không lưu lại thông tin
+          giao dịch chuyển khoản của bạn.
+        </p>
       </section>
 
       <section className="mt-8 space-y-3">

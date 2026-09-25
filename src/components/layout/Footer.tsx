@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import DonateButton from "@/components/DonateButton";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -36,6 +37,7 @@ export default function Footer() {
             >
               Chính sách bảo mật
             </Link>
+            <DonateButton />
           </div>
         </div>
       </div>
