@@ -18,9 +18,9 @@ const faqs = [
       "Không. Việc làm mờ/che diễn ra hoàn toàn trên trình duyệt của bạn — đây là điều quan trọng vì ảnh bạn xử lý ở đây thường chứa thông tin nhạy cảm (số tài khoản, CCCD, tên, số tiền...).",
   },
   {
-    question: "Nên chọn \"Làm mờ\" hay \"Pixelate\"?",
+    question: "Nên chọn \"Làm mờ\", \"Pixelate\" hay \"Che đặc\"?",
     answer:
-      "Cả hai đều che kín nội dung gốc và không thể khôi phục lại từ ảnh xuất ra; \"Pixelate\" tạo hiệu ứng ô vuông rõ ràng thường dùng cho ảnh chụp màn hình, còn \"Làm mờ\" cho cảm giác tự nhiên hơn với ảnh chụp thực tế.",
+      "Với thông tin thật sự quan trọng (số thẻ, số CCCD, mã OTP...), hãy dùng \"Che đặc\" — phủ kín bằng khối màu đặc nên không thể khôi phục lại nội dung gốc bằng bất kỳ cách nào. \"Làm mờ\"/\"Pixelate\" chỉ nên dùng cho mục đích thẩm mỹ hoặc thông tin ít nhạy cảm hơn: ở mức độ nhẹ, nhất là với khung chọn nhỏ hoặc chữ số tương phản cao, vẫn có thể còn sót lại hình dạng lờ mờ — nên chọn mức \"Mạnh\" hoặc tăng kích thước khung nếu vẫn dùng 2 hiệu ứng này.",
   },
   {
     question: "Tôi có thể che nhiều vùng trên cùng một ảnh không?",
@@ -94,7 +94,7 @@ export default function CheMoAnhPage() {
         <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
           <li>Tải lên 1 ảnh (JPG, PNG hoặc WebP).</li>
           <li>Kéo khung chữ nhật lên từng vùng cần che (có thể kéo nhiều khung).</li>
-          <li>Chọn hiệu ứng &ldquo;Làm mờ&rdquo; hoặc &ldquo;Pixelate&rdquo; và mức độ mong muốn.</li>
+          <li>Chọn hiệu ứng &ldquo;Làm mờ&rdquo;, &ldquo;Pixelate&rdquo; hoặc &ldquo;Che đặc&rdquo; (khuyên dùng cho thông tin quan trọng) và mức độ mong muốn.</li>
           <li>Nhấn &ldquo;Áp dụng &amp; Xuất ảnh&rdquo; rồi tải kết quả về.</li>
         </ol>
       </section>

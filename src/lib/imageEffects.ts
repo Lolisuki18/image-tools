@@ -4,13 +4,15 @@ import { type Drawable, loadDrawable, throwIfAborted, getDrawableSize, closeDraw
 
 /** Tọa độ tự nhiên (natural px) của ảnh gốc — không phải px hiển thị. */
 export type CensorRectPx = { x: number; y: number; width: number; height: number };
-export type CensorEffectKind = "blur" | "pixelate";
+export type CensorEffectKind = "blur" | "pixelate" | "solid";
 export type CensorIntensity = "light" | "medium" | "strong";
 export type CensorEffect = { kind: CensorEffectKind; intensity: CensorIntensity };
 
 const BLUR_RATIO: Record<CensorIntensity, number> = { light: 0.06, medium: 0.12, strong: 0.22 };
 // Càng ít block càng thô (pixelate mạnh hơn).
 const PIXELATE_BLOCKS: Record<CensorIntensity, number> = { light: 24, medium: 12, strong: 6 };
+// Màu khối che đặc — không có "mức độ", luôn che kín 100% nội dung bên dưới.
+const SOLID_FILL_COLOR = "#111827";
 
 /** Pure/đồng bộ — vẽ lên context đã có sẵn ảnh nét gốc. Dùng chung cho cả live
  * preview canvas lẫn pipeline export blob, đảm bảo preview không lệch export. */
@@ -59,6 +61,12 @@ export function paintCensorRects(
         srcW,
         srcH
       );
+    } else if (effect.kind === "solid") {
+      // Che kín hoàn toàn bằng khối màu đặc — không thể khôi phục lại nội
+      // dung gốc bên dưới bằng bất kỳ thuật toán khử nhiễu/giải mờ nào, khác
+      // với blur/pixelate vốn vẫn giữ lại phần nào thông tin gốc.
+      ctx.fillStyle = SOLID_FILL_COLOR;
+      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
     } else {
       const blocks = PIXELATE_BLOCKS[effect.intensity];
       const cols = Math.max(1, Math.round((rect.width / shorterSide) * blocks));

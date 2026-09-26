@@ -211,7 +211,7 @@ export default function CensorBlurTool() {
         <div className="flex items-center gap-2">
           <p className="text-sm font-semibold text-slate-700">Hiệu ứng:</p>
           <div className="flex gap-1.5">
-            {(["blur", "pixelate"] as const).map((kind) => (
+            {(["blur", "pixelate", "solid"] as const).map((kind) => (
               <button
                 key={kind}
                 type="button"
@@ -223,32 +223,34 @@ export default function CensorBlurTool() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                {kind === "blur" ? "Làm mờ" : "Pixelate"}
+                {kind === "blur" ? "Làm mờ" : kind === "pixelate" ? "Pixelate" : "Che đặc"}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-slate-700">Mức độ:</p>
-          <div className="flex gap-1.5">
-            {INTENSITY_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setEffect((prev) => ({ ...prev, intensity: opt.value }))}
-                disabled={status === "exporting"}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                  effect.intensity === opt.value
-                    ? "bg-primary text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+        {effect.kind !== "solid" && (
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-semibold text-slate-700">Mức độ:</p>
+            <div className="flex gap-1.5">
+              {INTENSITY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setEffect((prev) => ({ ...prev, intensity: opt.value }))}
+                  disabled={status === "exporting"}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                    effect.intensity === opt.value
+                      ? "bg-primary text-white shadow-sm"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <Button
           variant="ghost"
