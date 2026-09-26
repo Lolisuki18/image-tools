@@ -105,7 +105,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
 
   if (!tool.available) {
     return (
-      <div className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-5 opacity-55 dark:border-slate-800 dark:bg-[#111726]">
+      <div className="group relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 opacity-55 dark:border-slate-800 dark:bg-[#111726]">
         {inner}
       </div>
     );
@@ -117,7 +117,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link
       href={`/${tool.slug}`}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] ${glow}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] ${glow}`}
     >
       {/* Nền pattern chấm mờ — chỉ hiện rõ khi hover, tạo chiều sâu nhẹ nhàng */}
       <span
