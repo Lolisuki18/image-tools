@@ -22,6 +22,11 @@ export function paintCensorRects(
   rects: CensorRectPx[],
   effect: CensorEffect
 ): void {
+  if (canvasWidth <= 0 || canvasHeight <= 0) return;
+  const { width: drawW, height: drawH } = getDrawableSize(drawable);
+  const scaleX = drawW > 0 ? drawW / canvasWidth : 1;
+  const scaleY = drawH > 0 ? drawH / canvasHeight : 1;
+
   for (const rect of rects) {
     if (rect.width <= 0 || rect.height <= 0) continue;
     const shorterSide = Math.min(rect.width, rect.height);
@@ -43,7 +48,17 @@ export function paintCensorRects(
       const srcW = Math.min(canvasWidth, rect.x + rect.width + padding) - srcX;
       const srcH = Math.min(canvasHeight, rect.y + rect.height + padding) - srcY;
       ctx.filter = `blur(${blurPx}px)`;
-      ctx.drawImage(drawable, srcX, srcY, srcW, srcH, srcX, srcY, srcW, srcH);
+      ctx.drawImage(
+        drawable,
+        srcX * scaleX,
+        srcY * scaleY,
+        srcW * scaleX,
+        srcH * scaleY,
+        srcX,
+        srcY,
+        srcW,
+        srcH
+      );
     } else {
       const blocks = PIXELATE_BLOCKS[effect.intensity];
       const cols = Math.max(1, Math.round((rect.width / shorterSide) * blocks));
@@ -53,7 +68,17 @@ export function paintCensorRects(
       tiny.height = rows;
       const tinyCtx = tiny.getContext("2d");
       if (tinyCtx) {
-        tinyCtx.drawImage(drawable, rect.x, rect.y, rect.width, rect.height, 0, 0, cols, rows); // downscale
+        tinyCtx.drawImage(
+          drawable,
+          rect.x * scaleX,
+          rect.y * scaleY,
+          rect.width * scaleX,
+          rect.height * scaleY,
+          0,
+          0,
+          cols,
+          rows
+        ); // downscale
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(tiny, 0, 0, cols, rows, rect.x, rect.y, rect.width, rect.height); // upscale, vỡ khối
       }
