@@ -23,14 +23,14 @@ export default function CompressionSettings({
   disabled,
 }: CompressionSettingsProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm">
       {/* Gradient accent top */}
-      <div className="h-0.5 bg-gradient-to-r from-primary to-sky-400" />
+      <div className="h-0.5 bg-gradient-to-r from-primary via-indigo-400 to-sky-400" />
 
       <div className="p-5">
         {/* Quality slider */}
         <div className="flex items-center justify-between">
-          <label htmlFor="quality" className="text-sm font-semibold text-slate-700">
+          <label htmlFor="quality" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
             Mức chất lượng nén
           </label>
           <span className={`text-sm font-bold transition-colors duration-300 ${qualityColor(quality)}`}>
@@ -47,21 +47,24 @@ export default function CompressionSettings({
           value={quality}
           disabled={disabled}
           onChange={(e) => onQualityChange(Number(e.target.value))}
+          style={{
+            "--range-progress": `${((quality - 10) / (95 - 10)) * 100}%`,
+          } as React.CSSProperties}
           className="mt-3 w-full disabled:cursor-not-allowed disabled:opacity-50"
         />
 
-        <div className="mt-1.5 flex justify-between text-xs text-slate-400">
+        <div className="mt-1.5 flex justify-between text-xs text-slate-400 dark:text-slate-500">
           <span>Nén nhiều hơn</span>
           <span>Chất lượng cao hơn</span>
         </div>
 
         {/* WebP toggle */}
-        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+        <div className="mt-5 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 pt-4">
           <div>
-            <p className="text-sm font-medium text-slate-700">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
               Chuyển sang WebP
             </p>
-            <p className="text-xs text-slate-400">Khuyến nghị cho PNG</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500">Khuyến nghị cho PNG</p>
           </div>
 
           {/* Custom toggle switch */}
@@ -72,7 +75,7 @@ export default function CompressionSettings({
             disabled={disabled}
             onClick={() => onConvertToWebPChange(!convertToWebP)}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-              convertToWebP ? "bg-primary" : "bg-slate-200"
+              convertToWebP ? "bg-primary" : "bg-slate-200 dark:bg-slate-800"
             }`}
           >
             <span

@@ -32,6 +32,7 @@
 :root {
   --color-surface: #f8fafc;
   --color-card:    #ffffff;
+  --range-track-bg: #e2e8f0;
 }
 
 .dark {
@@ -39,6 +40,7 @@
   --color-card:    #111726;
   --color-primary-light: rgba(99, 102, 241, 0.18);
   --color-accent-light:  rgba(245, 158, 11, 0.18);
+  --range-track-bg: #1e293b;
 }
 
 /* ─── Base Styles ─────────────────────────────────────────────────────────── */
@@ -348,20 +350,21 @@ code, kbd, samp, pre {
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  background: transparent;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-primary) var(--range-progress, 0%),
+    var(--range-track-bg, #e2e8f0) var(--range-progress, 0%)
+  );
+  outline: none;
   cursor: pointer;
 }
 input[type="range"]::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  appearance: none;
   height: 6px;
-  border-radius: 9999px;
-  /* --range-progress (đặt qua inline style theo % giá trị thực) quyết định
-     ranh giới tô màu/xám — mặc định 100% (tô hết) để không đổi giao diện các
-     slider chưa truyền biến này. */
-  background: linear-gradient(
-    to right,
-    var(--color-primary) var(--range-progress, 100%),
-    #e2e8f0 var(--range-progress, 100%)
-  );
+  background: transparent !important;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -371,13 +374,14 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: #fff;
   border: 2px solid var(--color-primary);
-  box-shadow: 0 1px 4px rgba(99,102,241,0.25);
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.35);
+  cursor: pointer;
   margin-top: -6px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 2px 8px rgba(99,102,241,0.4);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.45);
 }
 input[type="range"]:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--color-primary);
@@ -386,11 +390,12 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 input[type="range"]::-moz-range-track {
   height: 6px;
   border-radius: 9999px;
-  background: linear-gradient(
-    to right,
-    var(--color-primary) var(--range-progress, 100%),
-    #e2e8f0 var(--range-progress, 100%)
-  );
+  background: transparent;
+}
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-primary);
 }
 input[type="range"]::-moz-range-thumb {
   width: 18px;
@@ -398,5 +403,5 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 50%;
   background: #fff;
   border: 2px solid var(--color-primary);
-  box-shadow: 0 1px 4px rgba(99,102,241,0.25);
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.35);
 }
