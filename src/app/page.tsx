@@ -190,8 +190,10 @@ export default function Home() {
       </section>
 
       {/* ── 2b. Your Impact / Frequently Used (chỉ hiện khi đã có dữ liệu cục bộ) ── */}
-      <ImpactBanner />
-      <FrequentlyUsedTools />
+      <div className="mx-auto mt-10 max-w-5xl space-y-6 px-4 sm:mt-14 sm:px-6">
+        <ImpactBanner />
+        <FrequentlyUsedTools />
+      </div>
 
       {/* ── 3. Interactive Tool Directory (Filter & Live Search) ── */}
       <ToolDirectory />
