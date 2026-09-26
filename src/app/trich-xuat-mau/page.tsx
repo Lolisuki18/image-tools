@@ -62,7 +62,7 @@ export default function TrichXuatMauPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Trích xuất bảng màu từ ảnh —{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           lấy mã HEX, RGB tức thì
         </span>
       </h1>

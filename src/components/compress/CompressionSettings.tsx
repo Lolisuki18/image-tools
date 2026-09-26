@@ -25,7 +25,7 @@ export default function CompressionSettings({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {/* Gradient accent top */}
-      <div className="h-0.5 bg-gradient-to-r from-primary to-violet-400" />
+      <div className="h-0.5 bg-gradient-to-r from-primary to-sky-400" />
 
       <div className="p-5">
         {/* Quality slider */}

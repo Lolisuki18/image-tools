@@ -8,7 +8,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const inner = (
     <>
       {/* Icon */}
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-violet-100 text-primary transition-all duration-200 group-hover:from-primary group-hover:to-primary-dark group-hover:text-white group-hover:shadow-md">
+      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-sky-100 text-primary transition-all duration-200 group-hover:from-primary group-hover:to-primary-dark group-hover:text-white group-hover:shadow-md">
         <Icon size={22} />
       </span>
 
@@ -49,7 +49,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
       {/* Top accent bar */}
       <span
         aria-hidden
-        className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary to-violet-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary to-sky-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
       {inner}
     </Link>

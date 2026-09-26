@@ -24,7 +24,7 @@ export default function ChinhSachBaoMatPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Chính sách{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           bảo mật
         </span>
       </h1>

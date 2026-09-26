@@ -1,20 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { formatBytes } from "@/lib/format";
 import {
   compositeScreenshotFrameToBlob,
+  computeAutoBackground,
   computeFrameCanvasSize,
   paintScreenshotFrame,
+  type FrameBackground,
+  type FrameOptions,
+  type FrameStyle,
 } from "@/lib/imageFrame";
-import BackgroundPresetPicker, { BG_PRESETS } from "./BackgroundPresetPicker";
+import BackgroundPresetPicker, { AUTO_PRESET_ID, BG_PRESETS } from "./BackgroundPresetPicker";
+import FrameStylePicker from "./FrameStylePicker";
 
 // Canvas hiển thị không cần khớp độ phân giải xuất file thật vì đây chỉ để
 // xem trước — giới hạn cạnh dài để redraw luôn mượt khi đổi preset.
 const PREVIEW_MAX_DIMENSION = 800;
+const DEFAULT_PADDING_PERCENT = 8;
+const DEFAULT_SHADOW_PERCENT = 100;
 
 function withSuffix(name: string, suffix: string, ext: string) {
   const dotIndex = name.lastIndexOf(".");
@@ -22,11 +29,24 @@ function withSuffix(name: string, suffix: string, ext: string) {
   return `${base}${suffix}.${ext}`;
 }
 
+// Track CSS của input[type="range"] đọc biến --range-progress để tô phần đã
+// trượt qua — không truyền thì mặc định tô hết (xem globals.css), nên phải
+// tự tính % theo min/max thực tế để track phản ánh đúng giá trị hiện tại.
+function rangeProgressStyle(value: number, min: number, max: number): CSSProperties {
+  const percent = ((value - min) / (max - min)) * 100;
+  return { "--range-progress": `${percent}%` } as CSSProperties;
+}
+
 export default function ScreenshotFrameTool() {
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
-  const [presetId, setPresetId] = useState(BG_PRESETS[0].id);
+  const [autoBackground, setAutoBackground] = useState<FrameBackground | null>(null);
+  const [presetId, setPresetId] = useState<string>(AUTO_PRESET_ID);
+  const [frameStyle, setFrameStyle] = useState<FrameStyle>("macos");
+  const [paddingPercent, setPaddingPercent] = useState(DEFAULT_PADDING_PERCENT);
+  const [shadowPercent, setShadowPercent] = useState(DEFAULT_SHADOW_PERCENT);
+  const [browserUrl, setBrowserUrl] = useState("");
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resultBlob, setResultBlob] = useState<Blob | null>(null);
@@ -46,7 +66,8 @@ export default function ScreenshotFrameTool() {
     };
   }, [resultUrl]);
 
-  // Decode ảnh nền 1 lần mỗi khi file đổi.
+  // Decode ảnh nền 1 lần mỗi khi file đổi, đồng thời trích luôn màu chủ đạo
+  // của ảnh (colorthief) để dựng sẵn preset "Tự động".
   useEffect(() => {
     // reset() đã tự xóa baseImg khi người dùng chọn ảnh khác — effect này chỉ
     // cần decode khi có imgSrc mới, không cần setState ở nhánh rỗng (tránh
@@ -55,7 +76,9 @@ export default function ScreenshotFrameTool() {
     let cancelled = false;
     const img = new Image();
     img.onload = () => {
-      if (!cancelled) setBaseImg(img);
+      if (cancelled) return;
+      setBaseImg(img);
+      setAutoBackground(computeAutoBackground(img));
     };
     img.src = imgSrc;
     return () => {
@@ -63,11 +86,22 @@ export default function ScreenshotFrameTool() {
     };
   }, [imgSrc]);
 
-  const background = BG_PRESETS.find((p) => p.id === presetId) ?? BG_PRESETS[0];
+  const background: FrameBackground =
+    presetId === AUTO_PRESET_ID
+      ? autoBackground ?? BG_PRESETS[0]
+      : BG_PRESETS.find((p) => p.id === presetId) ?? BG_PRESETS[0];
 
-  // Vẽ lại preview mỗi khi ảnh nền/preset đổi — canvas preview luôn dựng mới
-  // ở độ phân giải giới hạn (PREVIEW_MAX_DIMENSION); export thật dựng canvas
-  // riêng ở độ phân giải gốc, không bao giờ export từ canvas preview này.
+  const frameOptions: FrameOptions = {
+    paddingRatio: paddingPercent / 100,
+    shadowIntensity: shadowPercent / 100,
+    frameStyle,
+    addressBarText: frameStyle === "browser" ? browserUrl : undefined,
+  };
+
+  // Vẽ lại preview mỗi khi ảnh nền/preset/kiểu khung/slider đổi — canvas
+  // preview luôn dựng mới ở độ phân giải giới hạn (PREVIEW_MAX_DIMENSION);
+  // export thật dựng canvas riêng ở độ phân giải gốc, không bao giờ export
+  // từ canvas preview này.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !baseImg) return;
@@ -77,7 +111,11 @@ export default function ScreenshotFrameTool() {
     );
     const destWidth = Math.round(baseImg.naturalWidth * scale);
     const destHeight = Math.round(baseImg.naturalHeight * scale);
-    const { width: canvasWidth, height: canvasHeight } = computeFrameCanvasSize(destWidth, destHeight);
+    const { width: canvasWidth, height: canvasHeight } = computeFrameCanvasSize(
+      destWidth,
+      destHeight,
+      frameOptions
+    );
     canvas.width = canvasWidth;
     canvas.height = canvasHeight;
     const ctx = canvas.getContext("2d");
@@ -91,9 +129,11 @@ export default function ScreenshotFrameTool() {
       baseImg.naturalHeight,
       destWidth,
       destHeight,
-      background
+      background,
+      frameOptions
     );
-  }, [baseImg, background]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- frameOptions/background là object mới mỗi render, đã liệt kê đủ giá trị nguyên thủy tạo ra chúng
+  }, [baseImg, presetId, autoBackground, frameStyle, paddingPercent, shadowPercent, browserUrl]);
 
   const reset = useCallback(() => {
     setFile(null);
@@ -102,7 +142,12 @@ export default function ScreenshotFrameTool() {
       return null;
     });
     setBaseImg(null);
-    setPresetId(BG_PRESETS[0].id);
+    setAutoBackground(null);
+    setPresetId(AUTO_PRESET_ID);
+    setFrameStyle("macos");
+    setPaddingPercent(DEFAULT_PADDING_PERCENT);
+    setShadowPercent(DEFAULT_SHADOW_PERCENT);
+    setBrowserUrl("");
     setStatus("idle");
     setErrorMessage(null);
     setResultBlob(null);
@@ -130,7 +175,7 @@ export default function ScreenshotFrameTool() {
     setStatus("exporting");
     setErrorMessage(null);
     try {
-      const blob = await compositeScreenshotFrameToBlob(file, background);
+      const blob = await compositeScreenshotFrameToBlob(file, background, frameOptions);
       if (token !== exportTokenRef.current) return; // kết quả cũ, bỏ qua
       setResultUrl((prevUrl) => {
         if (prevUrl) URL.revokeObjectURL(prevUrl);
@@ -143,7 +188,8 @@ export default function ScreenshotFrameTool() {
       setStatus("error");
       setErrorMessage(error instanceof Error ? error.message : "Không thể xử lý ảnh này");
     }
-  }, [file, background]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- frameOptions là object mới mỗi render, các giá trị nguyên thủy tạo ra nó đã có trong deps qua background
+  }, [file, background, paddingPercent, shadowPercent, frameStyle, browserUrl]);
 
   if (!file || !imgSrc) {
     return <UploadZone onFilesSelected={handleFilesSelected} />;
@@ -163,9 +209,82 @@ export default function ScreenshotFrameTool() {
         <canvas ref={canvasRef} className="h-auto w-full" />
       </div>
 
-      <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p className="text-sm font-semibold text-slate-700">Màu nền</p>
-        <BackgroundPresetPicker value={presetId} onChange={setPresetId} disabled={status === "exporting"} />
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-slate-700">
+            Màu nền{" "}
+            {presetId === AUTO_PRESET_ID && (
+              <span className="font-normal text-slate-400">(tự động theo màu ảnh)</span>
+            )}
+          </p>
+          <BackgroundPresetPicker
+            value={presetId}
+            onChange={setPresetId}
+            autoBackground={autoBackground}
+            disabled={status === "exporting"}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-slate-700">Kiểu khung</p>
+          <FrameStylePicker value={frameStyle} onChange={setFrameStyle} disabled={status === "exporting"} />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="padding-slider" className="flex justify-between text-sm font-medium text-slate-700">
+              <span>Khoảng đệm</span>
+              <span className="text-slate-400">{paddingPercent}%</span>
+            </label>
+            <input
+              id="padding-slider"
+              type="range"
+              min={4}
+              max={16}
+              step={1}
+              value={paddingPercent}
+              onChange={(e) => setPaddingPercent(Number(e.target.value))}
+              disabled={status === "exporting"}
+              style={rangeProgressStyle(paddingPercent, 4, 16)}
+              className="w-full disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="shadow-slider" className="flex justify-between text-sm font-medium text-slate-700">
+              <span>Độ đổ bóng</span>
+              <span className="text-slate-400">{shadowPercent}%</span>
+            </label>
+            <input
+              id="shadow-slider"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={shadowPercent}
+              onChange={(e) => setShadowPercent(Number(e.target.value))}
+              disabled={status === "exporting"}
+              style={rangeProgressStyle(shadowPercent, 0, 100)}
+              className="w-full disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+        </div>
+
+        {frameStyle === "browser" && (
+          <div className="space-y-1.5">
+            <label htmlFor="browser-url" className="text-sm font-medium text-slate-700">
+              Địa chỉ hiển thị trên thanh URL (tùy chọn)
+            </label>
+            <input
+              id="browser-url"
+              type="text"
+              value={browserUrl}
+              onChange={(e) => setBrowserUrl(e.target.value)}
+              disabled={status === "exporting"}
+              placeholder="vd: example.com"
+              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+        )}
       </div>
 
       {errorMessage && (

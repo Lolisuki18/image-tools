@@ -60,7 +60,7 @@ export default function ChiaLuoiAnhPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Chia lưới ảnh cho Social —{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           đăng carousel chuẩn đẹp
         </span>
       </h1>

@@ -45,7 +45,7 @@ export default function BgRemoveTool() {
       {/* Trạng thái: đang tải model */}
       {item.status === "loading-model" && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="h-0.5 -mx-6 -mt-6 mb-5 bg-gradient-to-r from-primary to-violet-400" />
+          <div className="h-0.5 -mx-6 -mt-6 mb-5 bg-gradient-to-r from-primary to-sky-400" />
           <p className="text-sm font-semibold text-slate-700">
             Đang tải AI model lần đầu…
           </p>

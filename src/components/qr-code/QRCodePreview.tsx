@@ -114,7 +114,7 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
     <div className="space-y-4">
       {/* Khung Card Preview */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="h-0.5 bg-gradient-to-r from-primary to-violet-500" />
+        <div className="h-0.5 bg-gradient-to-r from-primary to-sky-400" />
 
         <div className="p-5 flex flex-col items-center justify-center">
           {/* Vùng hiển thị Canvas */}

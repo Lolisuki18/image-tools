@@ -25,12 +25,17 @@ const faqs = [
   {
     question: "Công cụ có hỗ trợ nhiều kiểu khung (Windows, trình duyệt...) không?",
     answer:
-      "Hiện tại công cụ dùng một kiểu khung cố định theo phong cách cửa sổ macOS (3 chấm tròn góc trên) để giữ trải nghiệm đơn giản, chưa hỗ trợ chọn kiểu khung khác.",
+      "Có 3 kiểu: macOS (3 chấm tròn góc trên), Trình duyệt (thêm thanh địa chỉ giả lập) và Không khung (chỉ bo góc + đổ bóng, không có dải tiêu đề) — chọn ở mục \"Kiểu khung\".",
   },
   {
-    question: "Tôi có thể tự chọn màu nền tùy ý ngoài các mẫu có sẵn không?",
+    question: "Màu nền \"Tự động\" hoạt động như thế nào?",
     answer:
-      "Hiện tại công cụ cung cấp một bộ nền gradient/màu trơn dựng sẵn, chưa hỗ trợ bảng chọn màu tùy chỉnh, nhằm đảm bảo kết quả luôn đẹp và nhất quán.",
+      "Công cụ tự phân tích chính ảnh chụp màn hình của bạn để lấy ra 2 màu chủ đạo rồi dựng thành gradient nền hợp màu — không cần tự chọn, mặc định luôn bật. Bạn vẫn có thể đổi sang các preset màu dựng sẵn khác bất cứ lúc nào.",
+  },
+  {
+    question: "Tôi có chỉnh được khoảng đệm và độ đổ bóng không?",
+    answer:
+      "Có, dùng 2 thanh trượt \"Khoảng đệm\" và \"Độ đổ bóng\" để tinh chỉnh — kéo độ đổ bóng về 0% nếu muốn ảnh không có bóng đổ.",
   },
   {
     question: "Ảnh gốc có bị cắt xén hay thay đổi tỷ lệ không?",
@@ -62,7 +67,7 @@ export default function DepAnhChupManHinhPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Đóng khung ảnh chụp màn hình —{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           đẹp chỉ 1 click
         </span>
       </h1>

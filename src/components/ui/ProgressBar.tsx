@@ -15,7 +15,7 @@ export function ProgressBar({ value, className = "" }: ProgressBarProps) {
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-gradient-to-r from-primary to-violet-500 transition-all duration-300 ease-out"
+        className="h-full rounded-full bg-gradient-to-r from-primary to-sky-400 transition-all duration-300 ease-out"
         style={{ width: `${clamped}%` }}
       />
     </div>

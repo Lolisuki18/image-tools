@@ -61,7 +61,7 @@ export default function TrichXuatChuPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Trích xuất chữ từ ảnh (OCR) —{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           hỗ trợ tiếng Việt
         </span>
       </h1>

@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white">
       {/* Gradient accent line */}
-      <div className="h-0.5 bg-gradient-to-r from-primary via-violet-400 to-primary-dark" />
+      <div className="h-0.5 bg-gradient-to-r from-primary via-sky-400 to-primary-dark" />
 
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

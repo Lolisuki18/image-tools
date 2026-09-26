@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div>
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary-light via-white to-violet-50 px-4 py-16 text-center sm:px-6 sm:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary-light via-white to-sky-50 px-4 py-16 text-center sm:px-6 sm:py-24">
         {/* Decorative blobs */}
         <div
           aria-hidden
@@ -20,7 +20,7 @@ export default function Home() {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-violet-400/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl"
         />
 
         {/* Badge */}
@@ -30,7 +30,7 @@ export default function Home() {
 
         <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
           Công cụ xử lý{" "}
-          <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+          <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
             ảnh &amp; file
           </span>{" "}
           trực tuyến, miễn phí

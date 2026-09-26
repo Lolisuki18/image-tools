@@ -47,7 +47,7 @@ export default function Header() {
           </span>
           <span className="text-base sm:text-lg">
             Hub Xử Lý{" "}
-            <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+            <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
               Ảnh
             </span>
           </span>

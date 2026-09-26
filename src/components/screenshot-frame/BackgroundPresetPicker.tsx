@@ -1,7 +1,11 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { Sparkles } from "lucide-react";
+import type { FrameBackground } from "@/lib/imageFrame";
 import type { BgPreset } from "./types";
+
+export const AUTO_PRESET_ID = "auto";
 
 export const BG_PRESETS: BgPreset[] = [
   { id: "indigo-purple", label: "Indigo → Tím", type: "gradient", colors: ["#4f46e5", "#9333ea"], angleDeg: 135 },
@@ -15,17 +19,39 @@ export const BG_PRESETS: BgPreset[] = [
 type BackgroundPresetPickerProps = {
   value: string;
   onChange: (id: string) => void;
+  /** Màu nền tự động trích từ ảnh — dùng để vẽ swatch "Tự động" ngay cả khi
+   * chưa chọn nó, để người dùng thấy trước kết quả sẽ trông thế nào. */
+  autoBackground: FrameBackground | null;
   disabled?: boolean;
 };
 
-function swatchStyle(preset: BgPreset): CSSProperties {
+function swatchStyle(preset: FrameBackground): CSSProperties {
   if (preset.type === "solid") return { backgroundColor: preset.colors[0] };
   return { backgroundImage: `linear-gradient(${preset.angleDeg ?? 135}deg, ${preset.colors.join(", ")})` };
 }
 
-export default function BackgroundPresetPicker({ value, onChange, disabled }: BackgroundPresetPickerProps) {
+export default function BackgroundPresetPicker({
+  value,
+  onChange,
+  autoBackground,
+  disabled,
+}: BackgroundPresetPickerProps) {
+  const autoActive = value === AUTO_PRESET_ID;
   return (
     <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onChange(AUTO_PRESET_ID)}
+        title="Tự động (theo màu ảnh)"
+        aria-label="Tự động (theo màu ảnh)"
+        style={autoBackground ? swatchStyle(autoBackground) : undefined}
+        className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+          autoBackground ? "" : "bg-slate-200"
+        } ${autoActive ? "border-primary ring-2 ring-primary/30" : "border-slate-200"}`}
+      >
+        <Sparkles size={14} className="text-white drop-shadow" />
+      </button>
       {BG_PRESETS.map((preset) => {
         const active = preset.id === value;
         return (

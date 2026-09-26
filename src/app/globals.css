@@ -3,9 +3,9 @@
 /* ─── Design Tokens (Tailwind v4 @theme) ─────────────────────────────────── */
 @theme inline {
   /* Brand colours */
-  --color-primary:       #6366f1; /* Indigo 500 */
-  --color-primary-dark:  #4f46e5; /* Indigo 600 */
-  --color-primary-light: #eef2ff; /* Indigo 50  */
+  --color-primary:       #2563eb; /* Blue 600 */
+  --color-primary-dark:  #1d4ed8; /* Blue 700 */
+  --color-primary-light: #eff6ff; /* Blue 50  */
 
   /* Semantic colours */
   --color-success:  #10b981; /* Emerald 500 */

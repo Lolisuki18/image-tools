@@ -60,7 +60,7 @@ export default function CheMoAnhPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Làm mờ / Che thông tin nhạy cảm —{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           bảo vệ quyền riêng tư
         </span>
       </h1>

@@ -55,7 +55,7 @@ export default function GhepPdfPage() {
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Ghép PDF online miễn phí —{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-violet-500">
+        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           xử lý ngay trên trình duyệt
         </span>
       </h1>
