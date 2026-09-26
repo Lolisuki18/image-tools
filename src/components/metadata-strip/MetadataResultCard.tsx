@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Loader2, Trash2, TriangleAlert, ShieldCheck, Copy, Check } from "lucide-react";
+import { Download, Loader2, Trash2, TriangleAlert, ShieldCheck, Copy, Check, ExternalLink } from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import CircularProgressRing from "@/components/ui/CircularProgressRing";
+import ContextMenu from "@/components/ui/ContextMenu";
 import { copyImageUrlToClipboard } from "@/lib/clipboardImage";
+import { triggerDownload } from "@/lib/download";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { useContextMenu } from "@/hooks/useContextMenu";
 import type { MetadataStripItem } from "./types";
 
 type MetadataResultCardProps = {
@@ -20,6 +23,7 @@ type MetadataResultCardProps = {
 export default function MetadataResultCard({ item, onRemove }: MetadataResultCardProps) {
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [copied, setCopied] = useState(false);
+  const contextMenu = useContextMenu();
   const isPNG = item.file.type === "image/png";
 
   const handleCopy = async () => {
@@ -43,7 +47,12 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
           className={`h-full w-full overflow-hidden rounded-xl border border-slate-200 ${isPNG ? "bg-checkerboard" : "bg-slate-100"}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL thumbnail */}
-          <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
+          <img
+            src={item.previewUrl}
+            alt={item.file.name}
+            onContextMenu={item.status === "done" && item.resultUrl ? contextMenu.open : undefined}
+            className="h-full w-full object-cover"
+          />
           {item.status === "processing" && (
             <div className="absolute inset-0 rounded-xl bg-slate-900/35" />
           )}
@@ -127,6 +136,27 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
           <Trash2 size={15} />
         </Button>
       </div>
+
+      {contextMenu.position && item.resultUrl && (
+        <ContextMenu
+          position={contextMenu.position}
+          onClose={contextMenu.close}
+          items={[
+            {
+              label: "Tải về",
+              icon: Download,
+              onClick: () => triggerDownload(item.resultUrl!, item.outputFileName ?? item.file.name),
+            },
+            { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            {
+              label: "Mở trong tab mới",
+              icon: ExternalLink,
+              onClick: () => window.open(item.resultUrl, "_blank", "noopener,noreferrer"),
+            },
+            { label: "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+          ]}
+        />
+      )}
     </div>
   );
 }

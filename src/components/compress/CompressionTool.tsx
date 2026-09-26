@@ -10,7 +10,9 @@ import { formatBytes } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
+import { recordImpact } from "@/lib/impactStats";
 
 const RECOMPRESS_DEBOUNCE_MS = 450;
 
@@ -53,9 +55,10 @@ export default function CompressionTool() {
         "success",
         `Giảm được ${formatBytes(stats.originalTotal - stats.compressedTotal)} (${overallReduction}%)!`
       );
+      recordImpact(stats.done, Math.max(0, stats.originalTotal - stats.compressedTotal));
     }
     wasProcessingRef.current = stats.processing;
-  }, [stats.processing, overallReduction, stats.originalTotal, stats.compressedTotal]);
+  }, [stats.processing, stats.done, overallReduction, stats.originalTotal, stats.compressedTotal]);
 
   return (
     <div className="space-y-5">
@@ -123,6 +126,8 @@ export default function CompressionTool() {
               <ImagePreviewCard key={item.id} item={item} onRemove={removeItem} />
             ))}
           </div>
+
+          <FloatingQueuePanel total={stats.total} done={doneCount} processing={stats.processing} itemLabel="ảnh" />
         </>
       )}
     </div>

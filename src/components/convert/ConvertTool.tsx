@@ -9,7 +9,9 @@ import { useImageConverter } from "./useImageConverter";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
+import { recordImpact } from "@/lib/impactStats";
 import type { ImageFormat } from "./types";
 
 const RECONVERT_DEBOUNCE_MS = 450;
@@ -62,6 +64,7 @@ export default function ConvertTool() {
   useEffect(() => {
     if (wasProcessingRef.current && !stats.processing && stats.total > 0) {
       showToast("success", `Đã chuyển đổi xong ${doneCount}/${stats.total} ảnh sang ${targetFormat.toUpperCase()}!`);
+      recordImpact(doneCount);
     }
     wasProcessingRef.current = stats.processing;
   }, [stats.processing, stats.total, doneCount, targetFormat]);
@@ -130,6 +133,8 @@ export default function ConvertTool() {
               <ConvertPreviewCard key={item.id} item={item} onRemove={removeItem} />
             ))}
           </div>
+
+          <FloatingQueuePanel total={stats.total} done={doneCount} processing={stats.processing} itemLabel="ảnh" />
         </>
       )}
     </div>

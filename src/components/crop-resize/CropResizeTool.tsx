@@ -9,9 +9,12 @@ import ReactCrop, {
   type PixelCrop,
 } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
-import { Download, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
+import { Download, Loader2, RefreshCw, TriangleAlert, Undo2, Redo2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
+import Tooltip from "@/components/ui/Tooltip";
+import { useUndoableState } from "@/hooks/useUndoableState";
+import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import {
@@ -39,9 +42,23 @@ export default function CropResizeTool() {
   // xuất ra" trong UI, không dùng cho phép tính export thật (export luôn đọc
   // trực tiếp imgRef.current trong event handler để có giá trị mới nhất).
   const [displaySize, setDisplaySize] = useState<{ width: number; height: number } | null>(null);
-  const [aspect, setAspect] = useState<number | undefined>(undefined);
-  const [crop, setCrop] = useState<Crop>();
-  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  // Chỉ {aspect, completedCrop} đi vào lịch sử Undo/Redo — mỗi lần commit là 1
+  // bước hoàn chỉnh (đổi tỷ lệ, hoặc kéo xong 1 vùng chọn). `crop` (vị trí %
+  // của khung ReactCrop khi đang kéo) CỐ TÌNH nằm ngoài lịch sử: nếu ghi mọi
+  // khung hình trong lúc kéo, Undo sẽ phải bấm hàng chục lần mới lùi được 1
+  // thao tác — chỉ ghi nhận lúc kéo XONG (onComplete).
+  const cropStepHistory = useUndoableState<{
+    aspect: number | undefined;
+    completedCrop: PixelCrop | undefined;
+  }>({ aspect: undefined, completedCrop: undefined });
+  const { aspect, completedCrop } = cropStepHistory.state;
+  // Vị trí khung TẠM THỜI trong lúc đang kéo (percent) — null nghĩa là "không
+  // kéo dở", khi đó khung hiển thị suy thẳng từ completedCrop (xem
+  // `displayCrop` bên dưới). Nhờ vậy Undo/Redo chỉ cần đổi completedCrop là
+  // khung tự động di chuyển theo, KHÔNG cần 1 useEffect đồng bộ 2 state với
+  // nhau (react-hooks/set-state-in-effect cấm setState đồng bộ trong effect).
+  const [liveCrop, setLiveCrop] = useState<Crop | null>(null);
+  const displayCrop: Crop | undefined = liveCrop ?? completedCrop;
   const [maxDimension, setMaxDimension] = useState<number | null>(null);
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -71,9 +88,8 @@ export default function CropResizeTool() {
     });
     setNaturalSize(null);
     setDisplaySize(null);
-    setAspect(undefined);
-    setCrop(undefined);
-    setCompletedCrop(undefined);
+    cropStepHistory.reset({ aspect: undefined, completedCrop: undefined });
+    setLiveCrop(null);
     setMaxDimension(null);
     setStatus("idle");
     setErrorMessage(null);
@@ -82,7 +98,7 @@ export default function CropResizeTool() {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-  }, []);
+  }, [cropStepHistory]);
 
   const handleFilesSelected = useCallback(
     (files: File[]) => {
@@ -97,47 +113,68 @@ export default function CropResizeTool() {
     [reset]
   );
 
-  const seedCrop = useCallback(
-    (displayWidth: number, displayHeight: number, nextAspect: number | undefined) => {
-      const next = centerCrop(
-        makeAspectCrop(
-          { unit: "%", width: 90 },
-          nextAspect ?? displayWidth / displayHeight,
-          displayWidth,
-          displayHeight
-        ),
+  // Trả về PixelCrop đã seed thay vì tự setState — để lời gọi quyết định ghi
+  // vào lịch sử Undo bằng reset() (khởi tạo) hay setState() (1 bước có thể lùi).
+  const seedCrop = useCallback((displayWidth: number, displayHeight: number, nextAspect: number | undefined) => {
+    const next = centerCrop(
+      makeAspectCrop(
+        { unit: "%", width: 90 },
+        nextAspect ?? displayWidth / displayHeight,
         displayWidth,
         displayHeight
-      );
-      setCrop(next);
-      // ReactCrop chỉ gọi onComplete sau khi người dùng thực sự kéo/nudge —
-      // vùng cắt mặc định vừa seed sẽ không có completedCrop nếu không tự
-      // quy đổi ngay ở đây, khiến nút xuất bị disable dù đã có vùng chọn
-      // hiển thị sẵn trên UI.
-      setCompletedCrop(convertToPixelCrop(next, displayWidth, displayHeight));
-    },
-    []
-  );
+      ),
+      displayWidth,
+      displayHeight
+    );
+    // Xóa mọi vị trí kéo dở còn sót — khung hiển thị sẽ suy thẳng từ
+    // completedCrop mới seed (xem displayCrop).
+    setLiveCrop(null);
+    // ReactCrop chỉ gọi onComplete sau khi người dùng thực sự kéo/nudge —
+    // vùng cắt mặc định vừa seed sẽ không có completedCrop nếu không tự
+    // quy đổi ngay ở đây, khiến nút xuất bị disable dù đã có vùng chọn
+    // hiển thị sẵn trên UI.
+    return convertToPixelCrop(next, displayWidth, displayHeight);
+  }, []);
 
   const onImageLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       const img = e.currentTarget;
       setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
       setDisplaySize({ width: img.width, height: img.height });
-      seedCrop(img.width, img.height, aspect);
+      const seeded = seedCrop(img.width, img.height, aspect);
+      // reset() (không phải setState()) — đây là điểm khởi tạo lịch sử cho
+      // ảnh MỚI, không phải 1 bước có thể Undo về ảnh cũ.
+      cropStepHistory.reset({ aspect, completedCrop: seeded });
     },
-    [aspect, seedCrop]
+    [aspect, seedCrop, cropStepHistory]
   );
 
   // react-image-crop không tự reflow crop cũ sang tỷ lệ mới — phải tự tính lại.
   const handleAspectChange = useCallback(
     (nextAspect: number | undefined) => {
-      setAspect(nextAspect);
       if (imgRef.current?.width && imgRef.current?.height) {
-        seedCrop(imgRef.current.width, imgRef.current.height, nextAspect);
+        const seeded = seedCrop(imgRef.current.width, imgRef.current.height, nextAspect);
+        cropStepHistory.setState({ aspect: nextAspect, completedCrop: seeded });
+      } else {
+        cropStepHistory.setState({ aspect: nextAspect, completedCrop });
       }
     },
-    [seedCrop]
+    [seedCrop, cropStepHistory, completedCrop]
+  );
+
+  useKeyboardShortcut(
+    "z",
+    () => {
+      if (cropStepHistory.canUndo) cropStepHistory.undo();
+    },
+    { ctrlOrCmd: true }
+  );
+  useKeyboardShortcut(
+    "y",
+    () => {
+      if (cropStepHistory.canRedo) cropStepHistory.redo();
+    },
+    { ctrlOrCmd: true }
   );
 
   const handleExport = useCallback(async () => {
@@ -216,10 +253,36 @@ export default function CropResizeTool() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
-        <Button variant="ghost" size="sm" onClick={reset}>
-          <RefreshCw size={14} />
-          Chọn ảnh khác
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Tooltip label="Hoàn tác (Ctrl+Z)">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!px-1.5"
+              onClick={cropStepHistory.undo}
+              disabled={!cropStepHistory.canUndo}
+              aria-label="Hoàn tác"
+            >
+              <Undo2 size={14} />
+            </Button>
+          </Tooltip>
+          <Tooltip label="Làm lại (Ctrl+Y)">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!px-1.5"
+              onClick={cropStepHistory.redo}
+              disabled={!cropStepHistory.canRedo}
+              aria-label="Làm lại"
+            >
+              <Redo2 size={14} />
+            </Button>
+          </Tooltip>
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <RefreshCw size={14} />
+            Chọn ảnh khác
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -233,10 +296,13 @@ export default function CropResizeTool() {
 
       <div className="inline-block touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
         <ReactCrop
-          crop={crop}
+          crop={displayCrop}
           aspect={aspect}
-          onChange={(_, percentCrop) => setCrop(percentCrop)}
-          onComplete={(c) => setCompletedCrop(c)}
+          onChange={(_, percentCrop) => setLiveCrop(percentCrop)}
+          onComplete={(c) => {
+            setLiveCrop(null);
+            cropStepHistory.setState({ aspect, completedCrop: c });
+          }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview; phải là <img> thường để react-image-crop và phép quy đổi natural-size hoạt động đúng */}
           <img

@@ -1,5 +1,10 @@
+"use client";
+
+import { useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronRight, Home, ShieldCheck } from "lucide-react";
+import { recordToolUse } from "@/lib/toolUsage";
 
 interface ToolBreadcrumbProps {
   toolName: string;
@@ -7,6 +12,15 @@ interface ToolBreadcrumbProps {
 }
 
 export default function ToolBreadcrumb({ toolName, categoryName }: ToolBreadcrumbProps) {
+  // ToolBreadcrumb có mặt trên MỌI trang tool (page.tsx nào cũng render nó) —
+  // là điểm chạm chung duy nhất để ghi nhận lượt dùng mà không cần sửa từng
+  // page.tsx riêng lẻ. Slug lấy từ URL thay vì cần thêm prop mới.
+  const pathname = usePathname();
+  useEffect(() => {
+    const slug = pathname?.replace(/^\/+/, "");
+    if (slug) recordToolUse(slug);
+  }, [pathname]);
+
   return (
     <nav className="mb-6 flex flex-wrap items-center justify-between gap-y-2 text-xs text-slate-500 dark:text-slate-400">
       <div className="flex items-center gap-1.5">

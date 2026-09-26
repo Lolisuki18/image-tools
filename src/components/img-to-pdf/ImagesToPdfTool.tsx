@@ -4,6 +4,7 @@ import { Download, Loader2, Trash2, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { formatBytes } from "@/lib/format";
 import { useImagesToPdf } from "./useImagesToPdf";
 import ImagePageThumbnail from "./ImagePageThumbnail";
@@ -99,6 +100,13 @@ export default function ImagesToPdfTool() {
               />
             ))}
           </div>
+
+          <FloatingQueuePanel
+            total={exportProgress ? exportProgress.total : 0}
+            done={exportProgress ? exportProgress.processed : 0}
+            processing={exportState === "exporting"}
+            itemLabel="ảnh"
+          />
         </>
       )}
     </div>

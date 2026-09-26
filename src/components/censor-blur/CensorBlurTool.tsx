@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Eraser, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
+import { Download, Eraser, Loader2, RefreshCw, TriangleAlert, Undo2, Redo2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
+import Tooltip from "@/components/ui/Tooltip";
+import { useUndoableState } from "@/hooks/useUndoableState";
+import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { resolveImageFormat } from "@/lib/imageCanvas";
@@ -38,7 +41,12 @@ export default function CensorBlurTool() {
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
   const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
-  const [rects, setRects] = useState<RectPx[]>([]);
+  // Mỗi khung vẽ/xóa là 1 bước Undo — RectSelectOverlay chỉ commit rects khi
+  // kéo XONG (xem RectSelectOverlay.tsx: commitDraft), nên không có nguy cơ
+  // spam lịch sử theo từng pixel như lúc đang kéo.
+  const rectsHistory = useUndoableState<RectPx[]>([]);
+  const rects = rectsHistory.state;
+  const setRects = rectsHistory.setState;
   const [effect, setEffect] = useState<CensorEffect>({ kind: "blur", intensity: "medium" });
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -110,7 +118,7 @@ export default function CensorBlurTool() {
     });
     setBaseImg(null);
     setPreviewSize(null);
-    setRects([]);
+    rectsHistory.reset([]);
     setEffect({ kind: "blur", intensity: "medium" });
     setStatus("idle");
     setErrorMessage(null);
@@ -119,7 +127,7 @@ export default function CensorBlurTool() {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-  }, []);
+  }, [rectsHistory]);
 
   const handleFilesSelected = useCallback(
     (files: File[]) => {
@@ -173,6 +181,21 @@ export default function CensorBlurTool() {
     }
   }, [file, baseImg, previewSize, rects, effect]);
 
+  useKeyboardShortcut(
+    "z",
+    () => {
+      if (rectsHistory.canUndo) rectsHistory.undo();
+    },
+    { ctrlOrCmd: true }
+  );
+  useKeyboardShortcut(
+    "y",
+    () => {
+      if (rectsHistory.canRedo) rectsHistory.redo();
+    },
+    { ctrlOrCmd: true }
+  );
+
   if (!file || !imgSrc) {
     return <UploadZone onFilesSelected={handleFilesSelected} />;
   }
@@ -185,10 +208,36 @@ export default function CensorBlurTool() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
-        <Button variant="ghost" size="sm" onClick={reset}>
-          <RefreshCw size={14} />
-          Chọn ảnh khác
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Tooltip label="Hoàn tác (Ctrl+Z)">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!px-1.5"
+              onClick={rectsHistory.undo}
+              disabled={!rectsHistory.canUndo}
+              aria-label="Hoàn tác"
+            >
+              <Undo2 size={14} />
+            </Button>
+          </Tooltip>
+          <Tooltip label="Làm lại (Ctrl+Y)">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!px-1.5"
+              onClick={rectsHistory.redo}
+              disabled={!rectsHistory.canRedo}
+              aria-label="Làm lại"
+            >
+              <Redo2 size={14} />
+            </Button>
+          </Tooltip>
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <RefreshCw size={14} />
+            Chọn ảnh khác
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-2">

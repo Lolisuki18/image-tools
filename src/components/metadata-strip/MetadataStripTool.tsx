@@ -8,7 +8,9 @@ import { useMetadataStripper } from "./useMetadataStripper";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
+import { recordImpact } from "@/lib/impactStats";
 
 export default function MetadataStripTool() {
   const { items, stats, addFiles, removeItem, clearAll, downloadAllAsZip } =
@@ -21,6 +23,7 @@ export default function MetadataStripTool() {
   useEffect(() => {
     if (wasProcessingRef.current && !stats.processing && doneCount > 0) {
       showToast("success", `Đã xóa sạch metadata khỏi ${doneCount}/${stats.total} ảnh!`);
+      recordImpact(doneCount);
     }
     wasProcessingRef.current = stats.processing;
   }, [stats.processing, doneCount, stats.total]);
@@ -77,6 +80,8 @@ export default function MetadataStripTool() {
               <MetadataResultCard key={item.id} item={item} onRemove={removeItem} />
             ))}
           </div>
+
+          <FloatingQueuePanel total={stats.total} done={doneCount} processing={stats.processing} itemLabel="ảnh" />
         </>
       )}
     </div>

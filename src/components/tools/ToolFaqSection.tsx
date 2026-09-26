@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { useZenMode } from "@/hooks/useZenMode";
 
 export interface FaqItem {
   question: string;
@@ -20,6 +21,7 @@ export default function ToolFaqSection({
   description = "Những thắc mắc phổ biến về tính năng, độ an toàn và cách sử dụng công cụ",
 }: ToolFaqSectionProps) {
   const [openIndices, setOpenIndices] = useState<number[]>([0]); // Mở sẵn câu đầu tiên
+  const zenMode = useZenMode();
 
   const toggleIndex = (index: number) => {
     setOpenIndices((prev) =>
@@ -27,7 +29,7 @@ export default function ToolFaqSection({
     );
   };
 
-  if (!faqs || faqs.length === 0) return null;
+  if (!faqs || faqs.length === 0 || zenMode) return null;
 
   return (
     <section className="mt-14 space-y-5">

@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import ToolDirectory from "@/components/tools/ToolDirectory";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
+import ImpactBanner from "@/components/home/ImpactBanner";
+import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
 import { getAvailableTools } from "@/lib/tools";
 import {
   ShieldCheck,
@@ -186,6 +188,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── 2b. Your Impact / Frequently Used (chỉ hiện khi đã có dữ liệu cục bộ) ── */}
+      <ImpactBanner />
+      <FrequentlyUsedTools />
 
       {/* ── 3. Interactive Tool Directory (Filter & Live Search) ── */}
       <ToolDirectory />

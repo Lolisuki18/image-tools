@@ -4,6 +4,7 @@ import { Download, Loader2, Trash2, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { formatBytes } from "@/lib/format";
 import { usePdfMerger } from "./usePdfMerger";
 import PdfPageThumbnail from "./PdfPageThumbnail";
@@ -118,6 +119,13 @@ export default function PdfMergeTool() {
               />
             ))}
           </div>
+
+          <FloatingQueuePanel
+            total={stats.totalPages}
+            done={stats.readyPages}
+            processing={stats.processing}
+            itemLabel="trang"
+          />
         </>
       )}
     </div>

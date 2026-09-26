@@ -6,7 +6,9 @@ import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
+import { recordImpact } from "@/lib/impactStats";
 import { loadDrawable, type Drawable } from "@/lib/imageLoader";
 import type { WatermarkConfig } from "@/lib/imageCanvas";
 import { useWatermarker } from "./useWatermarker";
@@ -55,6 +57,7 @@ export default function WatermarkTool() {
   useEffect(() => {
     if (wasProcessingRef.current && !stats.processing && stats.done > 0) {
       showToast("success", `Đã đóng dấu xong ${stats.done}/${stats.total} ảnh!`);
+      recordImpact(stats.done);
     }
     wasProcessingRef.current = stats.processing;
   }, [stats.processing, stats.done, stats.total]);
@@ -127,6 +130,8 @@ export default function WatermarkTool() {
           </div>
         </div>
       )}
+
+      <FloatingQueuePanel total={stats.total} done={stats.done} processing={stats.processing} itemLabel="ảnh" />
     </div>
   );
 }

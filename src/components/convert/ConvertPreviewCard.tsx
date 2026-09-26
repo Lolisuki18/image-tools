@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2, Columns2, Copy, Check } from "lucide-react";
+import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2, Columns2, Copy, Check, ExternalLink } from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import CircularProgressRing from "@/components/ui/CircularProgressRing";
 import ImageCompareModal from "@/components/ui/ImageCompareModal";
+import ContextMenu from "@/components/ui/ContextMenu";
 import { copyImageUrlToClipboard } from "@/lib/clipboardImage";
+import { triggerDownload } from "@/lib/download";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { useContextMenu } from "@/hooks/useContextMenu";
 import type { ConvertImageItem } from "./types";
 
 type ConvertPreviewCardProps = {
@@ -22,6 +25,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [showCompare, setShowCompare] = useState(false);
   const [copied, setCopied] = useState(false);
+  const contextMenu = useContextMenu();
 
   const sizeDeltaPercent =
     item.status === "done" && item.convertedSize !== undefined
@@ -54,6 +58,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
           <img
             src={item.previewUrl}
             alt={item.file.name}
+            onContextMenu={item.status === "done" && item.convertedUrl ? contextMenu.open : undefined}
             className="h-full w-full object-cover"
           />
           {item.status === "processing" && (
@@ -159,6 +164,27 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
           beforeUrl={item.previewUrl}
           afterUrl={item.convertedUrl}
           onClose={() => setShowCompare(false)}
+        />
+      )}
+
+      {contextMenu.position && item.convertedUrl && (
+        <ContextMenu
+          position={contextMenu.position}
+          onClose={contextMenu.close}
+          items={[
+            {
+              label: "Tải về",
+              icon: Download,
+              onClick: () => triggerDownload(item.convertedUrl!, item.outputFileName ?? item.file.name),
+            },
+            { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            {
+              label: "Mở trong tab mới",
+              icon: ExternalLink,
+              onClick: () => window.open(item.convertedUrl, "_blank", "noopener,noreferrer"),
+            },
+            { label: "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+          ]}
         />
       )}
     </div>

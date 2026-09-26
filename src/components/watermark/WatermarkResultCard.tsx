@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2, Columns2, Copy, Check } from "lucide-react";
+import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2, Columns2, Copy, Check, ExternalLink } from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import CircularProgressRing from "@/components/ui/CircularProgressRing";
 import ImageCompareModal from "@/components/ui/ImageCompareModal";
+import ContextMenu from "@/components/ui/ContextMenu";
 import { copyImageUrlToClipboard } from "@/lib/clipboardImage";
+import { triggerDownload } from "@/lib/download";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { useContextMenu } from "@/hooks/useContextMenu";
 import type { WatermarkItem } from "./types";
 
 type WatermarkResultCardProps = {
@@ -21,6 +24,7 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [showCompare, setShowCompare] = useState(false);
   const [copied, setCopied] = useState(false);
+  const contextMenu = useContextMenu();
   const previewSrc = item.resultUrl ?? item.previewUrl;
 
   const handleCopy = async () => {
@@ -42,7 +46,12 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
       <div className="relative h-16 w-16 shrink-0">
         <div className="h-full w-full overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL thumbnail */}
-          <img src={previewSrc} alt={item.file.name} className="h-full w-full object-cover" />
+          <img
+            src={previewSrc}
+            alt={item.file.name}
+            onContextMenu={item.status === "done" && item.resultUrl ? contextMenu.open : undefined}
+            className="h-full w-full object-cover"
+          />
           {item.status === "processing" && (
             <div className="absolute inset-0 rounded-xl bg-slate-900/35" />
           )}
@@ -135,6 +144,27 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           beforeUrl={item.previewUrl}
           afterUrl={item.resultUrl}
           onClose={() => setShowCompare(false)}
+        />
+      )}
+
+      {contextMenu.position && item.resultUrl && (
+        <ContextMenu
+          position={contextMenu.position}
+          onClose={contextMenu.close}
+          items={[
+            {
+              label: "Tải về",
+              icon: Download,
+              onClick: () => triggerDownload(item.resultUrl!, item.outputFileName ?? item.file.name),
+            },
+            { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            {
+              label: "Mở trong tab mới",
+              icon: ExternalLink,
+              onClick: () => window.open(item.resultUrl, "_blank", "noopener,noreferrer"),
+            },
+            { label: "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+          ]}
         />
       )}
     </div>

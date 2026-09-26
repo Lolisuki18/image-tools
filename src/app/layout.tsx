@@ -3,11 +3,14 @@ import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import ZenHidden from "@/components/layout/ZenHidden";
 import PageTransition from "@/components/layout/PageTransition";
 import GlobalDropOverlay from "@/components/ui/GlobalDropOverlay";
 import PasteToast from "@/components/ui/PasteToast";
 import ToastHost from "@/components/ui/ToastHost";
 import InstallPrompt from "@/components/ui/InstallPrompt";
+import ZenModeToggle from "@/components/ui/ZenModeToggle";
+import ShortcutsModal from "@/components/ui/ShortcutsModal";
 import "./globals.css";
 
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -85,15 +88,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Bỏ qua, đến nội dung chính
         </a>
-        <Header />
+        <ZenHidden>
+          <Header />
+        </ZenHidden>
         <main id="main-content" className="flex-1">
           <PageTransition>{children}</PageTransition>
         </main>
-        <Footer />
+        <ZenHidden>
+          <Footer />
+        </ZenHidden>
         <GlobalDropOverlay />
         <PasteToast />
         <ToastHost />
         <InstallPrompt />
+        <ZenModeToggle />
+        <ShortcutsModal />
       </body>
     </html>
   );
