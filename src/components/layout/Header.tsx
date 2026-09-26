@@ -14,6 +14,7 @@ import {
 import { getAvailableTools, getPopularTools, type ToolCategory } from "@/lib/tools";
 import DonateButton from "@/components/DonateButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import InstallButton from "@/components/layout/InstallButton";
 
 const allTools = getAvailableTools();
 const popularTools = getPopularTools();
@@ -381,13 +382,15 @@ export default function Header() {
 
             {/* Dark Mode Switcher & Donate */}
             <div className="ml-2 flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+              <InstallButton />
               <ThemeToggle />
               <DonateButton />
             </div>
           </nav>
 
-          {/* Mobile Right Actions: Theme Toggle & Hamburger */}
+          {/* Mobile Right Actions: Install, Theme Toggle & Hamburger */}
           <div className="flex items-center gap-2 sm:hidden">
+            <InstallButton />
             <ThemeToggle />
             <button
               type="button"

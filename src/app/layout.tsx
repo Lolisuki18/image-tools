@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import Header from "@/components/layout/Header";
@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import PageTransition from "@/components/layout/PageTransition";
 import GlobalDropOverlay from "@/components/ui/GlobalDropOverlay";
 import PasteToast from "@/components/ui/PasteToast";
+import InstallPrompt from "@/components/ui/InstallPrompt";
 import "./globals.css";
 
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -32,6 +33,14 @@ export const metadata: Metadata = {
   title: "Hub Xử Lý Ảnh & File",
   description:
     "Bộ công cụ xử lý ảnh và file miễn phí, chạy trực tiếp trên trình duyệt, không cần upload lên server.",
+  appleWebApp: {
+    title: "Hub Xử Lý Ảnh",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2563eb",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -82,6 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <GlobalDropOverlay />
         <PasteToast />
+        <InstallPrompt />
       </body>
     </html>
   );
