@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import Tooltip from "@/components/ui/Tooltip";
 import type { ImagePageItem } from "./types";
 
 type ImagePageThumbnailProps = {
@@ -44,48 +45,52 @@ export default function ImagePageThumbnail({
       </p>
 
       <div className="mt-1 flex items-center justify-between gap-0.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5"
-          disabled={isFirst}
-          onClick={() => onMove(item.id, "left")}
-          aria-label="Chuyển ảnh sang trái"
-          title="Chuyển ảnh sang trái"
-        >
-          <ChevronLeft size={14} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5"
-          onClick={() => onRotate(item.id)}
-          aria-label="Xoay 90 độ"
-          title="Xoay 90 độ"
-        >
-          <RotateCw size={14} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5"
-          disabled={isLast}
-          onClick={() => onMove(item.id, "right")}
-          aria-label="Chuyển ảnh sang phải"
-          title="Chuyển ảnh sang phải"
-        >
-          <ChevronRight size={14} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5 hover:text-red-500"
-          onClick={() => onDelete(item.id)}
-          aria-label="Xóa ảnh này"
-          title="Xóa ảnh này"
-        >
-          <Trash2 size={14} />
-        </Button>
+        <Tooltip label="Chuyển ảnh sang trái">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5"
+            disabled={isFirst}
+            onClick={() => onMove(item.id, "left")}
+            aria-label="Chuyển ảnh sang trái"
+          >
+            <ChevronLeft size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip label="Xoay 90 độ">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5"
+            onClick={() => onRotate(item.id)}
+            aria-label="Xoay 90 độ"
+          >
+            <RotateCw size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip label="Chuyển ảnh sang phải">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5"
+            disabled={isLast}
+            onClick={() => onMove(item.id, "right")}
+            aria-label="Chuyển ảnh sang phải"
+          >
+            <ChevronRight size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip label="Xóa ảnh này">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5 hover:text-red-500"
+            onClick={() => onDelete(item.id)}
+            aria-label="Xóa ảnh này"
+          >
+            <Trash2 size={14} />
+          </Button>
+        </Tooltip>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { Loader2, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import Tooltip from "@/components/ui/Tooltip";
 import type { PdfToImagePageItem } from "./types";
 
 type PdfToImagePageThumbnailProps = {
@@ -47,16 +48,17 @@ export default function PdfToImagePageThumbnail({
 
       <div className="mt-1 flex items-center justify-between">
         <span className="text-[10px] text-slate-400">Trang {page.pageNumber}</span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5 hover:text-red-500"
-          onClick={() => onDelete(page.id)}
-          aria-label="Xóa trang này"
-          title="Xóa trang này"
-        >
-          <Trash2 size={14} />
-        </Button>
+        <Tooltip label="Xóa trang này">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5 hover:text-red-500"
+            onClick={() => onDelete(page.id)}
+            aria-label="Xóa trang này"
+          >
+            <Trash2 size={14} />
+          </Button>
+        </Tooltip>
       </div>
     </div>
   );

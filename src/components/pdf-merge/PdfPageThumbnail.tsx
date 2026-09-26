@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Loader2, RotateCw, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import Tooltip from "@/components/ui/Tooltip";
 import type { PdfPageItem } from "./types";
 
 type PdfPageThumbnailProps = {
@@ -61,48 +62,52 @@ export default function PdfPageThumbnail({
       </p>
 
       <div className="mt-1 flex items-center justify-between gap-0.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5"
-          disabled={isFirst}
-          onClick={() => onMove(page.id, "left")}
-          aria-label="Chuyển trang sang trái"
-          title="Chuyển trang sang trái"
-        >
-          <ChevronLeft size={14} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5"
-          onClick={() => onRotate(page.id)}
-          aria-label="Xoay 90 độ"
-          title="Xoay 90 độ"
-        >
-          <RotateCw size={14} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5"
-          disabled={isLast}
-          onClick={() => onMove(page.id, "right")}
-          aria-label="Chuyển trang sang phải"
-          title="Chuyển trang sang phải"
-        >
-          <ChevronRight size={14} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="!px-1.5 hover:text-red-500"
-          onClick={() => onDelete(page.id)}
-          aria-label="Xóa trang này"
-          title="Xóa trang này"
-        >
-          <Trash2 size={14} />
-        </Button>
+        <Tooltip label="Chuyển trang sang trái">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5"
+            disabled={isFirst}
+            onClick={() => onMove(page.id, "left")}
+            aria-label="Chuyển trang sang trái"
+          >
+            <ChevronLeft size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip label="Xoay 90 độ">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5"
+            onClick={() => onRotate(page.id)}
+            aria-label="Xoay 90 độ"
+          >
+            <RotateCw size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip label="Chuyển trang sang phải">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5"
+            disabled={isLast}
+            onClick={() => onMove(page.id, "right")}
+            aria-label="Chuyển trang sang phải"
+          >
+            <ChevronRight size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip label="Xóa trang này">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!px-1.5 hover:text-red-500"
+            onClick={() => onDelete(page.id)}
+            aria-label="Xóa trang này"
+          >
+            <Trash2 size={14} />
+          </Button>
+        </Tooltip>
       </div>
     </div>
   );

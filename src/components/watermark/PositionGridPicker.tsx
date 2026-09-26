@@ -1,6 +1,7 @@
 "use client";
 
 import type { GridPosition } from "@/lib/imageCanvas";
+import Tooltip from "@/components/ui/Tooltip";
 
 const GRID: GridPosition[] = [
   "top-left",
@@ -38,19 +39,19 @@ export default function PositionGridPicker({ value, onChange, disabled }: Positi
       {GRID.map((position) => {
         const active = position === value;
         return (
-          <button
-            key={position}
-            type="button"
-            disabled={disabled}
-            onClick={() => onChange(position)}
-            aria-label={LABEL[position]}
-            title={LABEL[position]}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-              active ? "bg-primary shadow-sm" : "bg-white hover:bg-slate-200"
-            }`}
-          >
-            <span className={`block h-2 w-2 rounded-full ${active ? "bg-white" : "bg-slate-400"}`} />
-          </button>
+          <Tooltip key={position} label={LABEL[position]}>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onChange(position)}
+              aria-label={LABEL[position]}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                active ? "bg-primary shadow-sm" : "bg-white hover:bg-slate-200"
+              }`}
+            >
+              <span className={`block h-2 w-2 rounded-full ${active ? "bg-white" : "bg-slate-400"}`} />
+            </button>
+          </Tooltip>
         );
       })}
     </div>
