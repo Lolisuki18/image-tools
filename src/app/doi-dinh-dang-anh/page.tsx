@@ -1,9 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Upload, RefreshCcw, Download, FileImage, Layers3, ShieldCheck } from "lucide-react";
 import ConvertTool from "@/components/convert/ConvertTool";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Tải ảnh lên",
+    description: "Kéo-thả, chọn ảnh, hoặc nhấn Ctrl+V để dán từ clipboard.",
+  },
+  {
+    icon: RefreshCcw,
+    title: "Chọn định dạng đích",
+    description: "Chọn JPG, PNG hoặc WebP và điều chỉnh chất lượng nếu cần.",
+  },
+  {
+    icon: Download,
+    title: "Tải kết quả",
+    description: "Tải từng ảnh, hoặc bấm \"Tải tất cả (.zip)\" nếu xử lý nhiều ảnh.",
+  },
+];
+
+const features = [
+  {
+    icon: FileImage,
+    title: "Nhận nhiều, xuất 3 định dạng",
+    description: "Nhận đầu vào JPG, PNG, WebP, AVIF, GIF, BMP — xuất ra đúng 1 trong 3 định dạng phổ biến JPG/PNG/WebP.",
+  },
+  {
+    icon: Layers3,
+    title: "Chuyển đổi hàng loạt",
+    description: "Xử lý nhiều ảnh cùng lúc và tải về gọn trong 1 file .zip, không cần chuyển từng ảnh một.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị, không giới hạn lượt dùng.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Đổi định dạng ảnh online miễn phí — JPG, PNG, WebP",
@@ -36,25 +77,20 @@ const faqs = [
 
 const otherTools = tools
   .filter((tool) => tool.slug !== "doi-dinh-dang-anh" && tool.available)
-  .slice(0, 2);
+  .slice(0, 3);
 
 export default function DoiDinhDangAnhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">Trang chủ</Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Đổi định dạng ảnh</span>
-      </nav>
+      <ToolBreadcrumb toolName="Đổi định dạng ảnh" categoryName={CATEGORY_DISPLAY_NAME.image} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Đổi định dạng ảnh online miễn phí —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           JPG, PNG, WebP
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Kéo-thả hoặc chọn ảnh, chọn định dạng đích và tải về ngay lập tức. Xử lý hoàn toàn
         trên trình duyệt của bạn, không cần upload lên server.
       </p>
@@ -64,68 +100,21 @@ export default function DoiDinhDangAnhPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ đổi định dạng ảnh này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ này giúp bạn chuyển đổi ảnh sang một trong ba định dạng phổ biến: JPG,
-          PNG hoặc WebP — nhận ảnh đầu vào ở nhiều định dạng hơn, gồm cả JPG, PNG, WebP,
-          AVIF, GIF và BMP. Hữu ích khi bạn cần ảnh PNG có nền trong suốt để dùng làm logo,
-          cần chuyển ảnh sang WebP để tối ưu tốc độ tải trang web, hoặc cần đổi ảnh
-          AVIF/WebP/PNG sang JPG cho các nền tảng chỉ chấp nhận định dạng này. Toàn bộ quá
-          trình xử lý diễn ra ngay trên trình duyệt của bạn.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Kéo-thả ảnh vào khung tải lên, bấm để chọn ảnh, hoặc nhấn Ctrl+V để dán từ clipboard.</li>
-          <li>Chọn định dạng đích: JPG, PNG hoặc WebP.</li>
-          <li>Nếu chọn JPG hoặc WebP, điều chỉnh thanh trượt chất lượng theo nhu cầu.</li>
-          <li>
-            Tải về từng ảnh, hoặc bấm &ldquo;Tải tất cả (.zip)&rdquo; nếu xử lý nhiều ảnh
-            cùng lúc.
-          </li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

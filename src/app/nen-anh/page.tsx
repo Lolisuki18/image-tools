@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Upload, SlidersHorizontal, ImageDown, Download } from "lucide-react";
+import { Upload, SlidersHorizontal, ImageDown, Download, Gauge, PackageCheck, ShieldCheck } from "lucide-react";
 import CompressionTool from "@/components/compress/CompressionTool";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import StepGuide from "@/components/ui/StepGuide";
 
 const steps = [
@@ -27,6 +28,26 @@ const steps = [
     icon: Download,
     title: "Tải kết quả",
     description: "Tải về từng ảnh, hoặc bấm \"Tải tất cả (.zip)\" nếu xử lý nhiều ảnh.",
+  },
+];
+
+const features = [
+  {
+    icon: Gauge,
+    title: "Cân bằng dung lượng & chất lượng",
+    description: "Tùy chỉnh mức nén từ nhẹ đến tối đa, xem trước kết quả trước khi tải về.",
+  },
+  {
+    icon: PackageCheck,
+    title: "Nén hàng loạt, tải 1 lần",
+    description: "Xử lý nhiều ảnh cùng lúc và đóng gói kết quả vào 1 file .zip, tiết kiệm thời gian.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị.",
+    color: "emerald" as const,
   },
 ];
 
@@ -56,21 +77,20 @@ const faqs = [
 
 const otherTools = tools
   .filter((tool) => tool.slug !== "nen-anh" && tool.available)
-  .slice(0, 2);
+  .slice(0, 3);
 
 export default function NenAnhPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <ToolBreadcrumb toolName="Nén ảnh" categoryName="Xử lý ảnh" />
+      <ToolBreadcrumb toolName="Nén ảnh" categoryName={CATEGORY_DISPLAY_NAME.image} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Nén ảnh online miễn phí —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           JPG, PNG, WebP
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Kéo-thả hoặc chọn ảnh, tùy chỉnh mức chất lượng và tải về ảnh đã nén ngay lập tức.
         Xử lý hoàn toàn trên trình duyệt của bạn, không cần upload lên server.
       </p>
@@ -80,18 +100,11 @@ export default function NenAnhPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ nén ảnh này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ nén ảnh giúp bạn giảm dung lượng file ảnh (JPG, PNG, WebP) mà vẫn giữ
-          được chất lượng hình ảnh ở mức chấp nhận được. Đây là công cụ hữu ích khi bạn
-          cần tải ảnh lên website, gửi email có giới hạn dung lượng đính kèm, đăng tải lên
-          mạng xã hội, hoặc đơn giản là muốn tiết kiệm dung lượng lưu trữ trên thiết bị.
-          Toàn bộ quá trình xử lý diễn ra ngay trên trình duyệt của bạn, đảm bảo tốc độ
-          nhanh và an toàn vì ảnh không rời khỏi máy tính hay điện thoại của bạn.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
@@ -100,19 +113,8 @@ export default function NenAnhPage() {
       {/* FAQ */}
       <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

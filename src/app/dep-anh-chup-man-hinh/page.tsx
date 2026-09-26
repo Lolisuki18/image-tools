@@ -1,9 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { ClipboardPaste, Palette, Download, AppWindowMac, Sparkles, ShieldCheck } from "lucide-react";
 import ScreenshotFrameTool from "@/components/screenshot-frame/ScreenshotFrameTool";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: ClipboardPaste,
+    title: "Dán hoặc kéo-thả",
+    description: "Kéo-thả ảnh chụp màn hình vào, hoặc bấm Ctrl+V để dán từ clipboard.",
+  },
+  {
+    icon: Palette,
+    title: "Chọn nền & khung",
+    description: "Chọn màu nền/gradient và kiểu khung (macOS, trình duyệt...) ưng ý.",
+  },
+  {
+    icon: Download,
+    title: "Tải kết quả",
+    description: "Bấm \"Tải ảnh đã đóng khung\" để tải file PNG kết quả về máy.",
+  },
+];
+
+const features = [
+  {
+    icon: AppWindowMac,
+    title: "Khung cửa sổ chuyên nghiệp",
+    description: "Tự động thêm khung cửa sổ macOS/trình duyệt, bo góc và đổ bóng — ảnh chụp màn hình trông chỉn chu ngay lập tức.",
+  },
+  {
+    icon: Sparkles,
+    title: "Nền gradient tự động",
+    description: "Chế độ nền \"Tự động\" phân tích màu chủ đạo của ảnh để dựng gradient hợp tông, hoặc chọn preset dựng sẵn.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn bằng Canvas — ảnh không rời khỏi thiết bị.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Đóng khung ảnh chụp màn hình online miễn phí — Khung macOS, nền gradient",
@@ -51,27 +92,20 @@ const faqs = [
 
 const otherTools = tools
   .filter((tool) => tool.slug !== "dep-anh-chup-man-hinh" && tool.available)
-  .slice(0, 2);
+  .slice(0, 3);
 
 export default function DepAnhChupManHinhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Đóng khung ảnh chụp màn hình</span>
-      </nav>
+      <ToolBreadcrumb toolName="Đóng khung ảnh chụp màn hình" categoryName={CATEGORY_DISPLAY_NAME.image} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Đóng khung ảnh chụp màn hình —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           đẹp chỉ 1 click
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Thêm khung cửa sổ macOS, nền gradient tươi sáng và đổ bóng nhẹ cho ảnh chụp màn hình để
         chèn vào slide, báo cáo hoặc bài đăng blog. Hỗ trợ dán clipboard, xử lý hoàn toàn trên
         trình duyệt.
@@ -82,62 +116,21 @@ export default function DepAnhChupManHinhPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ đóng khung ảnh chụp màn hình này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Ảnh chụp màn hình thô thường trông khô khan và thiếu chuyên nghiệp khi chèn vào slide
-          thuyết trình hay bài đăng blog. Công cụ này tự động &ldquo;mặc áo mới&rdquo; cho ảnh chụp màn
-          hình bằng cách thêm khung cửa sổ kiểu macOS, bo tròn góc, nền gradient/màu trơn phía sau
-          và một lớp đổ bóng nhẹ — chỉ dùng Canvas 2D tĩnh, không cần model AI phức tạp.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Kéo-thả ảnh chụp màn hình vào, hoặc bấm Ctrl+V để dán từ clipboard.</li>
-          <li>Chọn màu nền/gradient ưng ý trong bộ preset có sẵn.</li>
-          <li>Bấm &ldquo;Tải ảnh đã đóng khung&rdquo; để tải file PNG kết quả về máy.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

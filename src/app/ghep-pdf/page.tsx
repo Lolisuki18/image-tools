@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Upload, ArrowLeftRight, RotateCw, Download, FileStack, Trash2, ShieldCheck } from "lucide-react";
 import { PdfMergeTool } from "@/components/pdf-merge/PdfMergeToolClient";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Tải PDF lên",
+    description: "Tải lên một hoặc nhiều file PDF, mỗi trang hiện thành ảnh thu nhỏ.",
+  },
+  {
+    icon: ArrowLeftRight,
+    title: "Sắp xếp trang",
+    description: "Dùng nút mũi tên trái/phải trên mỗi trang để đổi thứ tự.",
+  },
+  {
+    icon: RotateCw,
+    title: "Xoay & xóa trang",
+    description: "Xoay trang bị lệch hoặc xóa (loại bỏ) trang không cần.",
+  },
+  {
+    icon: Download,
+    title: "Tải PDF đã ghép",
+    description: "Nhấn \"Tải PDF đã ghép\" để tải về file kết quả duy nhất.",
+  },
+];
+
+const features = [
+  {
+    icon: FileStack,
+    title: "Gộp nhiều file thành 1",
+    description: "Ghép nhiều file PDF rời rạc (trang quét, nhiều chương tài liệu) thành một file hoàn chỉnh.",
+  },
+  {
+    icon: Trash2,
+    title: "Sắp xếp, xoay, xóa trang",
+    description: "Tùy chỉnh thứ tự, xoay trang lệch chiều, loại bỏ trang không cần trước khi tải về.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — file không rời khỏi thiết bị.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Ghép PDF online miễn phí — Gộp, xoay, xóa trang PDF",
@@ -39,27 +85,20 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "ghep-pdf" && tool.available).slice(0, 2);
+const otherTools = tools.filter((tool) => tool.slug !== "ghep-pdf" && tool.available).slice(0, 3);
 
 export default function GhepPdfPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Ghép PDF</span>
-      </nav>
+      <ToolBreadcrumb toolName="Ghép PDF" categoryName={CATEGORY_DISPLAY_NAME.document} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Ghép PDF online miễn phí —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           xử lý ngay trên trình duyệt
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Tải lên một hoặc nhiều file PDF, sắp xếp lại, xoay và xóa trang không cần, rồi tải về
         một file PDF duy nhất. Xử lý hoàn toàn trên trình duyệt — file không rời khỏi thiết bị
         của bạn.
@@ -70,67 +109,21 @@ export default function GhepPdfPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ ghép PDF này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ này giúp bạn gộp nhiều file PDF (ví dụ các trang đã quét rời rạc, nhiều
-          chương tài liệu) thành một file duy nhất, đồng thời cho phép sắp xếp lại thứ tự
-          trang, xoay trang bị lệch chiều, và loại bỏ những trang không cần trước khi tải về.
-          Hữu ích khi bạn cần gửi một bộ hồ sơ hoàn chỉnh, chuẩn bị tài liệu nộp online, hoặc
-          đơn giản là dọn gọn một file PDF dài. Toàn bộ quá trình xử lý diễn ra ngay trên
-          trình duyệt của bạn.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Tải lên một hoặc nhiều file PDF.</li>
-          <li>Mỗi trang sẽ hiển thị dạng ảnh thu nhỏ trong lưới, theo đúng thứ tự.</li>
-          <li>Dùng nút mũi tên trái/phải trên mỗi trang để sắp xếp lại thứ tự.</li>
-          <li>Dùng nút xoay để xoay trang 90 độ mỗi lần bấm.</li>
-          <li>Dùng nút thùng rác để xóa (loại bỏ) trang không cần khỏi kết quả.</li>
-          <li>Nhấn &ldquo;Tải PDF đã ghép&rdquo; để tải về file kết quả.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

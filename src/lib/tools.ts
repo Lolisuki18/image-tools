@@ -181,6 +181,15 @@ export function getAvailableTools() {
   return tools.filter((tool) => tool.available);
 }
 
+// Tên hiển thị đầy đủ của từng category — dùng cho ToolBreadcrumb ở mỗi trang tool,
+// khác với nhãn ngắn (accentMap/categoryLabel) hiển thị trên badge của ToolCard.
+export const CATEGORY_DISPLAY_NAME: Record<ToolCategory, string> = {
+  image: "Xử lý ảnh",
+  document: "Xử lý PDF",
+  ai: "Trí tuệ nhân tạo (AI)",
+  utility: "Tiện ích",
+};
+
 // Danh sách tool được liên kết nhanh ở Footer + "Công cụ nổi bật" trong mega
 // dropdown của Header — 1 nguồn duy nhất để 2 nơi luôn khớp nhau.
 export const POPULAR_TOOL_SLUGS = ["nen-anh", "xoa-nen-anh", "tao-qr-code", "ghep-pdf", "che-mo-anh"];

@@ -1,9 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Crop, Grid3x3, Download, LayoutGrid, FileArchive, ShieldCheck } from "lucide-react";
 import { GridSplitterTool } from "@/components/grid-splitter/GridSplitterToolClient";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Crop,
+    title: "Chọn vùng vuông",
+    description: "Tải ảnh lên và kéo khung vuông tới vùng bạn muốn dùng để chia lưới.",
+  },
+  {
+    icon: Grid3x3,
+    title: "Chọn mẫu lưới",
+    description: "Chọn mẫu lưới: 1×3, 3×1, 2×2 hoặc 3×3 tùy nhu cầu đăng bài.",
+  },
+  {
+    icon: Download,
+    title: "Chia & tải .zip",
+    description: "Bấm \"Chia ảnh & Tải .zip\" để tải toàn bộ mảnh ảnh về máy.",
+  },
+];
+
+const features = [
+  {
+    icon: LayoutGrid,
+    title: "4 mẫu lưới linh hoạt",
+    description: "Chia ảnh vuông thành carousel dọc/ngang (1x3, 3x1) hoặc lưới đều (2x2, 3x3) phủ kín trang cá nhân.",
+  },
+  {
+    icon: FileArchive,
+    title: "Tải trọn bộ 1 file .zip",
+    description: "Toàn bộ mảnh ảnh được đặt tên đúng thứ tự tile-01, tile-02... và đóng gói sẵn vào 1 file .zip.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị, không giới hạn lượt dùng.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Chia lưới ảnh cho Social (Carousel) online miễn phí — 1x3, 3x3, tải .zip",
@@ -44,27 +85,20 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "chia-luoi-anh" && tool.available).slice(0, 2);
+const otherTools = tools.filter((tool) => tool.slug !== "chia-luoi-anh" && tool.available).slice(0, 3);
 
 export default function ChiaLuoiAnhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Chia lưới ảnh Social</span>
-      </nav>
+      <ToolBreadcrumb toolName="Chia lưới ảnh Social" categoryName={CATEGORY_DISPLAY_NAME.image} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Chia lưới ảnh cho Social —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           đăng carousel chuẩn đẹp
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Cắt vuông rồi chia ảnh thành nhiều mảnh lưới (1x3, 3x1, 2x2, 3x3) để đăng carousel vuốt
         ngang hoặc phủ kín trang cá nhân, tải về ngay 1 file .zip. Xử lý hoàn toàn trên trình
         duyệt, không upload lên server.
@@ -75,64 +109,21 @@ export default function ChiaLuoiAnhPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ chia lưới ảnh Social này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Người bán hàng online hay người dùng mạng xã hội thường có một tấm hình quảng cáo khổ
-          lớn muốn cắt thành nhiều mảnh vuông để làm carousel vuốt ngang trên Facebook, hoặc lưới
-          3x3 phủ kín trang cá nhân Instagram. Công cụ này tự động phân rã ảnh thành các mảnh nhỏ
-          theo mẫu lưới bạn chọn và đóng gói toàn bộ thành 1 file .zip tải về ngay, không cần cài
-          thêm app điện thoại đầy quảng cáo.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Tải lên 1 ảnh (JPG, PNG hoặc WebP).</li>
-          <li>Kéo khung vuông tới vùng ảnh bạn muốn dùng để chia lưới.</li>
-          <li>Chọn mẫu lưới: 1×3, 3×1, 2×2 hoặc 3×3.</li>
-          <li>Bấm &ldquo;Chia ảnh &amp; Tải .zip&rdquo; để tải toàn bộ mảnh ảnh về máy.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

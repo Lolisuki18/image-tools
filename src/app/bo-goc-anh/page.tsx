@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Crop, Palette, Download, CircleUserRound, PaintBucket, ShieldCheck } from "lucide-react";
 import { AvatarCropTool } from "@/components/avatar-crop/AvatarCropToolClient";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Crop,
+    title: "Chọn vùng vuông",
+    description: "Tải ảnh lên và kéo khung vuông tới vùng bạn muốn giữ lại (thường là khuôn mặt).",
+  },
+  {
+    icon: Palette,
+    title: "Chọn màu nền & viền",
+    description: "Chọn màu nền pastel (hoặc để trong suốt) và bật/tắt viền trắng.",
+  },
+  {
+    icon: CircleUserRound,
+    title: "Chọn kích thước",
+    description: "Chọn kích thước xuất ra rồi bấm \"Tạo ảnh đại diện tròn\".",
+  },
+  {
+    icon: Download,
+    title: "Tải kết quả",
+    description: "Tải ảnh PNG kết quả về máy, dùng ngay làm ảnh đại diện.",
+  },
+];
+
+const features = [
+  {
+    icon: CircleUserRound,
+    title: "Tự chọn vùng, không đoán mò",
+    description: "Bạn tự tay kéo khung vuông tới đúng khuôn mặt muốn giữ lại, thay vì để tool tự crop giữa ảnh có thể sai vị trí.",
+  },
+  {
+    icon: PaintBucket,
+    title: "Nền pastel & viền tùy chọn",
+    description: "Bộ màu nền pastel và viền trắng có sẵn — hoặc để nền trong suốt, xuất PNG dùng được trên mọi nền tảng.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị, không giới hạn lượt dùng.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Cắt ảnh đại diện tròn online miễn phí — Avatar tròn có màu nền, viền",
@@ -44,27 +90,20 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "bo-goc-anh" && tool.available).slice(0, 2);
+const otherTools = tools.filter((tool) => tool.slug !== "bo-goc-anh" && tool.available).slice(0, 3);
 
 export default function BoGocAnhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Cắt ảnh đại diện tròn</span>
-      </nav>
+      <ToolBreadcrumb toolName="Cắt ảnh đại diện tròn" categoryName={CATEGORY_DISPLAY_NAME.image} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Cắt ảnh đại diện tròn —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           có màu nền &amp; viền đẹp
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Chọn vùng vuông rồi bo tròn tự động, thêm màu nền pastel hoặc viền quanh ảnh — làm ảnh đại
         diện chuyên nghiệp cho CV, mạng xã hội chỉ trong vài giây. Xử lý hoàn toàn trên trình
         duyệt, không upload lên server.
@@ -75,64 +114,21 @@ export default function BoGocAnhPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ cắt ảnh đại diện tròn này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ này giúp bạn biến bất kỳ tấm ảnh nào thành ảnh đại diện hình tròn hoàn chỉnh —
-          chọn đúng vùng khuôn mặt muốn giữ lại, sau đó bo tròn và thêm màu nền pastel hoặc viền
-          trắng nếu muốn. Kết quả là file PNG nền trong suốt (nếu không chọn màu nền), dùng được
-          ngay trên mọi nền tảng mà không cần mở Photoshop hay Canva.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Tải lên 1 ảnh (JPG, PNG hoặc WebP).</li>
-          <li>Kéo khung vuông tới vùng bạn muốn giữ lại (thường là khuôn mặt).</li>
-          <li>Chọn màu nền pastel (hoặc để trong suốt) và bật/tắt viền trắng.</li>
-          <li>Chọn kích thước xuất ra rồi bấm &ldquo;Tạo ảnh đại diện tròn&rdquo;.</li>
-          <li>Tải ảnh PNG kết quả về máy.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

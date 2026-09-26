@@ -2,10 +2,34 @@ import type { Metadata } from "next";
 import { Landmark, Palette, ShieldCheck, ListChecks, PencilLine, Download } from "lucide-react";
 import { QRCodeTool } from "@/components/qr-code/QRCodeToolClient";
 import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import StepGuide from "@/components/ui/StepGuide";
+
+const features = [
+  {
+    icon: Landmark,
+    title: "Chuẩn VietQR (NAPAS)",
+    description:
+      "Tạo mã QR chuyển khoản nhanh 24/7 cho hơn 20 ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, VPBank, ACB...). Người quét không lo chuyển nhầm số tài khoản.",
+    color: "emerald" as const,
+  },
+  {
+    icon: Palette,
+    title: "Tùy biến thẩm mỹ chuyên sâu",
+    description:
+      "Đa dạng kiểu chấm (tròn, bo góc), 3 kiểu mắt định vị, phối màu thời thượng, nền trong suốt và chèn logo thương hiệu ở trung tâm.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description:
+      "Mọi dữ liệu (mật khẩu Wi-Fi, số tài khoản, danh thiếp) được xử lý trực tiếp trên trình duyệt bằng Canvas và SVG. Không có dữ liệu nào bị tải lên máy chủ.",
+  },
+];
 
 const steps = [
   {
@@ -98,41 +122,7 @@ export default function TaoQRCodePage() {
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ Tạo mã QR Code này có gì đặc biệt?
         </h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 pt-2">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                <Landmark size={16} />
-              </span>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Chuẩn VietQR (NAPAS)</span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
-              Tạo mã QR chuyển khoản nhanh 24/7 cho hơn 20 ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, VPBank, ACB...). Người quét không lo chuyển nhầm số tài khoản.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-                <Palette size={16} />
-              </span>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Tùy biến thẩm mỹ chuyên sâu</span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
-              Đa dạng kiểu chấm (tròn, bo góc), 3 kiểu mắt định vị, phối màu thời thượng, nền trong suốt và chèn logo thương hiệu ở trung tâm.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
-                <ShieldCheck size={16} />
-              </span>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">100% Bảo mật & Miễn phí</span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
-              Mọi dữ liệu (mật khẩu Wi-Fi, số tài khoản, danh thiếp) được xử lý trực tiếp trên trình duyệt bằng Canvas và SVG. Không có dữ liệu nào bị tải lên máy chủ.
-            </p>
-          </div>
-        </div>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
@@ -142,20 +132,7 @@ export default function TaoQRCodePage() {
       <ToolFaqSection faqs={faqs} />
 
       {/* Related Tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-16 space-y-6">
-          <div className="border-t border-slate-200 pt-10 dark:border-slate-800">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Khám phá các công cụ xử lý ảnh khác
-            </h2>
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {otherTools.map((tool) => (
-                <ToolCard key={tool.slug} tool={tool} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

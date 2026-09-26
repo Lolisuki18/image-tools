@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Upload, ArrowLeftRight, Trash2, Download, Layers, FileCheck2, ShieldCheck } from "lucide-react";
 import { ImagesToPdfTool } from "@/components/img-to-pdf/ImagesToPdfToolClient";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Tải ảnh lên",
+    description: "Tải lên một hoặc nhiều ảnh chụp tài liệu, hóa đơn (JPG, PNG, WebP).",
+  },
+  {
+    icon: ArrowLeftRight,
+    title: "Sắp xếp & xoay",
+    description: "Dùng nút mũi tên để đổi thứ tự, nút xoay nếu ảnh bị lệch hướng.",
+  },
+  {
+    icon: Trash2,
+    title: "Xóa ảnh thừa",
+    description: "Bấm nút thùng rác để loại bỏ ảnh không cần trước khi xuất.",
+  },
+  {
+    icon: Download,
+    title: "Xuất PDF",
+    description: "Nhấn \"Xuất PDF\" để tải về file kết quả duy nhất.",
+  },
+];
+
+const features = [
+  {
+    icon: Layers,
+    title: "Gộp nhiều ảnh, 1 file",
+    description: "Gộp hàng loạt ảnh chụp rời rạc thành một file PDF duy nhất, dễ gửi email hoặc nộp online.",
+  },
+  {
+    icon: FileCheck2,
+    title: "Kích thước vừa khít",
+    description: "Mỗi trang PDF vừa khít đúng kích thước ảnh gốc, không khổ A4 cố định, không viền trắng thừa.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị, không giới hạn lượt dùng.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Chuyển ảnh sang PDF online miễn phí — Gộp nhiều ảnh thành 1 file",
@@ -46,27 +92,20 @@ const faqs = [
 
 const otherTools = tools
   .filter((tool) => tool.slug !== "anh-sang-pdf" && tool.available)
-  .slice(0, 2);
+  .slice(0, 3);
 
 export default function AnhSangPdfPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Ảnh sang PDF</span>
-      </nav>
+      <ToolBreadcrumb toolName="Ảnh sang PDF" categoryName={CATEGORY_DISPLAY_NAME.document} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Chuyển ảnh sang PDF —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           xử lý ngay trên trình duyệt
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Chụp nhiều trang tài liệu, hóa đơn bằng điện thoại và gộp chúng thành một file PDF duy
         nhất để gửi email. Xử lý hoàn toàn trên trình duyệt — ảnh không rời khỏi thiết bị của
         bạn.
@@ -77,65 +116,21 @@ export default function AnhSangPdfPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ chuyển ảnh sang PDF này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ này giúp sinh viên và dân văn phòng gộp nhiều ảnh chụp rời rạc — hóa đơn,
-          biên lai, bài tập, giấy tờ — thành một file PDF duy nhất để gửi qua email hoặc nộp
-          online, thay vì phải gửi từng ảnh lẻ. Mỗi ảnh trở thành một trang PDF vừa khít kích
-          thước gốc, sắp xếp và xoay theo ý muốn trước khi xuất. Toàn bộ quá trình xử lý diễn
-          ra ngay trên trình duyệt của bạn.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Tải lên một hoặc nhiều ảnh (JPG, PNG, WebP).</li>
-          <li>Dùng nút mũi tên trái/phải để sắp xếp lại thứ tự.</li>
-          <li>Dùng nút xoay nếu ảnh bị chụp lệch hướng.</li>
-          <li>Xóa ảnh không cần bằng nút thùng rác.</li>
-          <li>Nhấn &ldquo;Xuất PDF&rdquo; để tải về file kết quả.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

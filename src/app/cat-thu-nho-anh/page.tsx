@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Crop, Ruler, Download, ImageDown, Maximize, ShieldCheck } from "lucide-react";
 import { CropResizeTool } from "@/components/crop-resize/CropResizeToolClient";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Crop,
+    title: "Chọn tỷ lệ cắt",
+    description: "Chọn tỷ lệ 16:9, 1:1, 4:3 hoặc \"Tự do\" rồi kéo khung tới vùng muốn giữ lại.",
+  },
+  {
+    icon: Ruler,
+    title: "Thu nhỏ kích thước",
+    description: "Tùy chọn thêm mốc thu nhỏ kích thước (1920px, 1280px, 1080px, 720px).",
+  },
+  {
+    icon: ImageDown,
+    title: "Xử lý ảnh",
+    description: "Nhấn \"Cắt & Xử lý ảnh\" để công cụ xuất ảnh theo lựa chọn.",
+  },
+  {
+    icon: Download,
+    title: "Tải kết quả",
+    description: "Tải ảnh đã cắt/thu nhỏ về máy, giữ nguyên định dạng gốc.",
+  },
+];
+
+const features = [
+  {
+    icon: Crop,
+    title: "Tỷ lệ chuẩn & tự do",
+    description: "Cắt theo tỷ lệ phổ biến 16:9, 1:1, 4:3 cho avatar, thumbnail, hoặc cắt tự do theo ý muốn.",
+  },
+  {
+    icon: Maximize,
+    title: "Chỉ thu nhỏ, không phóng to",
+    description: "Thu nhỏ về các mốc kích thước phổ biến để giảm dung lượng — không bao giờ phóng to làm vỡ nét ảnh.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị, không giới hạn lượt dùng.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Cắt & Thu nhỏ ảnh online miễn phí — Crop, Resize theo tỷ lệ 16:9, 1:1, 4:3",
@@ -46,27 +92,20 @@ const faqs = [
 
 const otherTools = tools
   .filter((tool) => tool.slug !== "cat-thu-nho-anh" && tool.available)
-  .slice(0, 2);
+  .slice(0, 3);
 
 export default function CatThuNhoAnhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Crop & Resize ảnh</span>
-      </nav>
+      <ToolBreadcrumb toolName="Crop & Resize ảnh" categoryName={CATEGORY_DISPLAY_NAME.image} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Cắt & Thu nhỏ ảnh online miễn phí —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           xử lý ngay trên trình duyệt
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Cắt ảnh theo tỷ lệ chuẩn (16:9, 1:1, 4:3) hoặc tự do, và thu nhỏ kích thước (ví dụ 4K
         xuống 1080p) trước khi đăng bài hoặc gửi đi. Không bao giờ phóng to, xử lý hoàn toàn
         trên trình duyệt.
@@ -77,65 +116,21 @@ export default function CatThuNhoAnhPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ Crop & Resize này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ này giúp bạn cắt ảnh về đúng tỷ lệ cần thiết — ảnh đại diện vuông (1:1),
-          thumbnail video 16:9, ảnh 4:3 cho các nền tảng cũ — hoặc cắt tự do theo ý muốn. Sau
-          khi cắt, bạn có thể chọn thêm thu nhỏ kích thước xuống các mốc phổ biến (1920px,
-          1280px, 1080px, 720px) để giảm dung lượng file trước khi đăng lên web hoặc mạng xã
-          hội. Toàn bộ quá trình xử lý diễn ra ngay trên trình duyệt của bạn.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Tải lên 1 ảnh (JPG, PNG hoặc WebP).</li>
-          <li>Chọn tỷ lệ cắt: 16:9, 1:1, 4:3 hoặc &ldquo;Tự do&rdquo;.</li>
-          <li>Kéo khung cắt trên ảnh tới vùng bạn muốn giữ lại.</li>
-          <li>(Tùy chọn) chọn thêm mốc thu nhỏ kích thước.</li>
-          <li>Nhấn &ldquo;Cắt & Xử lý ảnh&rdquo; rồi tải kết quả về.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

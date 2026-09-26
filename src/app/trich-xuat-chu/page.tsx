@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { Upload, Languages, ScanText, Copy, BookOpenText, ShieldCheck } from "lucide-react";
 import { OcrTool } from "@/components/ocr/OcrToolClient";
-import { tools } from "@/lib/tools";
-import ToolCard from "@/components/tools/ToolCard";
+import { tools, CATEGORY_DISPLAY_NAME } from "@/lib/tools";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Tải ảnh lên",
+    description: "Tải lên ảnh chứa chữ cần nhận diện (sách, tài liệu, card visit...).",
+  },
+  {
+    icon: Languages,
+    title: "Chọn ngôn ngữ",
+    description: "Chọn Tiếng Việt, English, hoặc Cả hai tùy nội dung ảnh.",
+  },
+  {
+    icon: ScanText,
+    title: "Quét chữ",
+    description: "Bấm \"Quét chữ\" và chờ AI nhận diện văn bản trong ảnh.",
+  },
+  {
+    icon: Copy,
+    title: "Sao chép kết quả",
+    description: "Bấm \"Sao chép\" để copy toàn bộ văn bản nhận diện được.",
+  },
+];
+
+const features = [
+  {
+    icon: ScanText,
+    title: "OCR chạy hoàn toàn cục bộ",
+    description: "Nhận diện chữ bằng WebAssembly ngay trên trình duyệt, không cần gửi ảnh lên máy chủ nào.",
+  },
+  {
+    icon: BookOpenText,
+    title: "Hỗ trợ tiếng Việt có dấu",
+    description: "Nhận diện chính xác cả tiếng Việt có dấu lẫn tiếng Anh, phù hợp sách, tài liệu, card visit.",
+    color: "amber" as const,
+  },
+  {
+    icon: ShieldCheck,
+    title: "100% Bảo mật & Miễn phí",
+    description: "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh và kết quả không rời khỏi thiết bị.",
+    color: "emerald" as const,
+  },
+];
 
 export const metadata: Metadata = {
   title: "Trích xuất chữ từ ảnh (OCR) online miễn phí — Hỗ trợ tiếng Việt",
@@ -45,27 +91,20 @@ const faqs = [
 
 const otherTools = tools
   .filter((tool) => tool.slug !== "trich-xuat-chu" && tool.available)
-  .slice(0, 2);
+  .slice(0, 3);
 
 export default function TrichXuatChuPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Trích xuất chữ (OCR)</span>
-      </nav>
+      <ToolBreadcrumb toolName="Trích xuất chữ (OCR)" categoryName={CATEGORY_DISPLAY_NAME.ai} />
 
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         Trích xuất chữ từ ảnh (OCR) —{" "}
         <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
           hỗ trợ tiếng Việt
         </span>
       </h1>
-      <p className="mt-3 text-slate-600">
+      <p className="mt-3 text-slate-600 dark:text-slate-400">
         Chụp ảnh một đoạn sách, tài liệu hay card visit và quét ra chữ để copy, không cần gõ lại
         thủ công. Xử lý hoàn toàn trên trình duyệt bằng WebAssembly, không upload lên server.
       </p>
@@ -75,63 +114,21 @@ export default function TrichXuatChuPage() {
       </div>
 
       {/* About */}
-      <section className="mt-14 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ trích xuất chữ (OCR) này dùng để làm gì?
         </h2>
-        <p className="text-slate-600">
-          Công cụ này giúp bạn biến chữ trong ảnh (chụp trang sách, tài liệu giấy, card visit,
-          biển hiệu...) thành văn bản có thể copy được, thay vì phải gõ lại thủ công từng chữ.
-          Hỗ trợ cả tiếng Việt có dấu và tiếng Anh. Toàn bộ quá trình nhận diện chạy bằng
-          WebAssembly ngay trên trình duyệt của bạn, không cần gửi ảnh lên bất kỳ máy chủ nào.
-        </p>
+        <ToolFeatureGrid features={features} />
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Tải lên ảnh chứa chữ cần nhận diện.</li>
-          <li>Chọn ngôn ngữ phù hợp (Tiếng Việt, English, hoặc Cả hai).</li>
-          <li>Bấm &ldquo;Quét chữ&rdquo; và chờ kết quả.</li>
-          <li>Bấm &ldquo;Sao chép&rdquo; để copy toàn bộ văn bản nhận diện được.</li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
-      {/* Related tools */}
-      {otherTools.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">
-            Công cụ liên quan
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {otherTools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Related Tools */}
+      <RelatedToolsSection tools={otherTools} />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import Script from "next/script";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PageTransition from "@/components/layout/PageTransition";
+import GlobalDropOverlay from "@/components/ui/GlobalDropOverlay";
+import PasteToast from "@/components/ui/PasteToast";
 import "./globals.css";
 
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -78,6 +80,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer />
+        <GlobalDropOverlay />
+        <PasteToast />
       </body>
     </html>
   );

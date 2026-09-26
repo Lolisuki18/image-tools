@@ -1,10 +1,11 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { Search, X, Sparkles, SlidersHorizontal, Image as ImageIcon, FileText, Cpu, Wrench } from "lucide-react";
 import type { ToolCategory } from "@/lib/tools";
 import { tools as defaultTools } from "@/lib/tools";
+import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import ToolCard from "./ToolCard";
 
 interface ToolDirectoryProps {
@@ -49,6 +50,25 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
   const [activeCategory, setActiveCategory] = useState<"all" | ToolCategory>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputId = useId();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Phím tắt "/" focus vào ô tìm kiếm; Escape xóa từ khóa khi đang focus ô đó.
+  useKeyboardShortcut(
+    "/",
+    useCallback((e: KeyboardEvent) => {
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    }, [])
+  );
+  useKeyboardShortcut(
+    "Escape",
+    useCallback(() => {
+      if (document.activeElement !== searchInputRef.current) return;
+      setSearchQuery("");
+      searchInputRef.current?.blur();
+    }, []),
+    { allowInInputs: true }
+  );
 
   // Đếm số lượng theo category
   const categoryCounts = useMemo(() => {
@@ -120,6 +140,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               <Search size={18} />
             </div>
             <input
+              ref={searchInputRef}
               id={searchInputId}
               type="text"
               value={searchQuery}
@@ -127,7 +148,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               placeholder="Tìm công cụ (nén ảnh, qr, pdf...)"
               className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-800 dark:bg-[#111726] dark:text-white dark:placeholder-slate-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
             />
-            {searchQuery && (
+            {searchQuery ? (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
@@ -136,6 +157,15 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               >
                 <X size={16} />
               </button>
+            ) : (
+              <div className="pointer-events-none absolute inset-y-0 right-3 hidden items-center sm:flex">
+                <kbd
+                  aria-hidden
+                  className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-500"
+                >
+                  /
+                </kbd>
+              </div>
             )}
           </div>
         </div>

@@ -11,8 +11,42 @@ import {
   ArrowRight,
   Cpu,
   CheckCircle2,
-  ChevronDown
+  ChevronDown,
+  XCircle,
+  Briefcase,
+  Camera,
+  Store,
 } from "lucide-react";
+
+const useCases = [
+  {
+    icon: Briefcase,
+    persona: "Dân văn phòng",
+    description: "Gộp nhiều file PDF báo cáo, hóa đơn thành một file duy nhất để gửi email, không lo vượt giới hạn dung lượng đính kèm.",
+    ctaLabel: "Ghép PDF ngay",
+    href: "/ghep-pdf",
+    accent: "border-t-primary",
+    iconBg: "bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400",
+  },
+  {
+    icon: Camera,
+    persona: "Content Creator",
+    description: "Xóa nền, đóng khung ảnh chụp màn hình đẹp mắt và chia lưới ảnh cho carousel Instagram chỉ trong vài giây.",
+    ctaLabel: "Chia lưới ảnh ngay",
+    href: "/chia-luoi-anh",
+    accent: "border-t-fuchsia-500",
+    iconBg: "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-400",
+  },
+  {
+    icon: Store,
+    persona: "Chủ cửa hàng online",
+    description: "Tạo mã VietQR nhận tiền, đóng watermark lên ảnh sản phẩm và che thông tin nhạy cảm trên hóa đơn trước khi đăng bán.",
+    ctaLabel: "Tạo mã QR ngay",
+    href: "/tao-qr-code",
+    accent: "border-t-amber-500",
+    iconBg: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
+  },
+];
 
 const toolCount = getAvailableTools().length;
 
@@ -67,8 +101,12 @@ export default function Home() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
             <a
               href="#tools-explorer"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary via-blue-600 to-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-blue-500/40 hover:brightness-105 active:scale-95"
+              className="group relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary via-blue-600 to-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-blue-500/40 hover:brightness-105 active:scale-95"
             >
+              <span
+                aria-hidden
+                className="absolute inset-0 -z-10 rounded-xl bg-blue-500/40 motion-safe:animate-ping group-hover:animate-none"
+              />
               <span>Khám phá {toolCount} công cụ ngay</span>
               <ChevronDown size={17} />
             </a>
@@ -152,10 +190,48 @@ export default function Home() {
       {/* ── 3. Interactive Tool Directory (Filter & Live Search) ── */}
       <ToolDirectory />
 
+      {/* ── 3b. Social Proof / Use-case Section ── */}
+      <section className="mx-auto max-w-5xl px-4 pb-6 sm:px-6">
+        <div className="mb-8 text-center">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            Ai dùng Hub Xử Lý Ảnh?
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            Từ dân văn phòng đến chủ kinh doanh — đều có công cụ phù hợp
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {useCases.map((useCase) => (
+            <div
+              key={useCase.persona}
+              className={`flex flex-col rounded-2xl border border-t-4 border-slate-200/80 bg-white p-5 shadow-sm transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] ${useCase.accent}`}
+            >
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${useCase.iconBg}`}>
+                <useCase.icon size={22} />
+              </span>
+              <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">{useCase.persona}</h3>
+              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {useCase.description}
+              </p>
+              <Link
+                href={useCase.href}
+                className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary-dark dark:text-blue-400 dark:hover:text-blue-300"
+              >
+                {useCase.ctaLabel} <ArrowRight size={13} />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ── 4. Client-side vs Server-side Comparison Banner ── */}
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 dark:border-slate-800 dark:bg-[#111726]">
-          <div className="max-w-2xl">
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 dark:border-slate-800 dark:bg-[#111726]">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-40 dark:bg-grid-pattern-dark dark:opacity-30"
+          />
+          <div className="relative max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-primary dark:bg-blue-950/60 dark:text-blue-300">
               <Cpu size={14} />
               Công nghệ WebAssembly &amp; Web Worker
@@ -169,7 +245,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="relative mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
             {/* Truyền thống */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-900/60">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
@@ -180,22 +256,30 @@ export default function Home() {
               </div>
               <ul className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
                 <li className="flex items-start gap-2">
-                  <span className="text-slate-400">•</span>
+                  <XCircle size={14} className="mt-0.5 shrink-0 text-red-400 dark:text-red-500/80" />
                   <span>Tải ảnh lên server máy chủ bên thứ ba không rõ nguồn gốc.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-slate-400">•</span>
+                  <XCircle size={14} className="mt-0.5 shrink-0 text-red-400 dark:text-red-500/80" />
                   <span>Mạng yếu sẽ tải lên rất lâu, dễ bị đứt quãng giữa chừng.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-slate-400">•</span>
+                  <XCircle size={14} className="mt-0.5 shrink-0 text-red-400 dark:text-red-500/80" />
                   <span>Thường giới hạn số lần tải, kích thước file hoặc ép mua gói VIP.</span>
                 </li>
               </ul>
             </div>
 
+            {/* Arrow flow — chỉ hiện ở sm+ vì cần đủ chỗ giữa 2 cột */}
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-1/2 z-10 hidden h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-300/60 bg-white text-emerald-600 shadow-md motion-safe:animate-pulse dark:border-emerald-700/50 dark:bg-[#111726] dark:text-emerald-400 sm:flex"
+            >
+              <ArrowRight size={16} />
+            </span>
+
             {/* Hub Xử Lý Ảnh */}
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5 ring-1 ring-emerald-300/40 dark:border-emerald-800/60 dark:bg-emerald-950/20 dark:ring-emerald-700/30">
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5 shadow-[0_0_36px_-14px_rgba(16,185,129,0.5)] ring-1 ring-emerald-300/40 dark:border-emerald-800/60 dark:bg-emerald-950/20 dark:ring-emerald-700/30">
               <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2 size={20} className="text-emerald-600 dark:text-emerald-400" />
                 Hub Xử Lý Ảnh (Hiện đại)
