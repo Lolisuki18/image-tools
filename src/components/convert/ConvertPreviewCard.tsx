@@ -93,6 +93,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
           size="sm"
           onClick={() => onRemove(item.id)}
           className="p-1.5 text-slate-400 hover:text-red-500"
+          title="Xóa ảnh"
           aria-label="Xóa ảnh"
         >
           <Trash2 size={15} />

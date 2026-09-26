@@ -153,14 +153,16 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
                 type="button"
                 onClick={() => setSearchQuery("")}
                 className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                title="Xóa từ khóa tìm kiếm"
                 aria-label="Xóa từ khóa tìm kiếm"
               >
                 <X size={16} />
               </button>
             ) : (
-              <div className="pointer-events-none absolute inset-y-0 right-3 hidden items-center sm:flex">
+              <div className="absolute inset-y-0 right-3 hidden items-center sm:flex">
                 <kbd
                   aria-hidden
+                  title="Nhấn phím / để focus nhanh vào ô tìm kiếm"
                   className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-500"
                 >
                   /

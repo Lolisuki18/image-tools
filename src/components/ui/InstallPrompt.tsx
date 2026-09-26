@@ -68,6 +68,7 @@ export default function InstallPrompt() {
         <button
           type="button"
           onClick={dismiss}
+          title="Đóng"
           aria-label="Đóng"
           className="shrink-0 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
         >

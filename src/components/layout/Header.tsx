@@ -240,6 +240,7 @@ export default function Header() {
                           <button
                             type="button"
                             onClick={() => setMenuSearchQuery("")}
+                            title="Xóa từ khóa tìm kiếm"
                             aria-label="Xóa từ khóa tìm kiếm"
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                           >
@@ -396,6 +397,7 @@ export default function Header() {
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              title="Mở danh mục công cụ"
               aria-label="Mở danh mục công cụ"
             >
               <Menu size={20} />
@@ -430,6 +432,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                title="Đóng menu"
                 aria-label="Đóng menu"
               >
                 <X size={20} />

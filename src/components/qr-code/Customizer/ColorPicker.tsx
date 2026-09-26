@@ -52,6 +52,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                 })
               }
               title={preset.name}
+              aria-label={`Áp dụng phối màu ${preset.name}`}
               className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all hover:scale-105 active:scale-95 ${
                 options.foregroundColor === preset.fg &&
                 options.backgroundColor === preset.bg &&

@@ -141,6 +141,7 @@ export default function RectSelectOverlay({
             type="button"
             onClick={(e) => handleRemove(r.id, e)}
             className="absolute -right-2.5 -top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold leading-none text-white shadow-sm hover:bg-red-600"
+            title="Xóa khung này"
             aria-label="Xóa khung này"
           >
             ×
