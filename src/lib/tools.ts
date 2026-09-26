@@ -6,6 +6,8 @@ import {
   FileStack,
   Crop,
   Stamp,
+  Images,
+  FileOutput,
   type LucideIcon,
 } from "lucide-react";
 
@@ -65,6 +67,20 @@ export const tools: Tool[] = [
     name: "Đóng dấu ảnh (Watermark)",
     shortDescription: "Đóng logo hoặc chữ chìm lên hàng loạt ảnh, xuất file ZIP.",
     icon: Stamp,
+    available: true,
+  },
+  {
+    slug: "anh-sang-pdf",
+    name: "Ảnh sang PDF",
+    shortDescription: "Gộp nhiều ảnh chụp thành một file PDF, sắp xếp thứ tự dễ dàng.",
+    icon: Images,
+    available: true,
+  },
+  {
+    slug: "pdf-sang-anh",
+    name: "PDF sang ảnh",
+    shortDescription: "Tách từng trang PDF thành ảnh JPG hoặc PNG riêng lẻ.",
+    icon: FileOutput,
     available: true,
   },
 ];
