@@ -33,7 +33,7 @@ export default function ToolFaqSection({
     <section className="mt-14 space-y-5">
       <div>
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-primary dark:bg-indigo-950/60 dark:text-indigo-400">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
             <HelpCircle size={16} />
           </span>
           <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
@@ -56,7 +56,7 @@ export default function ToolFaqSection({
               key={faq.question}
               className={`overflow-hidden rounded-2xl border transition-all duration-200 ${
                 isOpen
-                  ? "border-primary/30 bg-white shadow-sm ring-1 ring-primary/10 dark:border-indigo-500/30 dark:bg-[#111726] dark:ring-indigo-500/20"
+                  ? "border-primary/30 bg-white shadow-sm ring-1 ring-primary/10 dark:border-blue-500/30 dark:bg-[#111726] dark:ring-blue-500/20"
                   : "border-slate-200/80 bg-white/70 hover:border-slate-300 hover:bg-white dark:border-slate-800/80 dark:bg-[#111726]/60 dark:hover:border-slate-700 dark:hover:bg-[#111726]"
               }`}
             >
@@ -68,7 +68,7 @@ export default function ToolFaqSection({
               >
                 <span
                   className={`text-sm font-semibold transition-colors ${
-                    isOpen ? "text-primary dark:text-indigo-400" : "text-slate-800 dark:text-slate-200"
+                    isOpen ? "text-primary dark:text-blue-400" : "text-slate-800 dark:text-slate-200"
                   }`}
                 >
                   {faq.question}
@@ -76,7 +76,7 @@ export default function ToolFaqSection({
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ${
                     isOpen
-                      ? "rotate-180 bg-primary-light text-primary dark:bg-indigo-950 dark:text-indigo-300"
+                      ? "rotate-180 bg-primary-light text-primary dark:bg-blue-950 dark:text-blue-300"
                       : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-400"
                   }`}
                 >

@@ -58,7 +58,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
 
       {/* ── Text ── */}
       <div className="flex-1">
-        <h3 className="pr-14 font-semibold text-slate-900 transition-colors duration-200 group-hover:text-primary dark:text-white dark:group-hover:text-indigo-400">
+        <h3 className="pr-14 font-semibold text-slate-900 transition-colors duration-200 group-hover:text-primary dark:text-white dark:group-hover:text-blue-400">
           {tool.name}
         </h3>
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
@@ -76,7 +76,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
       )}
 
       {tool.available && (
-        <p className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 dark:text-indigo-400">
+        <p className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 dark:text-blue-400">
           Dùng ngay →
         </p>
       )}
@@ -94,12 +94,12 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link
       href={`/${tool.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:glow-primary hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] dark:hover:border-indigo-500/30"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:glow-primary hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] dark:hover:border-blue-500/30"
     >
       {/* Top accent bar (slide in on hover) */}
       <span
         aria-hidden
-        className="absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r from-primary via-violet-400 to-sky-400 opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100"
+        className="absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r from-primary via-blue-400 to-sky-400 opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100"
       />
       {inner}
     </Link>

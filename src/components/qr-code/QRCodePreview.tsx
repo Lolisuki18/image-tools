@@ -114,7 +114,7 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
     <div className="space-y-4">
       {/* Khung Card Preview */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="h-0.5 bg-gradient-to-r from-primary via-indigo-400 to-sky-400" />
+        <div className="h-0.5 bg-gradient-to-r from-primary via-blue-400 to-sky-400" />
 
         <div className="p-5 flex flex-col items-center justify-center">
           {/* Vùng hiển thị Canvas */}
@@ -134,7 +134,7 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
 
             {!hasData && (
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 dark:text-indigo-400 ring-1 ring-indigo-200/50 dark:ring-indigo-800/40">
+                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-500 dark:text-blue-400 ring-1 ring-blue-200/50 dark:ring-blue-800/40">
                   <Sparkles size={26} className="animate-pulse" />
                 </div>
                 <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Chưa có dữ liệu</p>

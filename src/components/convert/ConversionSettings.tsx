@@ -26,7 +26,7 @@ export default function ConversionSettings({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm">
       {/* Gradient accent top */}
-      <div className="h-0.5 bg-gradient-to-r from-primary via-indigo-400 to-sky-400" />
+      <div className="h-0.5 bg-gradient-to-r from-primary via-blue-400 to-sky-400" />
 
       <div className="p-5">
         {/* Format selector — styled pill buttons */}
@@ -40,7 +40,7 @@ export default function ConversionSettings({
               onClick={() => onTargetFormatChange(option.value)}
               className={`flex flex-col items-center rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                 targetFormat === option.value
-                  ? "border-primary bg-primary-light text-primary shadow-sm shadow-primary/20 dark:bg-indigo-950/60 dark:border-indigo-500 dark:text-indigo-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm shadow-primary/20 dark:bg-blue-950/60 dark:border-blue-500 dark:text-blue-300"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700"
               }`}
             >

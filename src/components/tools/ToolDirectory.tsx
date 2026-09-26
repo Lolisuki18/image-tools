@@ -114,7 +114,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm công cụ (nén ảnh, qr, pdf...)"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-800 dark:bg-[#111726] dark:text-white dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-800 dark:bg-[#111726] dark:text-white dark:placeholder-slate-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
             />
             {searchQuery && (
               <button
@@ -171,7 +171,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
           trên tổng số {tools.length} công cụ
           {searchQuery && (
             <span>
-              {" "}cho từ khóa &ldquo;<span className="font-semibold text-primary dark:text-indigo-400">{searchQuery}</span>&rdquo;
+              {" "}cho từ khóa &ldquo;<span className="font-semibold text-primary dark:text-blue-400">{searchQuery}</span>&rdquo;
             </span>
           )}
         </div>
@@ -180,7 +180,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs font-semibold text-primary hover:underline dark:text-indigo-400"
+            className="text-xs font-semibold text-primary hover:underline dark:text-blue-400"
           >
             Đặt lại bộ lọc
           </button>

@@ -81,7 +81,7 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
               onClick={() => onChange({ ...data, encryption: enc.id as WifiEncryption })}
               className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                 data.encryption === enc.id
-                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-blue-950/50 dark:border-blue-500 dark:text-blue-300"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700"
               }`}
             >

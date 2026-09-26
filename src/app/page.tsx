@@ -1,16 +1,13 @@
 import Link from "next/link";
 import ToolDirectory from "@/components/tools/ToolDirectory";
-import { 
-  ShieldCheck, 
-  Zap, 
-  Gift, 
-  Sparkles, 
-  ArrowRight, 
-  Lock, 
-  Cpu, 
-  HardDriveDownload,
+import {
+  ShieldCheck,
+  Zap,
+  Gift,
+  Sparkles,
+  ArrowRight,
+  Cpu,
   CheckCircle2,
-  FileCheck2,
   ChevronDown
 } from "lucide-react";
 
@@ -18,7 +15,7 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       {/* ── 1. Hero Section (Adaptive Light & Dark Ambient Glow) ── */}
-      <section className="relative overflow-hidden border-b border-indigo-100/60 bg-gradient-to-b from-indigo-50/70 via-sky-50/30 to-surface px-4 pt-16 pb-20 text-center text-slate-900 transition-colors duration-200 sm:px-6 sm:pt-24 sm:pb-28 dark:border-none dark:bg-gradient-to-b dark:from-slate-950 dark:via-indigo-950 dark:to-slate-900 dark:text-white">
+      <section className="relative overflow-hidden border-b border-blue-100/60 bg-gradient-to-b from-blue-50/70 via-sky-50/30 to-surface px-4 pt-16 pb-20 text-center text-slate-900 transition-colors duration-200 sm:px-6 sm:pt-24 sm:pb-28 dark:border-none dark:bg-gradient-to-b dark:from-slate-950 dark:via-blue-950 dark:to-slate-900 dark:text-white">
         {/* Subtle grid pattern */}
         <div 
           aria-hidden 
@@ -28,7 +25,7 @@ export default function Home() {
         {/* Ambient glow orbs */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[650px] -translate-x-1/2 rounded-full bg-gradient-to-br from-indigo-300/35 via-primary/20 to-transparent blur-[120px] dark:from-indigo-500/25"
+          className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[650px] -translate-x-1/2 rounded-full bg-gradient-to-br from-blue-300/35 via-primary/20 to-transparent blur-[120px] dark:from-blue-500/25"
         />
         <div
           aria-hidden
@@ -41,7 +38,7 @@ export default function Home() {
 
         <div className="relative mx-auto max-w-4xl">
           {/* Floating badge */}
-          <div className="animate-float mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-white/90 px-4 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm shadow-indigo-100/80 backdrop-blur-md dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:shadow-inner dark:shadow-indigo-500/20">
+          <div className="animate-float mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200/90 bg-white/90 px-4 py-1.5 text-xs font-semibold text-blue-700 shadow-sm shadow-blue-100/80 backdrop-blur-md dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:shadow-inner dark:shadow-blue-500/20">
             <Sparkles size={14} className="text-amber-500 animate-pulse dark:text-amber-400" />
             <span>100% Client-side · Không lưu trữ máy chủ · Hoàn toàn miễn phí</span>
           </div>
@@ -65,7 +62,7 @@ export default function Home() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
             <a
               href="#tools-explorer"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary via-indigo-600 to-indigo-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:shadow-indigo-500/40 hover:brightness-105 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary via-blue-600 to-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-blue-500/40 hover:brightness-105 active:scale-95"
             >
               <span>Khám phá 16 công cụ ngay</span>
               <ChevronDown size={17} />
@@ -130,7 +127,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-primary ring-1 ring-indigo-200/50 dark:bg-indigo-950/60 dark:text-indigo-400 dark:ring-indigo-800/40">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-200/50 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-800/40">
               <Gift size={22} />
             </span>
             <div>
@@ -150,7 +147,7 @@ export default function Home() {
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 dark:border-slate-800 dark:bg-[#111726]">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-primary dark:bg-indigo-950/60 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-primary dark:bg-blue-950/60 dark:text-blue-300">
               <Cpu size={14} />
               Công nghệ WebAssembly &amp; Web Worker
             </span>

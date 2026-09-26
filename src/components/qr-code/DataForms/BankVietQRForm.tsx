@@ -144,7 +144,7 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
         </div>
       </div>
 
-      <div className="rounded-xl border border-blue-100 dark:border-indigo-900/40 bg-blue-50/70 dark:bg-indigo-950/40 p-3.5 text-xs text-blue-700 dark:text-indigo-200 leading-relaxed">
+      <div className="rounded-xl border border-blue-100 dark:border-blue-900/40 bg-blue-50/70 dark:bg-blue-950/40 p-3.5 text-xs text-blue-700 dark:text-blue-200 leading-relaxed">
         💡 <strong>Chuẩn VietQR (NAPAS):</strong> Mã sinh ra tương thích 100% với ứng dụng tất cả các ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, v.v.).
       </div>
     </div>

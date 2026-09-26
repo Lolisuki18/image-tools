@@ -85,7 +85,7 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
           <div>
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900/60 p-4 text-center transition-all hover:border-primary/60 hover:bg-primary-light/30 dark:hover:bg-indigo-950/30"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900/60 p-4 text-center transition-all hover:border-primary/60 hover:bg-primary-light/30 dark:hover:bg-blue-950/30"
             >
               <Upload size={22} className="text-slate-400 dark:text-slate-400 mb-1.5" />
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">

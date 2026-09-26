@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { 
-  ChevronDown, 
-  Menu, 
-  Sparkles, 
-  X, 
-  Search, 
-  ShieldCheck, 
-  SlidersHorizontal
+import {
+  ChevronDown,
+  Menu,
+  Sparkles,
+  X,
+  Search,
+  ShieldCheck
 } from "lucide-react";
 import { getAvailableTools, type ToolCategory } from "@/lib/tools";
 import DonateButton from "@/components/DonateButton";
@@ -120,13 +119,13 @@ export default function Header() {
             href="/" 
             className="group flex items-center gap-2.5 font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-95 dark:text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-indigo-600 to-indigo-700 text-white shadow-md shadow-primary/20 ring-1 ring-white/30 transition-transform duration-200 group-hover:scale-105">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-blue-600 to-blue-700 text-white shadow-md shadow-primary/20 ring-1 ring-white/30 transition-transform duration-200 group-hover:scale-105">
               <Sparkles size={17} className="transition-transform duration-300 group-hover:rotate-12" />
             </span>
             <div className="flex flex-col">
               <span className="text-base font-extrabold leading-none sm:text-lg">
                 Hub Xử Lý{" "}
-                <span className="text-gradient bg-gradient-to-r from-primary via-indigo-500 to-sky-500">
+                <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-500">
                   Ảnh
                 </span>
               </span>
@@ -153,14 +152,14 @@ export default function Header() {
                 aria-expanded={toolsOpen}
                 className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
                   toolsOpen
-                    ? "bg-primary-light text-primary shadow-sm ring-1 ring-primary/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
+                    ? "bg-primary-light text-primary shadow-sm ring-1 ring-primary/20 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-500/30"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
                 }`}
               >
                 <span>Kho công cụ</span>
                 <ChevronDown
                   size={15}
-                  className={`transition-transform duration-200 ${toolsOpen ? "rotate-180 text-primary dark:text-indigo-400" : "text-slate-400"}`}
+                  className={`transition-transform duration-200 ${toolsOpen ? "rotate-180 text-primary dark:text-blue-400" : "text-slate-400"}`}
                 />
               </button>
 
@@ -181,7 +180,7 @@ export default function Header() {
                           value={menuSearchQuery}
                           onChange={(e) => setMenuSearchQuery(e.target.value)}
                           placeholder="Tìm nhanh công cụ..."
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 transition-all focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:bg-slate-900"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 transition-all focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-blue-500 dark:focus:bg-slate-900"
                         />
                         {menuSearchQuery && (
                           <button
@@ -244,7 +243,7 @@ export default function Header() {
                               </span>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="truncate text-xs font-bold text-slate-800 group-hover:text-primary dark:text-slate-200 dark:group-hover:text-indigo-400">
+                                  <span className="truncate text-xs font-bold text-slate-800 group-hover:text-primary dark:text-slate-200 dark:group-hover:text-blue-400">
                                     {tool.name}
                                   </span>
                                   {tool.category === "ai" && (
@@ -277,9 +276,9 @@ export default function Header() {
                     <Link
                       href="/#tools-explorer"
                       onClick={() => setToolsOpen(false)}
-                      className="font-semibold text-primary hover:underline dark:text-indigo-400"
+                      className="font-semibold text-primary hover:underline dark:text-blue-400"
                     >
-                      Xem toàn bộ 16 công cụ →
+                      Xem toàn bộ {allTools.length} công cụ →
                     </Link>
                   </div>
                 </div>

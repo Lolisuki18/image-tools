@@ -48,7 +48,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
               onClick={() => onChange({ ...options, dotStyle: item.id })}
               className={`rounded-xl border p-2.5 text-left transition-all ${
                 options.dotStyle === item.id
-                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-blue-950/50 dark:border-blue-500 dark:text-blue-300"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
               }`}
             >
@@ -72,7 +72,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
               onClick={() => onChange({ ...options, cornerEyeStyle: item.id })}
               className={`rounded-xl border p-2.5 text-left transition-all ${
                 options.cornerEyeStyle === item.id
-                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-blue-950/50 dark:border-blue-500 dark:text-blue-300"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
               }`}
             >
@@ -110,7 +110,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
                 onClick={() => onChange({ ...options, errorCorrectionLevel: lvl.id })}
                 className={`rounded-xl border py-2 px-1 text-center transition-all ${
                   isSelected
-                    ? "border-primary bg-primary-light text-primary font-bold shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                    ? "border-primary bg-primary-light text-primary font-bold shadow-sm dark:bg-blue-950/50 dark:border-blue-500 dark:text-blue-300"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
                 } disabled:opacity-60 disabled:cursor-not-allowed`}
               >

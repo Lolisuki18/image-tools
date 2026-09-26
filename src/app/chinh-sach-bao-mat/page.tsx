@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ShieldCheck, Lock, EyeOff, Cookie, AlertCircle, Mail, ExternalLink } from "lucide-react";
+import { Lock, EyeOff, Cookie, AlertCircle, Mail } from "lucide-react";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 
 export const metadata: Metadata = {
@@ -21,7 +20,7 @@ export default function ChinhSachBaoMatPage() {
       <div className="max-w-3xl">
         <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
           Chính sách{" "}
-          <span className="text-gradient bg-gradient-to-r from-primary via-indigo-500 to-sky-400">
+          <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-400">
             bảo mật thông tin
           </span>
         </h1>
@@ -58,7 +57,7 @@ export default function ChinhSachBaoMatPage() {
         {/* 2. Dữ liệu thu thập */}
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-primary dark:bg-indigo-950/60 dark:text-indigo-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
               <EyeOff size={18} />
             </span>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -90,7 +89,7 @@ export default function ChinhSachBaoMatPage() {
                 href="https://adssettings.google.com/"
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="font-semibold text-primary hover:underline dark:text-indigo-400"
+                className="font-semibold text-primary hover:underline dark:text-blue-400"
               >
                 Cài đặt quảng cáo Google
               </a>.
@@ -120,7 +119,7 @@ export default function ChinhSachBaoMatPage() {
         {/* 5. Liên hệ */}
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-primary dark:bg-indigo-950/60 dark:text-indigo-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
               <Mail size={18} />
             </span>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -135,7 +134,7 @@ export default function ChinhSachBaoMatPage() {
           <div className="mt-4">
             <a
               href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-indigo-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-indigo-500/30 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-primary dark:hover:text-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
             >
               <Mail size={14} />
               <span>leninh2004@gmail.com</span>

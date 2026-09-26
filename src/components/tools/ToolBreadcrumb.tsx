@@ -12,7 +12,7 @@ export default function ToolBreadcrumb({ toolName, categoryName }: ToolBreadcrum
       <div className="flex items-center gap-1.5">
         <Link 
           href="/" 
-          className="flex items-center gap-1 font-medium text-slate-500 transition-colors hover:text-primary dark:text-slate-400 dark:hover:text-indigo-400"
+          className="flex items-center gap-1 font-medium text-slate-500 transition-colors hover:text-primary dark:text-slate-400 dark:hover:text-blue-400"
         >
           <Home size={13} />
           <span>Trang chủ</span>

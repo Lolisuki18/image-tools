@@ -8,7 +8,7 @@ export function ProgressBar({ value, className = "" }: ProgressBarProps) {
 
   return (
     <div
-      className={`h-2 w-full overflow-hidden rounded-full bg-slate-200 ${className}`}
+      className={`h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800 ${className}`}
       role="progressbar"
       aria-valuenow={clamped}
       aria-valuemin={0}

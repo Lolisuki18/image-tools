@@ -4,10 +4,10 @@
 
 /* ─── Design Tokens (Tailwind v4 @theme) ─────────────────────────────────── */
 @theme inline {
-  /* Brand colours — Indigo primary + Amber accent */
-  --color-primary:       #6366f1; /* Indigo 500 */
-  --color-primary-dark:  #4f46e5; /* Indigo 600 */
-  --color-primary-light: #eef2ff; /* Indigo 50  */
+  /* Brand colours — Blue primary + Amber accent */
+  --color-primary:       #2563eb; /* Blue 600 */
+  --color-primary-dark:  #1d4ed8; /* Blue 700 */
+  --color-primary-light: #eff6ff; /* Blue 50  */
 
   /* Accent — Amber for CTA / highlights */
   --color-accent:        #f59e0b; /* Amber 500  */
@@ -30,15 +30,13 @@
 }
 
 :root {
-  --color-surface: #f8fafc;
-  --color-card:    #ffffff;
   --range-track-bg: #e2e8f0;
 }
 
 .dark {
   --color-surface: #090d16;
   --color-card:    #111726;
-  --color-primary-light: rgba(99, 102, 241, 0.18);
+  --color-primary-light: rgba(37, 99, 235, 0.18);
   --color-accent-light:  rgba(245, 158, 11, 0.18);
   --range-track-bg: #1e293b;
 }
@@ -134,25 +132,35 @@ code, kbd, samp, pre {
 
   /* Thay thế toàn bộ các biến thể bg-primary-light ở Dark Mode để không bao giờ bị màu trắng #eef2ff */
   .bg-primary-light,
-  [class*="bg-primary-light"] {
-    background-color: rgba(99, 102, 241, 0.18) !important;
-    color: #a5b4fc !important;
+  .bg-primary-light\/30,
+  .bg-primary-light\/40,
+  .bg-primary-light\/60 {
+    background-color: rgba(37, 99, 235, 0.18) !important;
+    color: #93c5fd !important;
   }
 
-  /* Toàn bộ các box con có nền bg-slate-50 hoặc opacity (bg-slate-50/50, bg-slate-50/60, bg-slate-50/70...)
-     sẽ thành nền tối phẳng chìm #0a0e1a với viền mờ, không bao giờ bị đục màu trắng xám */
+  /* Toàn bộ các box con có nền bg-slate-50 hoặc opacity (chỉ liệt kê đúng các
+     biến thể /70, /80 thực tế đang dùng trong code — tránh dùng [class*=]
+     vì nó khớp nhầm cả "bg-slate-500" do là substring của "bg-slate-50") sẽ
+     thành nền tối phẳng chìm #0a0e1a với viền mờ, không bao giờ bị đục màu
+     trắng xám. */
   .bg-slate-50,
-  [class*="bg-slate-50"] {
+  .bg-slate-50\/70,
+  .bg-slate-50\/80 {
     background-color: #0a0e1a !important;
   }
 
-  /* Toàn bộ pill buttons & vùng xám phụ bg-slate-100 chuyển thành dark slate thanh lịch */
-  .bg-slate-100,
-  [class*="bg-slate-100"] {
+  /* Toàn bộ pill buttons & vùng xám phụ bg-slate-100 chuyển thành dark slate
+     thanh lịch — CHỈ khớp class "bg-slate-100" chính xác, không dùng [class*=]
+     vì nó khớp nhầm luôn cả "hover:bg-slate-100" (thường gặp ở toàn bộ nút
+     ghost/link trong Header, Button, DonateButton...), khiến các phần tử đó
+     bị ép nền tối #141c2e !important VĨNH VIỄN kể cả khi không hover, đè mất
+     luôn màu dark: mà chính component đã khai báo riêng. */
+  .bg-slate-100 {
     background-color: #141c2e !important;
   }
 
-  /* Hover states của các nút pill slate */
+  /* Hover states của các nút pill slate — có :hover nên an toàn dù dùng [class*=] */
   [class*="hover:bg-slate-200"]:hover,
   [class*="hover:bg-slate-100"]:hover {
     background-color: #1e283d !important;
@@ -160,8 +168,7 @@ code, kbd, samp, pre {
   }
 
   /* Active pills có bg-white bên trong container tối */
-  .bg-slate-100 .bg-white,
-  [class*="bg-slate-100"] .bg-white {
+  .bg-slate-100 .bg-white {
     background-color: #1e293b !important;
     color: #a5b4fc !important;
   }
@@ -196,8 +203,8 @@ code, kbd, samp, pre {
   select:focus,
   textarea:focus {
     background-color: #0d1322 !important;
-    border-color: #6366f1 !important;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25) !important;
   }
 
   select option {
@@ -287,7 +294,7 @@ code, kbd, samp, pre {
 
 /* Subtle tech grid patterns */
 .bg-grid-pattern {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.15) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(37, 99, 235, 0.15) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -296,9 +303,9 @@ code, kbd, samp, pre {
   background-size: 24px 24px;
 }
 
-/* Indigo glow — dùng cho hover effect card */
+/* Blue glow — dùng cho hover effect card */
 .glow-primary {
-  box-shadow: 0 8px 32px -8px rgba(99, 102, 241, 0.35), 0 0 0 1px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 8px 32px -8px rgba(37, 99, 235, 0.35), 0 0 0 1px rgba(37, 99, 235, 0.15);
 }
 
 /* Amber glow — CTA buttons */
@@ -306,9 +313,9 @@ code, kbd, samp, pre {
   box-shadow: 0 8px 32px -8px rgba(245, 158, 11, 0.45), 0 0 0 1px rgba(245, 158, 11, 0.2);
 }
 
-/* Animated gradient text (Indigo → Violet → Sky) */
+/* Animated gradient text (Blue → Sky → Cyan) */
 .text-gradient-animated {
-  background: linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4, #6366f1);
+  background: linear-gradient(90deg, #2563eb, #0ea5e9, #06b6d4, #2563eb);
   background-size: 300% auto;
   background-clip: text;
   -webkit-background-clip: text;
@@ -374,14 +381,14 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: #fff;
   border: 2px solid var(--color-primary);
-  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
   cursor: pointer;
   margin-top: -6px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
 }
 input[type="range"]:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--color-primary);
@@ -403,5 +410,5 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 50%;
   background: #fff;
   border: 2px solid var(--color-primary);
-  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
 }
