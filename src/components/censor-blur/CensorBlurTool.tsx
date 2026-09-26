@@ -1,0 +1,309 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Download, Eraser, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
+import UploadZone from "@/components/upload/UploadZone";
+import { Button } from "@/components/ui/Button";
+import { formatBytes } from "@/lib/format";
+import { FORMAT_EXTENSION } from "@/lib/imageConversion";
+import { resolveImageFormat } from "@/lib/imageCanvas";
+import {
+  compositeCensorToBlob,
+  paintCensorRects,
+  type CensorEffect,
+  type CensorIntensity,
+  type CensorRectPx,
+} from "@/lib/imageEffects";
+import RectSelectOverlay from "./RectSelectOverlay";
+import type { RectPx } from "./types";
+
+const MAX_PREVIEW_WIDTH = 640;
+const MAX_PREVIEW_HEIGHT = 640;
+const OUTPUT_QUALITY = 92;
+
+function withSuffix(name: string, suffix: string, ext: string) {
+  const dotIndex = name.lastIndexOf(".");
+  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
+  return `${base}${suffix}.${ext}`;
+}
+
+const INTENSITY_OPTIONS: { value: CensorIntensity; label: string }[] = [
+  { value: "light", label: "Nhẹ" },
+  { value: "medium", label: "Vừa" },
+  { value: "strong", label: "Mạnh" },
+];
+
+export default function CensorBlurTool() {
+  const [file, setFile] = useState<File | null>(null);
+  const [imgSrc, setImgSrc] = useState<string | null>(null);
+  const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
+  const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
+  const [rects, setRects] = useState<RectPx[]>([]);
+  const [effect, setEffect] = useState<CensorEffect>({ kind: "blur", intensity: "medium" });
+  const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
+  const [resultUrl, setResultUrl] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Chặn kết quả cũ ghi đè khi bấm nút xử lý nhiều lần liên tiếp.
+  const exportTokenRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (imgSrc) URL.revokeObjectURL(imgSrc);
+    };
+  }, [imgSrc]);
+  useEffect(() => {
+    return () => {
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+    };
+  }, [resultUrl]);
+
+  // Decode ảnh nền 1 lần mỗi khi file đổi, tính kích thước preview (giới hạn
+  // cạnh dài để redraw luôn mượt, không cần bằng độ phân giải gốc — export
+  // thật decode riêng qua compositeCensorToBlob ở độ phân giải đầy đủ).
+  useEffect(() => {
+    // reset() đã tự xóa baseImg/previewSize khi người dùng chọn ảnh khác —
+    // effect này chỉ cần decode khi có imgSrc mới, không cần setState ở
+    // nhánh rỗng (tránh cascading render bên trong effect).
+    if (!imgSrc) return;
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled) return;
+      const scale = Math.min(
+        1,
+        MAX_PREVIEW_WIDTH / img.naturalWidth,
+        MAX_PREVIEW_HEIGHT / img.naturalHeight
+      );
+      setBaseImg(img);
+      setPreviewSize({
+        width: Math.round(img.naturalWidth * scale),
+        height: Math.round(img.naturalHeight * scale),
+      });
+    };
+    img.src = imgSrc;
+    return () => {
+      cancelled = true;
+    };
+  }, [imgSrc]);
+
+  // Vẽ lại canvas mỗi khi ảnh nền/khung chọn/hiệu ứng đổi — rects đã ở đúng hệ
+  // tọa độ pixel nội bộ của canvas preview nên không cần quy đổi thêm ở đây.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !baseImg || !previewSize) return;
+    canvas.width = previewSize.width;
+    canvas.height = previewSize.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, previewSize.width, previewSize.height);
+    ctx.drawImage(baseImg, 0, 0, previewSize.width, previewSize.height);
+    paintCensorRects(ctx, previewSize.width, previewSize.height, baseImg, rects, effect);
+  }, [baseImg, previewSize, rects, effect]);
+
+  const reset = useCallback(() => {
+    setFile(null);
+    setImgSrc((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setBaseImg(null);
+    setPreviewSize(null);
+    setRects([]);
+    setEffect({ kind: "blur", intensity: "medium" });
+    setStatus("idle");
+    setErrorMessage(null);
+    setResultBlob(null);
+    setResultUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }, []);
+
+  const handleFilesSelected = useCallback(
+    (files: File[]) => {
+      // Tool này chỉ xử lý 1 ảnh/lần.
+      const [selected] = files;
+      if (!selected) return;
+      reset();
+      setFile(selected);
+      setImgSrc(URL.createObjectURL(selected));
+    },
+    [reset]
+  );
+
+  const handleExport = useCallback(async () => {
+    if (!file || !baseImg || !previewSize || rects.length === 0) return;
+
+    const token = ++exportTokenRef.current;
+    setStatus("exporting");
+    setErrorMessage(null);
+
+    try {
+      const scaleX = baseImg.naturalWidth / previewSize.width;
+      const scaleY = baseImg.naturalHeight / previewSize.height;
+      const naturalRects: CensorRectPx[] = rects.map((r) => ({
+        x: Math.round(r.x * scaleX),
+        y: Math.round(r.y * scaleY),
+        width: Math.round(r.width * scaleX),
+        height: Math.round(r.height * scaleY),
+      }));
+
+      const outputFormat = resolveImageFormat(file.type);
+      const blob = await compositeCensorToBlob(
+        file,
+        naturalRects,
+        effect,
+        outputFormat,
+        OUTPUT_QUALITY
+      );
+
+      if (token !== exportTokenRef.current) return; // kết quả cũ, bỏ qua
+      setResultUrl((prevUrl) => {
+        if (prevUrl) URL.revokeObjectURL(prevUrl);
+        return URL.createObjectURL(blob);
+      });
+      setResultBlob(blob);
+      setStatus("idle");
+    } catch (error) {
+      if (token !== exportTokenRef.current) return;
+      setStatus("error");
+      setErrorMessage(error instanceof Error ? error.message : "Không thể xử lý ảnh này");
+    }
+  }, [file, baseImg, previewSize, rects, effect]);
+
+  if (!file || !imgSrc) {
+    return <UploadZone onFilesSelected={handleFilesSelected} />;
+  }
+
+  const outputFormat = resolveImageFormat(file.type);
+  const outputExt = FORMAT_EXTENSION[outputFormat];
+  const canExport = rects.length > 0 && status !== "exporting";
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
+        <Button variant="ghost" size="sm" onClick={reset}>
+          <RefreshCw size={14} />
+          Chọn ảnh khác
+        </Button>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-700">Kéo khung chữ nhật lên vùng cần che</p>
+        <div className="relative inline-block overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
+          <canvas ref={canvasRef} className="block h-auto max-h-[70vh] w-auto max-w-full" />
+          {previewSize && (
+            <RectSelectOverlay
+              rects={rects}
+              onRectsChange={setRects}
+              containerWidth={previewSize.width}
+              containerHeight={previewSize.height}
+              disabled={status === "exporting"}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <p className="text-sm font-semibold text-slate-700">Hiệu ứng:</p>
+          <div className="flex gap-1.5">
+            {(["blur", "pixelate"] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setEffect((prev) => ({ ...prev, kind }))}
+                disabled={status === "exporting"}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                  effect.kind === kind
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {kind === "blur" ? "Làm mờ" : "Pixelate"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <p className="text-sm font-semibold text-slate-700">Mức độ:</p>
+          <div className="flex gap-1.5">
+            {INTENSITY_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setEffect((prev) => ({ ...prev, intensity: opt.value }))}
+                disabled={status === "exporting"}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                  effect.intensity === opt.value
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setRects([])}
+          disabled={rects.length === 0 || status === "exporting"}
+          className="ml-auto text-slate-400 hover:text-red-500"
+        >
+          <Eraser size={14} />
+          Xóa tất cả khung
+        </Button>
+      </div>
+
+      {errorMessage && (
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
+          <TriangleAlert size={15} className="shrink-0" />
+          {errorMessage}
+        </div>
+      )}
+
+      <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport}>
+        {status === "exporting" ? (
+          <>
+            <Loader2 size={16} className="animate-spin" />
+            Đang xử lý...
+          </>
+        ) : (
+          "Áp dụng & Xuất ảnh"
+        )}
+      </Button>
+
+      {resultUrl && resultBlob && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
+              {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
+              <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-sm text-slate-500">
+                Dung lượng:{" "}
+                <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
+              </p>
+            </div>
+            <a
+              href={resultUrl}
+              download={withSuffix(file.name, "-che-mo", outputExt)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+            >
+              <Download size={15} />
+              Tải về
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

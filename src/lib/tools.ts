@@ -11,6 +11,10 @@ import {
   ScanText,
   Palette,
   ShieldOff,
+  CircleUserRound,
+  EyeOff,
+  AppWindowMac,
+  Grid3x3,
   type LucideIcon,
 } from "lucide-react";
 
@@ -105,6 +109,34 @@ export const tools: Tool[] = [
     name: "Xóa metadata ảnh (EXIF)",
     shortDescription: "Xóa sạch GPS, tên máy, ngày giờ chụp ẩn trong ảnh trước khi đăng.",
     icon: ShieldOff,
+    available: true,
+  },
+  {
+    slug: "bo-goc-anh",
+    name: "Cắt ảnh đại diện tròn",
+    shortDescription: "Cắt ảnh đại diện hình tròn, thêm màu nền pastel hoặc viền quanh ảnh.",
+    icon: CircleUserRound,
+    available: true,
+  },
+  {
+    slug: "che-mo-anh",
+    name: "Làm mờ / Che thông tin nhạy cảm",
+    shortDescription: "Kéo khung chữ nhật để làm mờ hoặc che pixel vùng nhạy cảm trong ảnh.",
+    icon: EyeOff,
+    available: true,
+  },
+  {
+    slug: "dep-anh-chup-man-hinh",
+    name: "Đóng khung ảnh chụp màn hình",
+    shortDescription: "Thêm khung cửa sổ macOS, nền gradient và đổ bóng đẹp cho ảnh chụp màn hình.",
+    icon: AppWindowMac,
+    available: true,
+  },
+  {
+    slug: "chia-luoi-anh",
+    name: "Chia lưới ảnh cho Social (Carousel)",
+    shortDescription: "Cắt vuông và chia ảnh thành nhiều mảnh lưới (1x3, 3x3...) để đăng carousel, tải về .zip.",
+    icon: Grid3x3,
     available: true,
   },
 ];

@@ -22,7 +22,7 @@ export function resolveImageFormat(mimeType: string): ImageFormat {
   return "jpeg";
 }
 
-function encodeCanvas(
+export function encodeCanvas(
   canvas: HTMLCanvasElement,
   outputFormat: ImageFormat,
   quality: number,
