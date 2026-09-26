@@ -18,12 +18,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export type ToolCategory = "image" | "document" | "ai" | "utility";
+
 export type Tool = {
   slug: string;
   name: string;
   shortDescription: string;
   icon: LucideIcon;
   available: boolean;
+  category: ToolCategory;
+  accentColor: string;
 };
 
 export const tools: Tool[] = [
@@ -33,6 +37,8 @@ export const tools: Tool[] = [
     shortDescription: "Giảm dung lượng ảnh JPG, PNG, WebP mà vẫn giữ chất lượng.",
     icon: ImageDown,
     available: true,
+    category: "image",
+    accentColor: "indigo",
   },
   {
     slug: "doi-dinh-dang-anh",
@@ -40,6 +46,8 @@ export const tools: Tool[] = [
     shortDescription: "Chuyển đổi qua lại giữa JPG, PNG, WebP.",
     icon: FileImage,
     available: true,
+    category: "image",
+    accentColor: "sky",
   },
   {
     slug: "xoa-nen-anh",
@@ -47,6 +55,8 @@ export const tools: Tool[] = [
     shortDescription: "Tự động xóa phông nền ảnh chỉ với một cú nhấp.",
     icon: Eraser,
     available: true,
+    category: "ai",
+    accentColor: "fuchsia",
   },
   {
     slug: "tao-qr-code",
@@ -54,6 +64,8 @@ export const tools: Tool[] = [
     shortDescription: "Tạo mã QR nhanh từ văn bản hoặc đường dẫn.",
     icon: QrCode,
     available: true,
+    category: "utility",
+    accentColor: "amber",
   },
   {
     slug: "ghep-pdf",
@@ -61,6 +73,8 @@ export const tools: Tool[] = [
     shortDescription: "Gộp, xoay, cắt trang PDF ngay trên trình duyệt.",
     icon: FileStack,
     available: true,
+    category: "document",
+    accentColor: "rose",
   },
   {
     slug: "cat-thu-nho-anh",
@@ -68,6 +82,8 @@ export const tools: Tool[] = [
     shortDescription: "Cắt ảnh theo tỷ lệ 16:9, 1:1, 4:3 hoặc thu nhỏ kích thước.",
     icon: Crop,
     available: true,
+    category: "image",
+    accentColor: "emerald",
   },
   {
     slug: "dong-dau-anh",
@@ -75,6 +91,8 @@ export const tools: Tool[] = [
     shortDescription: "Đóng logo hoặc chữ chìm lên hàng loạt ảnh, xuất file ZIP.",
     icon: Stamp,
     available: true,
+    category: "image",
+    accentColor: "amber",
   },
   {
     slug: "anh-sang-pdf",
@@ -82,6 +100,8 @@ export const tools: Tool[] = [
     shortDescription: "Gộp nhiều ảnh chụp thành một file PDF, sắp xếp thứ tự dễ dàng.",
     icon: Images,
     available: true,
+    category: "document",
+    accentColor: "rose",
   },
   {
     slug: "pdf-sang-anh",
@@ -89,6 +109,8 @@ export const tools: Tool[] = [
     shortDescription: "Tách từng trang PDF thành ảnh JPG hoặc PNG riêng lẻ.",
     icon: FileOutput,
     available: true,
+    category: "document",
+    accentColor: "orange",
   },
   {
     slug: "trich-xuat-chu",
@@ -96,6 +118,8 @@ export const tools: Tool[] = [
     shortDescription: "Quét chữ từ ảnh chụp sách, tài liệu, card visit để copy nhanh.",
     icon: ScanText,
     available: true,
+    category: "ai",
+    accentColor: "violet",
   },
   {
     slug: "trich-xuat-mau",
@@ -103,6 +127,8 @@ export const tools: Tool[] = [
     shortDescription: "Lấy mã màu HEX/RGB chủ đạo từ một tấm ảnh.",
     icon: Palette,
     available: true,
+    category: "utility",
+    accentColor: "pink",
   },
   {
     slug: "xoa-metadata",
@@ -110,6 +136,8 @@ export const tools: Tool[] = [
     shortDescription: "Xóa sạch GPS, tên máy, ngày giờ chụp ẩn trong ảnh trước khi đăng.",
     icon: ShieldOff,
     available: true,
+    category: "utility",
+    accentColor: "emerald",
   },
   {
     slug: "bo-goc-anh",
@@ -117,6 +145,8 @@ export const tools: Tool[] = [
     shortDescription: "Cắt ảnh đại diện hình tròn, thêm màu nền pastel hoặc viền quanh ảnh.",
     icon: CircleUserRound,
     available: true,
+    category: "image",
+    accentColor: "sky",
   },
   {
     slug: "che-mo-anh",
@@ -124,6 +154,8 @@ export const tools: Tool[] = [
     shortDescription: "Kéo khung chữ nhật để làm mờ hoặc che pixel vùng nhạy cảm trong ảnh.",
     icon: EyeOff,
     available: true,
+    category: "utility",
+    accentColor: "slate",
   },
   {
     slug: "dep-anh-chup-man-hinh",
@@ -131,6 +163,8 @@ export const tools: Tool[] = [
     shortDescription: "Thêm khung cửa sổ macOS, nền gradient và đổ bóng đẹp cho ảnh chụp màn hình.",
     icon: AppWindowMac,
     available: true,
+    category: "image",
+    accentColor: "indigo",
   },
   {
     slug: "chia-luoi-anh",
@@ -138,9 +172,12 @@ export const tools: Tool[] = [
     shortDescription: "Cắt vuông và chia ảnh thành nhiều mảnh lưới (1x3, 3x3...) để đăng carousel, tải về .zip.",
     icon: Grid3x3,
     available: true,
+    category: "image",
+    accentColor: "fuchsia",
   },
 ];
 
 export function getAvailableTools() {
   return tools.filter((tool) => tool.available);
 }
+
