@@ -47,7 +47,7 @@ export default function Home() {
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl sm:leading-[1.15] dark:text-white">
+          <h1 className="text-display font-extrabold tracking-tight text-slate-900 dark:text-white">
             Bộ công cụ xử lý ảnh &amp; file{" "}
             <br />
             <span className="text-gradient-animated">
@@ -83,19 +83,19 @@ export default function Home() {
           {/* Stats Metrics Row */}
           <div className="mt-14 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-10 sm:grid-cols-4 dark:border-white/10">
             <div className="space-y-1">
-              <div className="text-2xl font-black text-slate-900 sm:text-3xl dark:text-white">16+</div>
+              <div className="text-2xl font-black font-heading text-slate-900 sm:text-3xl dark:text-white">16+</div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Công cụ chuyên nghiệp</div>
             </div>
             <div className="space-y-1">
-              <div className="text-2xl font-black text-emerald-600 sm:text-3xl dark:text-emerald-400">100%</div>
+              <div className="text-2xl font-black font-heading text-emerald-600 sm:text-3xl dark:text-emerald-400">100%</div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Xử lý tại Client-side</div>
             </div>
             <div className="space-y-1">
-              <div className="text-2xl font-black text-amber-600 sm:text-3xl dark:text-amber-400">0 MB</div>
+              <div className="text-2xl font-black font-heading text-amber-600 sm:text-3xl dark:text-amber-400">0 MB</div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Tải lên máy chủ</div>
             </div>
             <div className="space-y-1">
-              <div className="text-2xl font-black text-primary sm:text-3xl dark:text-sky-400">0đ</div>
+              <div className="text-2xl font-black font-heading text-primary sm:text-3xl dark:text-sky-400">0đ</div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Miễn phí vĩnh viễn</div>
             </div>
           </div>

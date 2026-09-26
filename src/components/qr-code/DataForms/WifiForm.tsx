@@ -81,8 +81,8 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
               onClick={() => onChange({ ...data, encryption: enc.id as WifiEncryption })}
               className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
                 data.encryption === enc.id
-                  ? "border-primary bg-primary-light text-primary shadow-sm"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700"
               }`}
             >
               {enc.label}
@@ -98,14 +98,14 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
           type="checkbox"
           checked={data.hidden}
           onChange={(e) => onChange({ ...data, hidden: e.target.checked })}
-          className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
+          className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
         />
-        <label htmlFor={hiddenId} className="cursor-pointer text-xs font-medium text-slate-600">
+        <label htmlFor={hiddenId} className="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-400">
           Đây là mạng ẩn (Hidden SSID)
         </label>
       </div>
 
-      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-500">
+      <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-3.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
         Khách hàng hoặc bạn bè chỉ cần mở camera điện thoại quét mã là máy sẽ tự động kết nối Wi-Fi, không cần hỏi và nhập lại mật khẩu.
       </div>
     </div>

@@ -113,28 +113,32 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
   return (
     <div className="space-y-4">
       {/* Khung Card Preview */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="h-0.5 bg-gradient-to-r from-primary to-sky-400" />
+      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="h-0.5 bg-gradient-to-r from-primary via-indigo-400 to-sky-400" />
 
         <div className="p-5 flex flex-col items-center justify-center">
           {/* Vùng hiển thị Canvas */}
           <div
-            className={`relative flex items-center justify-center rounded-2xl p-4 transition-all duration-300 ${
-              options.transparentBackground ? "bg-checkerboard" : "bg-slate-50/70"
+            className={`relative flex items-center justify-center rounded-2xl p-4 transition-all duration-300 w-full min-h-[300px] ${
+              options.transparentBackground
+                ? "bg-checkerboard"
+                : "bg-slate-50 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800/80"
             }`}
           >
             <canvas
               ref={canvasRef}
-              className={`max-h-[300px] max-w-[300px] w-full h-auto aspect-square object-contain rounded-xl transition-opacity duration-200 ${
-                hasData ? "opacity-100 shadow-sm" : "opacity-0"
+              className={`max-h-[300px] max-w-[300px] w-full h-auto aspect-square object-contain rounded-xl shadow-md transition-opacity duration-200 ${
+                hasData ? "opacity-100 ring-1 ring-slate-900/5 dark:ring-white/10" : "opacity-0"
               }`}
             />
 
             {!hasData && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-slate-400">
-                <Sparkles size={36} className="text-slate-300 mb-2 animate-pulse" />
-                <p className="text-sm font-semibold text-slate-600">Chưa có dữ liệu</p>
-                <p className="text-xs text-slate-400 mt-1">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 dark:text-indigo-400 ring-1 ring-indigo-200/50 dark:ring-indigo-800/40">
+                  <Sparkles size={26} className="animate-pulse" />
+                </div>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Chưa có dữ liệu</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] leading-relaxed">
                   Nhập thông tin bên trái để xem trước mã QR trực tiếp tại đây.
                 </p>
               </div>
@@ -142,23 +146,23 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
           </div>
 
           {titleHint && hasData && (
-            <p className="mt-3 text-center text-xs font-medium text-slate-500 max-w-[280px] truncate">
+            <p className="mt-3 text-center text-xs font-medium text-slate-500 dark:text-slate-400 max-w-[280px] truncate">
               {titleHint}
             </p>
           )}
 
           {/* Cảnh báo độ tương phản / Inverted QR */}
           {hasData && contrastResult.warningMessage && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-left text-xs text-amber-800">
-              <TriangleAlert size={16} className="shrink-0 text-amber-600 mt-0.5" />
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-left text-xs text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
+              <TriangleAlert size={16} className="shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
               <span>{contrastResult.warningMessage}</span>
             </div>
           )}
         </div>
 
         {/* Khung Tùy chọn Xuất File */}
-        <div className="border-t border-slate-100 bg-slate-50/70 p-4 space-y-3">
-          <div className="flex items-center justify-between text-xs text-slate-600">
+        <div className="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
+          <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
             <span className="font-semibold">Độ phân giải tải ảnh (PNG):</span>
             <div className="flex items-center gap-1.5">
               {[
@@ -170,10 +174,10 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
                   key={res.size}
                   type="button"
                   onClick={() => setResolution(res.size)}
-                  className={`rounded-lg px-2 py-1 font-medium transition-all ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                     resolution === res.size
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
+                      ? "bg-primary text-white shadow-sm shadow-primary/20"
+                      : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700/80 dark:hover:bg-slate-700/80 dark:hover:text-white"
                   }`}
                 >
                   {res.label}

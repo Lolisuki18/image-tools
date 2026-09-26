@@ -23,8 +23,10 @@
   --color-surface: #f8fafc;
   --color-card:    #ffffff;
 
-  /* Font */
+  /* Font Tokens */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-heading), var(--font-inter), sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
@@ -55,6 +57,148 @@ body {
   color: #f1f5f9;
 }
 
+/* Headings use Plus Jakarta Sans with tighter tracking */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+}
+
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum" 1;
+}
+
+/* ─── Typography Utility Scale ─── */
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum" 1;
+}
+
+.text-display {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 5vw, 3.85rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.text-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.text-subtitle {
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 2.5vw, 1.45rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+/* ─── Global Dark Mode Auto-adaptation ─── */
+/* Tự động nâng sáng màu chữ và bề mặt khi ở Dark Mode cho toàn bộ ứng dụng */
+.dark {
+  .text-slate-950,
+  .text-slate-900 {
+    color: #f8fafc;
+  }
+
+  .text-slate-800 {
+    color: #f1f5f9;
+  }
+
+  .text-slate-700 {
+    color: #e2e8f0;
+  }
+
+  .text-slate-600 {
+    color: #cbd5e1;
+  }
+
+  .text-slate-500 {
+    color: #94a3b8;
+  }
+
+  /* Container nền trắng mặc định sang nền card dark */
+  .bg-white {
+    background-color: #111726;
+  }
+
+  .bg-slate-50 {
+    background-color: #0c101b;
+  }
+
+  .bg-slate-100 {
+    background-color: #1a2234;
+  }
+
+  /* Viền tự động mờ tối */
+  .border-slate-200,
+  .border-slate-200\/80,
+  .border-slate-200\/90,
+  .border-slate-100 {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Ô nhập liệu Form (input, select, textarea) ở Dark Mode: nổi khối với nền chiều sâu và viền tinh tế */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    background-color: #0a0e1a !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+  textarea::placeholder {
+    color: #64748b !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+  select:focus,
+  textarea:focus {
+    background-color: #0d1322 !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+  }
+
+  select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
+
+  /* Alert / Info boxes tự động tương phản cao và thẩm mỹ ở Dark Mode */
+  .bg-blue-50,
+  .bg-blue-50\/70,
+  .bg-blue-50\/80 {
+    background-color: rgba(30, 58, 138, 0.25) !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+    color: #93c5fd !important;
+  }
+
+  .bg-amber-50,
+  .bg-amber-50\/80,
+  .bg-amber-50\/90 {
+    background-color: rgba(120, 53, 15, 0.25) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+    color: #fde68a !important;
+  }
+
+  .bg-emerald-50 {
+    background-color: rgba(6, 78, 59, 0.25) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+    color: #a7f3d0 !important;
+  }
+}
+
 /* ─── Custom Utilities ────────────────────────────────────────────────────── */
 
 /* Checkerboard pattern for transparent PNG previews */
@@ -67,6 +211,15 @@ body {
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
   background-color: #f8fafc;
+}
+
+.dark .bg-checkerboard {
+  background-image:
+    linear-gradient(45deg, #1e293b 25%, transparent 25%),
+    linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1e293b 75%),
+    linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+  background-color: #0b0f19;
 }
 
 /* Gradient text utility */

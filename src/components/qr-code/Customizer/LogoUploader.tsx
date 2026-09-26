@@ -52,11 +52,11 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
         Chèn Logo ở trung tâm
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+      <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3.5">
         {options.logoUrl ? (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="relative h-12 w-12 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm flex items-center justify-center overflow-hidden">
+              <div className="relative h-12 w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-sm flex items-center justify-center overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={options.logoUrl}
@@ -65,8 +65,8 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
                 />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-700">Logo đã được áp dụng</p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">Logo đã được áp dụng</p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-400">
                   Tự động căn giữa & bảo toàn tỷ lệ khung hình
                 </p>
               </div>
@@ -75,7 +75,7 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
             <button
               type="button"
               onClick={handleRemoveLogo}
-              className="flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 shadow-sm hover:bg-red-50 active:scale-95 transition-all"
+              className="flex items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/50 bg-white dark:bg-red-950/30 px-2.5 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 shadow-sm hover:bg-red-50 dark:hover:bg-red-950/60 active:scale-95 transition-all"
             >
               <Trash2 size={13} />
               Xóa logo
@@ -85,13 +85,13 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
           <div>
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-4 text-center transition-all hover:border-primary/60 hover:bg-primary-light/30"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900/40 p-4 text-center transition-all hover:border-primary/60 hover:bg-primary-light/30 dark:hover:bg-indigo-950/20"
             >
-              <Upload size={22} className="text-slate-400 mb-1.5" />
-              <p className="text-xs font-semibold text-slate-700">
+              <Upload size={22} className="text-slate-400 dark:text-slate-500 mb-1.5" />
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 Tải ảnh Logo từ máy tính / điện thoại
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">
                 Định dạng PNG, JPG, SVG, WebP (Khuyên dùng PNG nền trong suốt)
               </p>
             </div>

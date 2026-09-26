@@ -57,11 +57,11 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                 options.backgroundColor === preset.bg &&
                 !options.transparentBackground
                   ? "border-primary ring-2 ring-primary/20 shadow-sm"
-                  : "border-slate-200 bg-white hover:border-slate-300"
+                  : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
               }`}
             >
               <div
-                className="h-6 w-full rounded-md border border-slate-200/50 shadow-inner flex items-center justify-center"
+                className="h-6 w-full rounded-md border border-slate-200/50 dark:border-white/10 shadow-inner flex items-center justify-center"
                 style={{ backgroundColor: preset.bg }}
               >
                 <div
@@ -69,7 +69,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                   style={{ backgroundColor: preset.fg }}
                 />
               </div>
-              <span className="text-[10px] font-medium text-slate-600 truncate max-w-full">
+              <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 truncate max-w-full">
                 {preset.name}
               </span>
             </button>
@@ -80,8 +80,8 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
       {/* Tùy chỉnh màu chi tiết */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Màu chấm QR */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-2.5">
-          <label htmlFor={fgColorId} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-2.5">
+          <label htmlFor={fgColorId} className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
             Màu chấm QR (Mã)
           </label>
           <div className="flex items-center gap-2">
@@ -90,21 +90,21 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
               type="color"
               value={options.foregroundColor}
               onChange={(e) => onChange({ ...options, foregroundColor: e.target.value })}
-              className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+              className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5"
             />
             <input
               type="text"
               value={options.foregroundColor}
               onChange={(e) => onChange({ ...options, foregroundColor: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-700 shadow-sm"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs text-slate-700 dark:text-slate-200 shadow-sm"
             />
           </div>
         </div>
 
         {/* Màu nền */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-2.5">
+        <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-2.5">
           <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor={bgColorId} className="text-xs font-semibold text-slate-700">
+            <label htmlFor={bgColorId} className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               Màu nền
             </label>
             <div className="flex items-center gap-1.5">
@@ -115,9 +115,9 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                 onChange={(e) =>
                   onChange({ ...options, transparentBackground: e.target.checked })
                 }
-                className="h-3.5 w-3.5 rounded border-slate-300 text-primary focus:ring-primary"
+                className="h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
               />
-              <label htmlFor={transId} className="cursor-pointer text-xs text-slate-600 font-medium">
+              <label htmlFor={transId} className="cursor-pointer text-xs text-slate-600 dark:text-slate-400 font-medium">
                 Trong suốt
               </label>
             </div>
@@ -129,14 +129,14 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
               disabled={options.transparentBackground}
               value={options.backgroundColor}
               onChange={(e) => onChange({ ...options, backgroundColor: e.target.value })}
-              className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 disabled:cursor-not-allowed disabled:opacity-40"
             />
             <input
               type="text"
               disabled={options.transparentBackground}
               value={options.transparentBackground ? "Trong suốt (None)" : options.backgroundColor}
               onChange={(e) => onChange({ ...options, backgroundColor: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-700 shadow-sm disabled:bg-slate-100 disabled:text-slate-400"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs text-slate-700 dark:text-slate-200 shadow-sm disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-900/50 dark:disabled:text-slate-500"
             />
           </div>
         </div>

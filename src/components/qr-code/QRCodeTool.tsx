@@ -202,7 +202,7 @@ export default function QRCodeTool() {
       {/* CỘT TRÁI: Nhập liệu & Tùy biến (7 cols) */}
       <div className="space-y-6 lg:col-span-7">
         {/* Navigation Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-1.5 shadow-sm sm:grid-cols-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -213,14 +213,14 @@ export default function QRCodeTool() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all ${
                   isActive
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-primary text-white shadow-sm shadow-primary/25"
+                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-200"
                 }`}
               >
                 <Icon size={14} className="shrink-0" />
                 <span className="truncate">{tab.label}</span>
                 {tab.highlight && !isActive && (
-                  <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 shrink-0">
+                  <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/40 shrink-0">
                     HOT
                   </span>
                 )}
@@ -230,7 +230,7 @@ export default function QRCodeTool() {
         </div>
 
         {/* Khung Form Nhập Liệu */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-sm">
           {activeTab === "vietqr" && (
             <BankVietQRForm data={vietQrData} onChange={setVietQrData} />
           )}
@@ -250,10 +250,10 @@ export default function QRCodeTool() {
         </div>
 
         {/* Khung Tùy Biến Thẩm Mỹ */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-6">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-sm space-y-6">
+          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
             <SlidersHorizontal size={17} className="text-primary" />
-            <h2 className="text-sm font-bold text-slate-800">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
               Tùy biến thẩm mỹ & Thiết kế
             </h2>
           </div>

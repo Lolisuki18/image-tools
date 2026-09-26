@@ -48,12 +48,12 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
               onClick={() => onChange({ ...options, dotStyle: item.id })}
               className={`rounded-xl border p-2.5 text-left transition-all ${
                 options.dotStyle === item.id
-                  ? "border-primary bg-primary-light text-primary shadow-sm"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
               }`}
             >
               <div className="text-xs font-bold">{item.label}</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">{item.desc}</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
             </button>
           ))}
         </div>
@@ -61,7 +61,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
 
       {/* Kiểu mắt định vị */}
       <div>
-        <label className="mb-2 block text-xs font-semibold text-slate-700">
+        <label className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-200">
           Kiểu 3 mắt định vị (Corner Eyes)
         </label>
         <div className="grid grid-cols-3 gap-2">
@@ -72,12 +72,12 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
               onClick={() => onChange({ ...options, cornerEyeStyle: item.id })}
               className={`rounded-xl border p-2.5 text-left transition-all ${
                 options.cornerEyeStyle === item.id
-                  ? "border-primary bg-primary-light text-primary shadow-sm"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  ? "border-primary bg-primary-light text-primary shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
               }`}
             >
               <div className="text-xs font-bold">{item.label}</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">{item.desc}</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
             </button>
           ))}
         </div>
@@ -86,12 +86,12 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
       {/* Mức độ sửa lỗi */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
             <ShieldCheck size={14} className="text-primary" />
             Mức sửa lỗi (Error Correction)
           </label>
           {options.logoUrl && (
-            <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200/50 dark:border-emerald-800/50">
               Khóa mức H khi có Logo
             </span>
           )}
@@ -110,12 +110,12 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
                 onClick={() => onChange({ ...options, errorCorrectionLevel: lvl.id })}
                 className={`rounded-xl border py-2 px-1 text-center transition-all ${
                   isSelected
-                    ? "border-primary bg-primary-light text-primary font-bold shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    ? "border-primary bg-primary-light text-primary font-bold shadow-sm dark:bg-indigo-950/50 dark:border-indigo-500 dark:text-indigo-300"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/40"
                 } disabled:opacity-60 disabled:cursor-not-allowed`}
               >
                 <div className="text-xs">{lvl.label}</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">{lvl.percent}</div>
+                <div className="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">{lvl.percent}</div>
               </button>
             );
           })}
