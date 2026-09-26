@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Trash2, CheckCircle2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import ConversionSettings from "./ConversionSettings";
 import ConvertPreviewCard from "./ConvertPreviewCard";
 import { useImageConverter } from "./useImageConverter";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
@@ -45,6 +47,10 @@ export default function ConvertTool() {
     downloadAllAsZip,
   } = useImageConverter();
 
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(
+    (files) => addFiles(files, targetFormat, quality)
+  );
+
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {
@@ -72,10 +78,11 @@ export default function ConvertTool() {
   return (
     <div className="space-y-5">
       <UploadZone
-        onFilesSelected={(files) => addFiles(files, targetFormat, quality)}
+        onFilesSelected={handleFilesSelected}
         acceptedTypes={SOURCE_ACCEPTED_TYPES}
         acceptedLabel={SOURCE_ACCEPTED_LABEL}
       />
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
 
       {items.length > 0 && (
         <>

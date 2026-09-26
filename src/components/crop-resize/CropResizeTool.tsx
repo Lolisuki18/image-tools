@@ -11,10 +11,12 @@ import ReactCrop, {
 import "react-image-crop/dist/ReactCrop.css";
 import { Download, Loader2, RefreshCw, TriangleAlert, Undo2, Redo2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import { useUndoableState } from "@/hooks/useUndoableState";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import {
@@ -100,7 +102,7 @@ export default function CropResizeTool() {
     });
   }, [cropStepHistory]);
 
-  const handleFilesSelected = useCallback(
+  const handleRawFilesSelected = useCallback(
     (files: File[]) => {
       // Tool này chỉ xử lý 1 ảnh/lần — nếu người dùng chọn/kéo nhiều ảnh, chỉ
       // lấy ảnh đầu tiên.
@@ -112,6 +114,8 @@ export default function CropResizeTool() {
     },
     [reset]
   );
+
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
 
   // Trả về PixelCrop đã seed thay vì tự setState — để lời gọi quyết định ghi
   // vào lịch sử Undo bằng reset() (khởi tạo) hay setState() (1 bước có thể lùi).
@@ -251,6 +255,8 @@ export default function CropResizeTool() {
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <div className="flex items-center gap-1.5">

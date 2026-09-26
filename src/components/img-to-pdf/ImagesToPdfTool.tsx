@@ -2,11 +2,13 @@
 
 import { Download, Loader2, Trash2, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { formatBytes } from "@/lib/format";
 import { useImagesToPdf } from "./useImagesToPdf";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import ImagePageThumbnail from "./ImagePageThumbnail";
 
 export default function ImagesToPdfTool() {
@@ -25,12 +27,14 @@ export default function ImagesToPdfTool() {
     clearAll,
     exportAndDownload,
   } = useImagesToPdf();
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
 
   const canExport = items.length > 0 && exportState !== "exporting";
 
   return (
     <div className="space-y-4">
-      <UploadZone onFilesSelected={addFiles} />
+      <UploadZone onFilesSelected={handleFilesSelected} />
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
 
       {rejectionError && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700">

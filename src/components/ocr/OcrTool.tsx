@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Copy, Check, Loader2, ScanText, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { useOcr } from "./useOcr";
 import { useCopyToClipboard } from "@/lib/useCopyToClipboard";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { OcrLang } from "./types";
@@ -34,6 +36,8 @@ export default function OcrTool() {
     reset();
   };
 
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleFiles);
+
   const handleReset = () => {
     setFile(null);
     setPreviewUrl((prev) => {
@@ -46,11 +50,13 @@ export default function OcrTool() {
   const isBusy = status === "loading-model" || status === "recognizing";
 
   if (!file || !previewUrl) {
-    return <UploadZone onFilesSelected={handleFiles} />;
+    return <UploadZone onFilesSelected={handleFilesSelected} />;
   }
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}

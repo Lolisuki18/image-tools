@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Eraser, Loader2, RefreshCw, TriangleAlert, Undo2, Redo2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import { useUndoableState } from "@/hooks/useUndoableState";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { resolveImageFormat } from "@/lib/imageCanvas";
@@ -129,7 +131,7 @@ export default function CensorBlurTool() {
     });
   }, [rectsHistory]);
 
-  const handleFilesSelected = useCallback(
+  const handleRawFilesSelected = useCallback(
     (files: File[]) => {
       // Tool này chỉ xử lý 1 ảnh/lần.
       const [selected] = files;
@@ -140,6 +142,8 @@ export default function CensorBlurTool() {
     },
     [reset]
   );
+
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
 
   const handleExport = useCallback(async () => {
     if (!file || !baseImg || !previewSize || rects.length === 0) return;
@@ -206,6 +210,8 @@ export default function CensorBlurTool() {
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <div className="flex items-center gap-1.5">

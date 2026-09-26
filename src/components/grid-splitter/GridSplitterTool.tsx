@@ -11,8 +11,10 @@ import ReactCrop, {
 import "react-image-crop/dist/ReactCrop.css";
 import { Loader2, PackageOpen, RefreshCw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import type { CropRectPx } from "@/lib/imageCanvas";
 import GridPresetPicker from "./GridPresetPicker";
 import { useGridSplitter } from "./useGridSplitter";
@@ -48,7 +50,7 @@ export default function GridSplitterTool() {
     setPreset("3x3");
   }, []);
 
-  const handleFilesSelected = useCallback(
+  const handleRawFilesSelected = useCallback(
     (files: File[]) => {
       // Tool này chỉ xử lý 1 ảnh/lần.
       const [selected] = files;
@@ -59,6 +61,8 @@ export default function GridSplitterTool() {
     },
     [reset]
   );
+
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
 
   const seedCrop = useCallback((displayWidth: number, displayHeight: number) => {
     const next = centerCrop(
@@ -122,6 +126,8 @@ export default function GridSplitterTool() {
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <Button variant="ghost" size="sm" onClick={reset}>

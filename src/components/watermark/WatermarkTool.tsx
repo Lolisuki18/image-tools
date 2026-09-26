@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Trash2, Wand2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
 import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
 import { recordImpact } from "@/lib/impactStats";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { loadDrawable, type Drawable } from "@/lib/imageLoader";
 import type { WatermarkConfig } from "@/lib/imageCanvas";
 import { useWatermarker } from "./useWatermarker";
@@ -32,6 +34,7 @@ export default function WatermarkTool() {
   const logoDrawable = logoFile && loadedLogo?.file === logoFile ? loadedLogo.drawable : null;
   const { items, stats, addFiles, applyToAll, removeItem, clearAll, downloadAllAsZip } =
     useWatermarker();
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
 
   // Không bao giờ chủ động close() logo — nó được nhiều lệnh gọi
   // compositeWatermarkToBlob đồng thời + live preview dùng chung, chỉ thay
@@ -64,7 +67,8 @@ export default function WatermarkTool() {
 
   return (
     <div className="space-y-5">
-      <UploadZone onFilesSelected={addFiles} />
+      <UploadZone onFilesSelected={handleFilesSelected} />
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
 
       {items.length > 0 && (
         <div className="grid gap-5 lg:grid-cols-[320px_1fr]">

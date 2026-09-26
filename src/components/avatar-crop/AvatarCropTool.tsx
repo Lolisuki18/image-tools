@@ -11,7 +11,9 @@ import ReactCrop, {
 import "react-image-crop/dist/ReactCrop.css";
 import { Download, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import { computeOutputDimensions, encodeCanvas, type CropRectPx } from "@/lib/imageCanvas";
 import { loadDrawable, closeDrawable, type Drawable } from "@/lib/imageLoader";
@@ -135,7 +137,7 @@ export default function AvatarCropTool() {
     });
   }, []);
 
-  const handleFilesSelected = useCallback(
+  const handleRawFilesSelected = useCallback(
     (files: File[]) => {
       // Tool này chỉ xử lý 1 ảnh/lần.
       const [selected] = files;
@@ -146,6 +148,8 @@ export default function AvatarCropTool() {
     },
     [reset]
   );
+
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
 
   const seedCrop = useCallback((displayWidth: number, displayHeight: number) => {
     const next = centerCrop(
@@ -281,6 +285,8 @@ export default function AvatarCropTool() {
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <Button variant="ghost" size="sm" onClick={reset}>

@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Loader2, TriangleAlert, ImageOff } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { useBackgroundRemover } from "./useBackgroundRemover";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
+import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import BgRemoveResultCard from "./BgRemoveResultCard";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -22,26 +25,51 @@ export default function BgRemoveTool() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleFilesSelected = useCallback(
+  const handleRawFilesSelected = useCallback(
     (files: File[]) => {
       if (files.length > 0) processFile(files[0]);
     },
     [processFile],
   );
 
-  // Chưa có ảnh nào → hiển thị upload zone
-  if (!item) {
-    return (
-      <UploadZone
-        onFilesSelected={handleFilesSelected}
-        acceptedTypes={ACCEPTED_TYPES}
-        acceptedLabel={ACCEPTED_LABEL}
-      />
-    );
-  }
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
+
+  // Bàn giao từ Smart Auto-Suggest (13.1) hoặc Command Palette (13.2). File
+  // được cache vào ref (không chỉ đọc 1 lần từ consumePendingHandoff) vì
+  // React Strict Mode (dev) double-invoke effect theo kiểu setup→cleanup→
+  // setup — cleanup của effect "reset khi unmount" ở trên chạy XEN GIỮA 2
+  // lần setup này và gọi reset() (đưa `item` về null), nên lần setup thứ 2
+  // (lần "thật", còn tồn tại) sẽ không còn gì để consume nếu không cache lại
+  // — ref sống sót qua toàn bộ chu trình double-invoke này nên dùng để
+  // "phát lại" processFile ở lần setup cuối cùng.
+  const handoffFileRef = useRef<File | null>(null);
+  useEffect(() => {
+    if (!handoffFileRef.current) {
+      const handoff = consumePendingHandoff("xoa-nen-anh");
+      if (handoff && handoff.files.length > 0) handoffFileRef.current = handoff.files[0];
+    }
+    if (handoffFileRef.current) processFile(handoffFileRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="space-y-5">
+      {/* Chưa có ảnh nào → hiển thị upload zone. Banner gợi ý được đặt NGOÀI
+          nhánh `!item` vì handoff/analyze có thể set `suggestion` đúng lúc
+          `item` cũng vừa được set (processFile chạy đồng bộ) — bọc trong 1
+          wrapper chung để banner không bị unmount giữa chừng. */}
+      {!item && (
+        <UploadZone
+          onFilesSelected={handleFilesSelected}
+          acceptedTypes={ACCEPTED_TYPES}
+          acceptedLabel={ACCEPTED_LABEL}
+        />
+      )}
+
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
+      {item && (
+        <>
       {/* Trạng thái: đang tải model */}
       {item.status === "loading-model" && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -132,6 +160,8 @@ export default function BgRemoveTool() {
             className="block max-h-64 w-full object-contain"
           />
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { Search, X, Sparkles, SlidersHorizontal, Image as ImageIcon, FileText, C
 import type { ToolCategory } from "@/lib/tools";
 import { tools as defaultTools } from "@/lib/tools";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { toolMatchesQuery } from "@/lib/textSearch";
 import ToolCard from "./ToolCard";
 
 interface ToolDirectoryProps {
@@ -35,15 +36,6 @@ const ACTIVE_TAB_STYLES: Record<CategoryOption["id"], string> = {
   ai: "bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25",
   utility: "bg-amber-500 text-white shadow-md shadow-amber-500/25",
 };
-
-function normalizeVietnamese(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .trim();
-}
 
 export default function ToolDirectory({ initialTools = defaultTools }: ToolDirectoryProps = {}) {
   const tools = initialTools;
@@ -89,26 +81,12 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
 
   // Lọc tools theo category và search
   const filteredTools = useMemo(() => {
-    const normQuery = normalizeVietnamese(searchQuery);
-
     return tools.filter((tool) => {
       // Lọc category
       if (activeCategory !== "all" && tool.category !== activeCategory) {
         return false;
       }
-
-      // Lọc search
-      if (!normQuery) return true;
-
-      const normName = normalizeVietnamese(tool.name);
-      const normDesc = normalizeVietnamese(tool.shortDescription);
-      const normSlug = normalizeVietnamese(tool.slug);
-
-      return (
-        normName.includes(normQuery) ||
-        normDesc.includes(normQuery) ||
-        normSlug.includes(normQuery)
-      );
+      return toolMatchesQuery(tool, searchQuery);
     });
   }, [tools, activeCategory, searchQuery]);
 

@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Trash2, TrendingDown } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import CompressionSettings from "./CompressionSettings";
 import ImagePreviewCard from "./ImagePreviewCard";
 import { useImageCompressor } from "./useImageCompressor";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
+import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import { formatBytes } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -28,6 +31,20 @@ export default function CompressionTool() {
     recompressAll,
     downloadAllAsZip,
   } = useImageCompressor();
+
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(
+    (files) => addFiles(files, quality, convertToWebP)
+  );
+
+  // Bàn giao từ Smart Auto-Suggest (13.1) hoặc Command Palette (13.2) — chỉ
+  // tiêu thụ đúng 1 lần, consumePendingHandoff trả về null trong mọi trường
+  // hợp bình thường khác (vào thẳng trang, đã reload...).
+  useEffect(() => {
+    const handoff = consumePendingHandoff("nen-anh");
+    if (!handoff) return;
+    addFiles(handoff.files, quality, convertToWebP);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
@@ -62,7 +79,8 @@ export default function CompressionTool() {
 
   return (
     <div className="space-y-5">
-      <UploadZone onFilesSelected={(files) => addFiles(files, quality, convertToWebP)} />
+      <UploadZone onFilesSelected={handleFilesSelected} />
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
 
       {items.length > 0 && (
         <>

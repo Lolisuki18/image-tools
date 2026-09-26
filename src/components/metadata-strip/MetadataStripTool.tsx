@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import { Loader2, Trash2, ShieldCheck } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import MetadataResultCard from "./MetadataResultCard";
 import { useMetadataStripper } from "./useMetadataStripper";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import DownloadAllButton from "@/components/ui/DownloadAllButton";
@@ -15,6 +17,7 @@ import { recordImpact } from "@/lib/impactStats";
 export default function MetadataStripTool() {
   const { items, stats, addFiles, removeItem, clearAll, downloadAllAsZip } =
     useMetadataStripper();
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
 
   const doneCount = stats.done;
   const canDownloadZip = doneCount >= 2;
@@ -30,7 +33,8 @@ export default function MetadataStripTool() {
 
   return (
     <div className="space-y-5">
-      <UploadZone onFilesSelected={addFiles} />
+      <UploadZone onFilesSelected={handleFilesSelected} />
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
 
       {items.length > 0 && (
         <>

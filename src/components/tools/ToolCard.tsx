@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Tool } from "@/lib/tools";
 import { Badge } from "@/components/ui/Badge";
+import { getHoverDemoKind } from "@/lib/toolHoverDemo";
+import ToolCardHoverDemo from "./ToolCardHoverDemo";
 
 // ─── Static accent map ────────────────────────────────────────────────────────
 // Dynamic class names (e.g. `text-${color}-400`) bị Tailwind JIT purge.
@@ -123,6 +125,13 @@ export default function ToolCard({ tool }: { tool: Tool }) {
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-0 transition-opacity duration-300 group-hover:opacity-60 dark:bg-grid-pattern-dark"
+      />
+
+      {/* Mini-animation minh họa tính năng tool khi hover (Phase 13.3) */}
+      <ToolCardHoverDemo
+        kind={getHoverDemoKind(tool.slug)}
+        accentColor={tool.accentColor}
+        className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
 
       {/* Top accent bar (slide in on hover) — màu theo category */}

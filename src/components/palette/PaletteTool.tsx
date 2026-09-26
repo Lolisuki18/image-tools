@@ -2,8 +2,10 @@
 
 import { Loader2, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import ColorSwatchCard from "./ColorSwatchCard";
 import { usePalette } from "./usePalette";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { Button } from "@/components/ui/Button";
 
 export default function PaletteTool() {
@@ -16,12 +18,16 @@ export default function PaletteTool() {
     extractFromFile(file);
   };
 
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleFiles);
+
   if (!previewUrl) {
-    return <UploadZone onFilesSelected={handleFiles} />;
+    return <UploadZone onFilesSelected={handleFilesSelected} />;
   }
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
+import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
+import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import {
   compositeScreenshotFrameToBlob,
@@ -157,7 +159,7 @@ export default function ScreenshotFrameTool() {
     });
   }, []);
 
-  const handleFilesSelected = useCallback(
+  const handleRawFilesSelected = useCallback(
     (files: File[]) => {
       // Tool này chỉ xử lý 1 ảnh/lần.
       const [selected] = files;
@@ -168,6 +170,8 @@ export default function ScreenshotFrameTool() {
     },
     [reset]
   );
+
+  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
 
   const handleExport = useCallback(async () => {
     if (!file) return;
@@ -197,6 +201,8 @@ export default function ScreenshotFrameTool() {
 
   return (
     <div className="space-y-5">
+      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <Button variant="ghost" size="sm" onClick={reset}>

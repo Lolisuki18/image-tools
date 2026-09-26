@@ -7,6 +7,7 @@ import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 type ShortcutRow = { keys: string[]; description: string };
 
 const SHORTCUTS: ShortcutRow[] = [
+  { keys: ["Ctrl", "K"], description: "Mở Command Palette — tìm công cụ hoặc kéo-thả ảnh" },
   { keys: ["/"], description: "Focus nhanh vào ô tìm kiếm công cụ (trang chủ)" },
   { keys: ["F"], description: "Bật/tắt chế độ Zen — ẩn header/footer để tập trung" },
   { keys: ["Ctrl", "Z"], description: "Hoàn tác (Crop & Resize, Che mờ/Censor-blur)" },

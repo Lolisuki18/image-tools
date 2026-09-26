@@ -11,6 +11,7 @@ import ToastHost from "@/components/ui/ToastHost";
 import InstallPrompt from "@/components/ui/InstallPrompt";
 import ZenModeToggle from "@/components/ui/ZenModeToggle";
 import ShortcutsModal from "@/components/ui/ShortcutsModal";
+import CommandPalette from "@/components/command-palette/CommandPalette";
 import "./globals.css";
 
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InstallPrompt />
         <ZenModeToggle />
         <ShortcutsModal />
+        <CommandPalette />
       </body>
     </html>
   );
