@@ -1,11 +1,14 @@
 "use client";
 
-import { Loader2, PackageOpen, Trash2, ShieldCheck } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Loader2, Trash2, ShieldCheck } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import MetadataResultCard from "./MetadataResultCard";
 import { useMetadataStripper } from "./useMetadataStripper";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import { showToast } from "@/lib/toast";
 
 export default function MetadataStripTool() {
   const { items, stats, addFiles, removeItem, clearAll, downloadAllAsZip } =
@@ -13,6 +16,14 @@ export default function MetadataStripTool() {
 
   const doneCount = stats.done;
   const canDownloadZip = doneCount >= 2;
+
+  const wasProcessingRef = useRef(false);
+  useEffect(() => {
+    if (wasProcessingRef.current && !stats.processing && doneCount > 0) {
+      showToast("success", `Đã xóa sạch metadata khỏi ${doneCount}/${stats.total} ảnh!`);
+    }
+    wasProcessingRef.current = stats.processing;
+  }, [stats.processing, doneCount, stats.total]);
 
   return (
     <div className="space-y-5">
@@ -29,12 +40,7 @@ export default function MetadataStripTool() {
               </span>
             )}
 
-            {canDownloadZip && (
-              <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
-                <PackageOpen size={15} />
-                Tải tất cả (.zip)
-              </Button>
-            )}
+            {canDownloadZip && <DownloadAllButton onDownload={downloadAllAsZip} />}
 
             <Button
               variant="ghost"

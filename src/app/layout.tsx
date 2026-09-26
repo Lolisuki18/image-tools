@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import PageTransition from "@/components/layout/PageTransition";
 import GlobalDropOverlay from "@/components/ui/GlobalDropOverlay";
 import PasteToast from "@/components/ui/PasteToast";
+import ToastHost from "@/components/ui/ToastHost";
 import InstallPrompt from "@/components/ui/InstallPrompt";
 import "./globals.css";
 
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <GlobalDropOverlay />
         <PasteToast />
+        <ToastHost />
         <InstallPrompt />
       </body>
     </html>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, PackageOpen, Trash2, TrendingDown } from "lucide-react";
+import { Loader2, Trash2, TrendingDown } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import CompressionSettings from "./CompressionSettings";
 import ImagePreviewCard from "./ImagePreviewCard";
@@ -9,6 +9,8 @@ import { useImageCompressor } from "./useImageCompressor";
 import { formatBytes } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import { showToast } from "@/lib/toast";
 
 const RECOMPRESS_DEBOUNCE_MS = 450;
 
@@ -44,6 +46,17 @@ export default function CompressionTool() {
       ? Math.max(0, Math.round((1 - stats.compressedTotal / stats.originalTotal) * 100))
       : null;
 
+  const wasProcessingRef = useRef(false);
+  useEffect(() => {
+    if (wasProcessingRef.current && !stats.processing && overallReduction !== null) {
+      showToast(
+        "success",
+        `Giảm được ${formatBytes(stats.originalTotal - stats.compressedTotal)} (${overallReduction}%)!`
+      );
+    }
+    wasProcessingRef.current = stats.processing;
+  }, [stats.processing, overallReduction, stats.originalTotal, stats.compressedTotal]);
+
   return (
     <div className="space-y-5">
       <UploadZone onFilesSelected={(files) => addFiles(files, quality, convertToWebP)} />
@@ -67,12 +80,7 @@ export default function CompressionTool() {
               </span>
             )}
 
-            {canDownloadZip && (
-              <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
-                <PackageOpen size={15} />
-                Tải tất cả (.zip)
-              </Button>
-            )}
+            {canDownloadZip && <DownloadAllButton onDownload={downloadAllAsZip} />}
 
             <Button
               variant="ghost"

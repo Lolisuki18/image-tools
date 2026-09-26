@@ -426,7 +426,10 @@ code, kbd, samp, pre {
   }
 }
 
-/* Custom range slider styling */
+/* Custom range slider styling — --slider-accent lets individual sliders (e.g.
+   BubbleRangeSlider) override the thumb/track colour per-value; falls back to
+   the site primary colour when not set, so every other <input type="range">
+   keeps its original look untouched. */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -434,7 +437,7 @@ input[type="range"] {
   border-radius: 9999px;
   background: linear-gradient(
     to right,
-    var(--color-primary) var(--range-progress, 0%),
+    var(--slider-accent, var(--color-primary)) var(--range-progress, 0%),
     var(--range-track-bg, #e2e8f0) var(--range-progress, 0%)
   );
   outline: none;
@@ -453,18 +456,18 @@ input[type="range"]::-webkit-slider-thumb {
   height: 18px;
   border-radius: 50%;
   background: #fff;
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--slider-accent, var(--color-primary));
   box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
   cursor: pointer;
   margin-top: -6px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
 }
 input[type="range"]:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--slider-accent, var(--color-primary));
   outline-offset: 2px;
 }
 input[type="range"]::-moz-range-track {
@@ -475,7 +478,7 @@ input[type="range"]::-moz-range-track {
 input[type="range"]::-moz-range-progress {
   height: 6px;
   border-radius: 9999px;
-  background: var(--color-primary);
+  background: var(--slider-accent, var(--color-primary));
 }
 
 input[type="range"]::-moz-range-thumb {
@@ -483,6 +486,78 @@ input[type="range"]::-moz-range-thumb {
   height: 18px;
   border-radius: 50%;
   background: #fff;
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--slider-accent, var(--color-primary));
   box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+  transition: border-color 0.15s ease;
+}
+
+/* ─── Interactive Upload Zone (marching ants + mesh pulse) ─── */
+@keyframes marchingAnts {
+  to { background-position: 28px 0, 28px 28px, 0 28px, 0 0; }
+}
+.upload-zone-dragging {
+  background-image:
+    linear-gradient(90deg, var(--color-primary) 50%, transparent 50%),
+    linear-gradient(90deg, var(--color-primary) 50%, transparent 50%),
+    linear-gradient(0deg, var(--color-primary) 50%, transparent 50%),
+    linear-gradient(0deg, var(--color-primary) 50%, transparent 50%);
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  background-size: 14px 2px, 14px 2px, 2px 14px, 2px 14px;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  animation: marchingAnts 0.6s linear infinite;
+}
+@keyframes meshPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 0.85; transform: scale(1.04); }
+}
+.upload-zone-mesh {
+  animation: meshPulse 2.2s ease-in-out infinite;
+}
+@keyframes rippleExpand {
+  from { transform: scale(0); opacity: 0.45; }
+  to   { transform: scale(1); opacity: 0; }
+}
+.ripple-effect {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  pointer-events: none;
+  transform: scale(0);
+  animation: rippleExpand 0.6s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .upload-zone-dragging,
+  .upload-zone-mesh,
+  .ripple-effect {
+    animation: none;
+  }
+}
+
+/* ─── Animated list item enter/exit (Phase 7.2) ─── */
+.list-item-exit {
+  overflow: hidden;
+  transition: opacity 0.2s ease-in, transform 0.2s ease-in, max-height 0.22s ease-in, margin 0.22s ease-in, padding 0.22s ease-in;
+}
+.list-item-exit.is-exiting {
+  opacity: 0;
+  transform: scale(0.97) translateX(-6px);
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-width: 0 !important;
+}
+.grid-item-exit {
+  transition: opacity 0.18s ease-in, transform 0.18s ease-in;
+}
+.grid-item-exit.is-exiting {
+  opacity: 0;
+  transform: scale(0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .list-item-exit,
+  .grid-item-exit {
+    transition: none;
+  }
 }

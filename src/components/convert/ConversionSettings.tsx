@@ -1,6 +1,7 @@
 "use client";
 
 import type { ImageFormat } from "./types";
+import BubbleRangeSlider from "@/components/ui/BubbleRangeSlider";
 
 const FORMAT_OPTIONS: { value: ImageFormat; label: string; desc: string }[] = [
   { value: "jpeg", label: "JPG",  desc: "Nhỏ gọn" },
@@ -29,19 +30,27 @@ export default function ConversionSettings({
       <div className="h-0.5 bg-gradient-to-r from-primary via-blue-400 to-sky-400" />
 
       <div className="p-5">
-        {/* Format selector — styled pill buttons */}
+        {/* Format selector — iOS-style segmented control với pill trượt ngầm */}
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Định dạng đích</p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="relative mt-3 flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950/60">
+          <div
+            aria-hidden
+            className="absolute inset-y-1 left-1 rounded-lg bg-white shadow-sm transition-transform duration-300 ease-out dark:bg-slate-800"
+            style={{
+              width: `calc((100% - 0.5rem) / ${FORMAT_OPTIONS.length})`,
+              transform: `translateX(${FORMAT_OPTIONS.findIndex((o) => o.value === targetFormat) * 100}%)`,
+            }}
+          />
           {FORMAT_OPTIONS.map((option) => (
             <button
               key={option.value}
               type="button"
               disabled={disabled}
               onClick={() => onTargetFormatChange(option.value)}
-              className={`flex flex-col items-center rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`relative z-10 flex flex-1 flex-col items-center rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                 targetFormat === option.value
-                  ? "border-primary bg-primary-light text-primary shadow-sm shadow-primary/20 dark:bg-blue-950/60 dark:border-blue-500 dark:text-blue-300"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700"
+                  ? "text-primary dark:text-blue-300"
+                  : "text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <span>{option.label}</span>
@@ -61,20 +70,17 @@ export default function ConversionSettings({
               </label>
               <span className="text-sm font-bold text-primary">{quality}%</span>
             </div>
-            <input
-              id="convert-quality"
-              type="range"
-              min={10}
-              max={100}
-              step={5}
-              value={quality}
-              disabled={disabled}
-              onChange={(e) => onQualityChange(Number(e.target.value))}
-              style={{
-                "--range-progress": `${((quality - 10) / (100 - 10)) * 100}%`,
-              } as React.CSSProperties}
-              className="mt-3 w-full disabled:cursor-not-allowed disabled:opacity-50"
-            />
+            <div className="mt-3">
+              <BubbleRangeSlider
+                id="convert-quality"
+                min={10}
+                max={100}
+                step={5}
+                value={quality}
+                disabled={disabled}
+                onChange={onQualityChange}
+              />
+            </div>
             <div className="mt-1.5 flex justify-between text-xs text-slate-400 dark:text-slate-500">
               <span>Nén nhiều hơn</span>
               <span>Chất lượng cao hơn</span>

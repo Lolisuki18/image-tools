@@ -23,8 +23,29 @@ export default function UploadZone({
   const [isDragging, setIsDragging] = useState(false);
   const [rejectedCount, setRejectedCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const zoneRef = useRef<HTMLDivElement>(null);
   // Counter-based drag tracking: prevents flicker when mouse enters child elements
   const dragCounter = useRef(0);
+
+  // Hiệu ứng gợn sóng (ripple) tại đúng điểm vừa bấm — span tạm được DOM API
+  // tạo/xoá trực tiếp, không cần state React vì chỉ là hiệu ứng thị giác
+  // thoáng qua, không ảnh hưởng tới render.
+  const handleZoneClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const zone = zoneRef.current;
+    if (zone) {
+      const rect = zone.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.4;
+      const span = document.createElement("span");
+      span.className = "ripple-effect";
+      span.style.width = `${size}px`;
+      span.style.height = `${size}px`;
+      span.style.left = `${e.clientX - rect.left - size / 2}px`;
+      span.style.top = `${e.clientY - rect.top - size / 2}px`;
+      zone.appendChild(span);
+      span.addEventListener("animationend", () => span.remove());
+    }
+    inputRef.current?.click();
+  };
 
   useEffect(() => {
     if (rejectedCount === 0) return;
@@ -71,7 +92,8 @@ export default function UploadZone({
   return (
     <div>
       <div
-        onClick={() => inputRef.current?.click()}
+        ref={zoneRef}
+        onClick={handleZoneClick}
         onDragOver={(e) => e.preventDefault()}
         onDragEnter={(e) => {
           e.preventDefault();
@@ -93,14 +115,18 @@ export default function UploadZone({
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
         }}
-        className={`relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+        className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 px-6 py-14 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
           isDragging
-            ? "border-primary bg-primary-light shadow-lg shadow-primary/10 scale-[1.01]"
-            : "border-slate-300 bg-white hover:border-primary/50 hover:bg-primary-light/40"
+            ? "upload-zone-dragging border-transparent bg-primary-light shadow-lg shadow-primary/10 scale-[1.01]"
+            : "border-dashed border-slate-300 bg-white hover:border-primary/50 hover:bg-primary-light/40"
         }`}
       >
+        {isDragging && (
+          <div aria-hidden className="upload-zone-mesh bg-mesh-gradient pointer-events-none absolute inset-0" />
+        )}
+
         <div
-          className={`transition-transform duration-300 ${isDragging ? "scale-110 -translate-y-1" : ""}`}
+          className={`relative transition-transform duration-300 ${isDragging ? "scale-110 -translate-y-1" : ""}`}
         >
           <UploadCloud
             size={40}
@@ -108,17 +134,17 @@ export default function UploadZone({
           />
         </div>
 
-        <p className="mt-4 text-base font-semibold text-slate-700">
+        <p className="relative mt-4 text-base font-semibold text-slate-700">
           {isDragging ? "Thả ảnh vào đây!" : "Kéo-thả ảnh vào đây"}
         </p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="relative mt-1 text-sm text-slate-500">
           hoặc{" "}
           <span className="font-medium text-primary underline underline-offset-2">
             bấm để chọn ảnh
           </span>
         </p>
 
-        <div className="mt-4 flex flex-wrap justify-center gap-3">
+        <div className="relative mt-4 flex flex-wrap justify-center gap-3">
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">
             {acceptedLabel}
           </span>

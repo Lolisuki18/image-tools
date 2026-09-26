@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Loader2, PackageOpen, Trash2, Wand2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Trash2, Wand2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import { showToast } from "@/lib/toast";
 import { loadDrawable, type Drawable } from "@/lib/imageLoader";
 import type { WatermarkConfig } from "@/lib/imageCanvas";
 import { useWatermarker } from "./useWatermarker";
@@ -49,6 +51,14 @@ export default function WatermarkTool() {
     (config.mode === "logo" ? Boolean(logoDrawable) : config.text.trim().length > 0);
   const canDownloadZip = stats.done >= 2;
 
+  const wasProcessingRef = useRef(false);
+  useEffect(() => {
+    if (wasProcessingRef.current && !stats.processing && stats.done > 0) {
+      showToast("success", `Đã đóng dấu xong ${stats.done}/${stats.total} ảnh!`);
+    }
+    wasProcessingRef.current = stats.processing;
+  }, [stats.processing, stats.done, stats.total]);
+
   return (
     <div className="space-y-5">
       <UploadZone onFilesSelected={addFiles} />
@@ -86,12 +96,7 @@ export default function WatermarkTool() {
                 )}
               </Button>
 
-              {canDownloadZip && (
-                <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
-                  <PackageOpen size={15} />
-                  Tải tất cả (.zip)
-                </Button>
-              )}
+              {canDownloadZip && <DownloadAllButton onDownload={downloadAllAsZip} />}
 
               <Button
                 variant="ghost"

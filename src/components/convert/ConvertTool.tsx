@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, PackageOpen, Trash2, CheckCircle2 } from "lucide-react";
+import { Loader2, Trash2, CheckCircle2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import ConversionSettings from "./ConversionSettings";
 import ConvertPreviewCard from "./ConvertPreviewCard";
 import { useImageConverter } from "./useImageConverter";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import DownloadAllButton from "@/components/ui/DownloadAllButton";
+import { showToast } from "@/lib/toast";
 import type { ImageFormat } from "./types";
 
 const RECONVERT_DEBOUNCE_MS = 450;
@@ -56,6 +58,14 @@ export default function ConvertTool() {
   const doneCount = stats.done;
   const canDownloadZip = doneCount >= 2;
 
+  const wasProcessingRef = useRef(false);
+  useEffect(() => {
+    if (wasProcessingRef.current && !stats.processing && stats.total > 0) {
+      showToast("success", `Đã chuyển đổi xong ${doneCount}/${stats.total} ảnh sang ${targetFormat.toUpperCase()}!`);
+    }
+    wasProcessingRef.current = stats.processing;
+  }, [stats.processing, stats.total, doneCount, targetFormat]);
+
   return (
     <div className="space-y-5">
       <UploadZone
@@ -83,12 +93,7 @@ export default function ConvertTool() {
               </span>
             )}
 
-            {canDownloadZip && (
-              <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
-                <PackageOpen size={15} />
-                Tải tất cả (.zip)
-              </Button>
-            )}
+            {canDownloadZip && <DownloadAllButton onDownload={downloadAllAsZip} />}
 
             <Button
               variant="ghost"

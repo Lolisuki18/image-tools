@@ -1,5 +1,7 @@
 "use client";
 
+import BubbleRangeSlider from "@/components/ui/BubbleRangeSlider";
+
 type CompressionSettingsProps = {
   quality: number;
   onQualityChange: (quality: number) => void;
@@ -38,20 +40,17 @@ export default function CompressionSettings({
           </span>
         </div>
 
-        <input
-          id="quality"
-          type="range"
-          min={10}
-          max={95}
-          step={5}
-          value={quality}
-          disabled={disabled}
-          onChange={(e) => onQualityChange(Number(e.target.value))}
-          style={{
-            "--range-progress": `${((quality - 10) / (95 - 10)) * 100}%`,
-          } as React.CSSProperties}
-          className="mt-3 w-full disabled:cursor-not-allowed disabled:opacity-50"
-        />
+        <div className="mt-3">
+          <BubbleRangeSlider
+            id="quality"
+            min={10}
+            max={95}
+            step={5}
+            value={quality}
+            disabled={disabled}
+            onChange={onQualityChange}
+          />
+        </div>
 
         <div className="mt-1.5 flex justify-between text-xs text-slate-400 dark:text-slate-500">
           <span>Nén nhiều hơn</span>

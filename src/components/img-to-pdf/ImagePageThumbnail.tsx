@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
+import { useExitTransition } from "@/hooks/useExitTransition";
 import type { ImagePageItem } from "./types";
 
 type ImagePageThumbnailProps = {
@@ -24,8 +25,12 @@ export default function ImagePageThumbnail({
   onDelete,
   onMove,
 }: ImagePageThumbnailProps) {
+  const { exiting, requestRemove } = useExitTransition(() => onDelete(item.id));
+
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-200">
+    <div
+      className={`grid-item-exit animate-fade-slide-up rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-200 ${exiting ? "is-exiting" : ""}`}
+    >
       <div className="relative aspect-square overflow-hidden rounded-lg bg-checkerboard">
         <span className="absolute left-1 top-1 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900/70 px-1 text-[10px] font-semibold text-white">
           {numberInGrid}
@@ -85,7 +90,7 @@ export default function ImagePageThumbnail({
             variant="ghost"
             size="sm"
             className="!px-1.5 hover:text-red-500"
-            onClick={() => onDelete(item.id)}
+            onClick={requestRemove}
             aria-label="Xóa ảnh này"
           >
             <Trash2 size={14} />
