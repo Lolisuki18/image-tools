@@ -51,13 +51,13 @@ export default function TaoQRCodePage() {
 
       {/* Header */}
       <div className="max-w-3xl">
-        <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
           Tạo mã QR Code online miễn phí —{" "}
           <span className="text-gradient bg-gradient-to-r from-primary to-emerald-500">
             VietQR & Đa năng
           </span>
         </h1>
-        <p className="mt-3 text-slate-600">
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
           Tạo mã QR nhanh chóng cho chuyển khoản ngân hàng VietQR, website, kết nối Wi-Fi,
           danh thiếp cá nhân. Tùy biến màu sắc, chấm tròn, chèn logo và xuất file SVG/PNG siêu nét.
         </p>
@@ -69,32 +69,32 @@ export default function TaoQRCodePage() {
       </div>
 
       {/* About Section */}
-      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Công cụ Tạo mã QR Code này có gì đặc biệt?
         </h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 pt-2">
           <div className="space-y-2">
-            <div className="text-sm font-bold text-slate-800">
+            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
               💳 Chuẩn VietQR (NAPAS)
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
               Tạo mã QR chuyển khoản nhanh 24/7 cho hơn 20 ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, VPBank, ACB...). Người quét không lo chuyển nhầm số tài khoản.
             </p>
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-bold text-slate-800">
+            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
               🎨 Tùy biến thẩm mỹ chuyên sâu
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
               Đa dạng kiểu chấm (tròn, bo góc), 3 kiểu mắt định vị, phối màu thời thượng, nền trong suốt và chèn logo thương hiệu ở trung tâm.
             </p>
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-bold text-slate-800">
+            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
               🔒 100% Bảo mật & Miễn phí
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
               Mọi dữ liệu (mật khẩu Wi-Fi, số tài khoản, danh thiếp) được xử lý trực tiếp trên trình duyệt bằng Canvas và SVG. Không có dữ liệu nào bị tải lên máy chủ.
             </p>
           </div>
@@ -107,8 +107,8 @@ export default function TaoQRCodePage() {
       {/* Related Tools */}
       {otherTools.length > 0 && (
         <section className="mt-16 space-y-6">
-          <div className="border-t border-slate-200 pt-10">
-            <h2 className="text-xl font-bold text-slate-900">
+          <div className="border-t border-slate-200 pt-10 dark:border-slate-800">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Khám phá các công cụ xử lý ảnh khác
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">

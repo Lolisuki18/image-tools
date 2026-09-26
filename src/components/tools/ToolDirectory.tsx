@@ -92,10 +92,10 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
       <div className="mb-8 space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               Kho công cụ xử lý
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Chọn công cụ bạn cần hoặc nhập từ khóa để tìm kiếm nhanh
             </p>
           </div>
@@ -114,13 +114,13 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm công cụ (nén ảnh, qr, pdf...)"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-800 dark:bg-[#111726] dark:text-white dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 aria-label="Xóa từ khóa tìm kiếm"
               >
                 <X size={16} />
@@ -144,16 +144,16 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
                 className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
                   isActive
                     ? "bg-primary text-white shadow-md shadow-primary/25"
-                    : "border border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                    : "border border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111726] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/80"
                 }`}
               >
-                <Icon size={14} className={isActive ? "text-white" : "text-slate-500"} />
+                <Icon size={14} className={isActive ? "text-white" : "text-slate-500 dark:text-slate-400"} />
                 <span>{cat.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                     isActive
                       ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-slate-500"
+                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                   }`}
                 >
                   {count}
@@ -165,13 +165,13 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
       </div>
 
       {/* ── Results Info Bar ── */}
-      <div className="mb-6 flex items-center justify-between text-xs text-slate-500">
+      <div className="mb-6 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <div>
-          Đang hiển thị <span className="font-semibold text-slate-800">{filteredTools.length}</span>{" "}
+          Đang hiển thị <span className="font-semibold text-slate-800 dark:text-slate-200">{filteredTools.length}</span>{" "}
           trên tổng số {tools.length} công cụ
           {searchQuery && (
             <span>
-              {" "}cho từ khóa &ldquo;<span className="font-semibold text-primary">{searchQuery}</span>&rdquo;
+              {" "}cho từ khóa &ldquo;<span className="font-semibold text-primary dark:text-indigo-400">{searchQuery}</span>&rdquo;
             </span>
           )}
         </div>
@@ -180,7 +180,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs font-semibold text-primary hover:underline"
+            className="text-xs font-semibold text-primary hover:underline dark:text-indigo-400"
           >
             Đặt lại bộ lọc
           </button>
@@ -196,14 +196,14 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
         </div>
       ) : (
         /* Empty State */
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/50 px-6 py-16 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/50 px-6 py-16 text-center dark:border-slate-800 dark:bg-[#111726]/40">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
             <Sparkles size={26} />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-800">
+          <h3 className="mt-4 text-base font-semibold text-slate-800 dark:text-slate-200">
             Không tìm thấy công cụ phù hợp
           </h3>
-          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">
+          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             Rất tiếc, không có công cụ nào khớp với từ khóa &ldquo;{searchQuery}&rdquo;. Bạn hãy thử tìm kiếm với cụm từ khác nhé!
           </p>
           <button
