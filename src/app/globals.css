@@ -37,6 +37,8 @@
 .dark {
   --color-surface: #090d16;
   --color-card:    #111726;
+  --color-primary-light: rgba(99, 102, 241, 0.18);
+  --color-accent-light:  rgba(245, 158, 11, 0.18);
 }
 
 /* ─── Base Styles ─────────────────────────────────────────────────────────── */
@@ -128,12 +130,38 @@ code, kbd, samp, pre {
     background-color: #111726;
   }
 
-  .bg-slate-50 {
-    background-color: #0c101b;
+  /* Thay thế toàn bộ các biến thể bg-primary-light ở Dark Mode để không bao giờ bị màu trắng #eef2ff */
+  .bg-primary-light,
+  [class*="bg-primary-light"] {
+    background-color: rgba(99, 102, 241, 0.18) !important;
+    color: #a5b4fc !important;
   }
 
-  .bg-slate-100 {
-    background-color: #1a2234;
+  /* Toàn bộ các box con có nền bg-slate-50 hoặc opacity (bg-slate-50/50, bg-slate-50/60, bg-slate-50/70...)
+     sẽ thành nền tối phẳng chìm #0a0e1a với viền mờ, không bao giờ bị đục màu trắng xám */
+  .bg-slate-50,
+  [class*="bg-slate-50"] {
+    background-color: #0a0e1a !important;
+  }
+
+  /* Toàn bộ pill buttons & vùng xám phụ bg-slate-100 chuyển thành dark slate thanh lịch */
+  .bg-slate-100,
+  [class*="bg-slate-100"] {
+    background-color: #141c2e !important;
+  }
+
+  /* Hover states của các nút pill slate */
+  [class*="hover:bg-slate-200"]:hover,
+  [class*="hover:bg-slate-100"]:hover {
+    background-color: #1e283d !important;
+    color: #f8fafc !important;
+  }
+
+  /* Active pills có bg-white bên trong container tối */
+  .bg-slate-100 .bg-white,
+  [class*="bg-slate-100"] .bg-white {
+    background-color: #1e293b !important;
+    color: #a5b4fc !important;
   }
 
   /* Viền tự động mờ tối */
@@ -196,6 +224,14 @@ code, kbd, samp, pre {
     background-color: rgba(6, 78, 59, 0.25) !important;
     border-color: rgba(16, 185, 129, 0.3) !important;
     color: #a7f3d0 !important;
+  }
+
+  .bg-red-50,
+  .bg-red-50\/70,
+  .bg-red-50\/80 {
+    background-color: rgba(127, 29, 29, 0.25) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: #fca5a5 !important;
   }
 }
 
