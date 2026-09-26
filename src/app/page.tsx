@@ -1,74 +1,215 @@
-import ToolCard from "@/components/tools/ToolCard";
-import { tools } from "@/lib/tools";
-import { Shield, Zap, Gift } from "lucide-react";
-
-const highlights = [
-  { icon: Shield, label: "Bảo mật tuyệt đối", desc: "Ảnh không rời thiết bị" },
-  { icon: Zap,    label: "Xử lý tức thì",    desc: "Không cần chờ upload" },
-  { icon: Gift,   label: "Hoàn toàn miễn phí", desc: "Không giới hạn số lượng" },
-];
+import Link from "next/link";
+import ToolDirectory from "@/components/tools/ToolDirectory";
+import { 
+  ShieldCheck, 
+  Zap, 
+  Gift, 
+  Sparkles, 
+  ArrowRight, 
+  Lock, 
+  Cpu, 
+  HardDriveDownload,
+  CheckCircle2,
+  FileCheck2,
+  ChevronDown
+} from "lucide-react";
 
 export default function Home() {
   return (
-    <div>
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary-light via-white to-sky-50 px-4 py-16 text-center sm:px-6 sm:py-24">
-        {/* Decorative blobs */}
+    <div className="flex flex-col">
+      {/* ── 1. Hero Section (Deep Indigo & Ambient Glow) ── */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 px-4 pt-16 pb-20 text-center text-white sm:px-6 sm:pt-24 sm:pb-28">
+        {/* Subtle grid pattern */}
+        <div 
+          aria-hidden 
+          className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-40" 
+        />
+
+        {/* Ambient glow orbs */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[650px] -translate-x-1/2 rounded-full bg-gradient-to-br from-indigo-500/25 via-primary/20 to-transparent blur-[120px]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl"
+          className="pointer-events-none absolute top-1/2 -right-32 h-[350px] w-[350px] rounded-full bg-amber-500/10 blur-[90px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 -left-20 h-[300px] w-[300px] rounded-full bg-sky-500/15 blur-[90px]"
         />
 
-        {/* Badge */}
-        <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white px-4 py-1.5 text-xs font-semibold text-primary shadow-sm">
-          ✨ Miễn phí · Bảo mật · Không cần upload
-        </span>
+        <div className="relative mx-auto max-w-4xl">
+          {/* Floating badge */}
+          <div className="animate-float mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-300 backdrop-blur-md shadow-inner shadow-indigo-500/20">
+            <Sparkles size={14} className="text-amber-400 animate-pulse" />
+            <span>100% Client-side · Không lưu trữ máy chủ · Hoàn toàn miễn phí</span>
+          </div>
 
-        <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
-          Công cụ xử lý{" "}
-          <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
-            ảnh &amp; file
-          </span>{" "}
-          trực tuyến, miễn phí
-        </h1>
+          {/* Main Headline */}
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl sm:leading-[1.15]">
+            Bộ công cụ xử lý ảnh &amp; file{" "}
+            <br />
+            <span className="text-gradient-animated">
+              trực tiếp trên trình duyệt
+            </span>
+          </h1>
 
-        <p className="mx-auto mt-5 max-w-2xl text-base text-slate-600 sm:text-lg">
-          Xử lý ảnh ngay trên trình duyệt của bạn — nhanh, riêng tư, không cần
-          cài đặt hay upload lên bất kỳ máy chủ nào.
-        </p>
+          {/* Subtitle */}
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Nén ảnh, tách nền AI, tạo VietQR, ghép PDF và nhiều hơn thế. Mọi thao tác xử lý
+            ngay trong RAM thiết bị của bạn — nhanh chóng, an toàn, không lo lộ lọt dữ liệu.
+          </p>
 
-        {/* Feature highlights */}
-        <div className="mx-auto mt-10 flex max-w-2xl flex-col gap-4 sm:flex-row sm:justify-center">
-          {highlights.map(({ icon: Icon, label, desc }) => (
-            <div
-              key={label}
-              className="flex flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-left shadow-sm backdrop-blur-sm"
+          {/* CTA Group */}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+            <a
+              href="#tools-explorer"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary via-indigo-500 to-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition-all duration-200 hover:shadow-indigo-500/50 hover:brightness-110 active:scale-95"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary">
-                <Icon size={18} />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-slate-800">{label}</p>
-                <p className="text-xs text-slate-500">{desc}</p>
-              </div>
+              <span>Khám phá 16 công cụ ngay</span>
+              <ChevronDown size={17} />
+            </a>
+
+            <Link
+              href="/gioi-thieu"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-medium text-slate-200 backdrop-blur-md transition-all hover:bg-white/10 hover:text-white"
+            >
+              <span>Tìm hiểu công nghệ bảo mật</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          {/* Stats Metrics Row */}
+          <div className="mt-14 grid grid-cols-2 gap-4 border-t border-white/10 pt-10 sm:grid-cols-4">
+            <div className="space-y-1">
+              <div className="text-2xl font-black text-white sm:text-3xl">16+</div>
+              <div className="text-xs font-medium text-slate-400">Công cụ chuyên nghiệp</div>
             </div>
-          ))}
+            <div className="space-y-1">
+              <div className="text-2xl font-black text-emerald-400 sm:text-3xl">100%</div>
+              <div className="text-xs font-medium text-slate-400">Xử lý tại Client-side</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl font-black text-amber-400 sm:text-3xl">0 MB</div>
+              <div className="text-xs font-medium text-slate-400">Tải lên máy chủ</div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl font-black text-sky-400 sm:text-3xl">0đ</div>
+              <div className="text-xs font-medium text-slate-400">Miễn phí vĩnh viễn</div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── Tool grid ── */}
-      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-        <h2 className="mb-6 text-center text-sm font-semibold uppercase tracking-widest text-slate-400">
-          Công cụ hiện có
-        </h2>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} />
-          ))}
+      {/* ── 2. Feature Highlights (Bento cards) ── */}
+      <section className="relative -mt-8 z-10 mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/50">
+              <ShieldCheck size={22} />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Bảo mật tuyệt đối</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                Ảnh cá nhân, CCCD, hóa đơn tài chính của bạn không bao giờ gửi qua internet.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/50">
+              <Zap size={22} />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Tốc độ tức thì</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                Không mất thời gian upload hay tải lại. Xử lý trực tiếp bằng sức mạnh CPU/GPU máy bạn.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-primary ring-1 ring-indigo-200/50">
+              <Gift size={22} />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Không giới hạn</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                Không bắt đăng ký tài khoản, không chèn watermark quảng cáo, dùng không giới hạn lượt.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. Interactive Tool Directory (Filter & Live Search) ── */}
+      <ToolDirectory />
+
+      {/* ── 4. Client-side vs Server-side Comparison Banner ── */}
+      <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-primary">
+              <Cpu size={14} />
+              Công nghệ WebAssembly &amp; Web Worker
+            </span>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Vì sao xử lý trực tiếp trên trình duyệt lại vượt trội?
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Đa số các trang web trực tuyến bắt bạn tải file lên máy chủ của họ rồi xử lý.
+              Điều này tiềm ẩn nguy cơ bảo mật và phụ thuộc vào đường truyền mạng.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {/* Truyền thống */}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs text-slate-600 font-black">
+                  ✕
+                </span>
+                Web công cụ truyền thống
+              </div>
+              <ul className="mt-4 space-y-2.5 text-xs text-slate-600">
+                <li className="flex items-start gap-2">
+                  <span className="text-slate-400">•</span>
+                  <span>Tải ảnh lên server máy chủ bên thứ ba không rõ nguồn gốc.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-slate-400">•</span>
+                  <span>Mạng yếu sẽ tải lên rất lâu, dễ bị đứt quãng giữa chừng.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-slate-400">•</span>
+                  <span>Thường giới hạn số lần tải, kích thước file hoặc ép mua gói VIP.</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Hub Xử Lý Ảnh */}
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5 ring-1 ring-emerald-300/40">
+              <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                <CheckCircle2 size={20} className="text-emerald-600" />
+                Hub Xử Lý Ảnh (Hiện đại)
+              </div>
+              <ul className="mt-4 space-y-2.5 text-xs text-emerald-900/80">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={13} className="mt-0.5 text-emerald-600 shrink-0" />
+                  <span><strong>100% Client-side:</strong> Dữ liệu chỉ nằm trong bộ nhớ RAM trình duyệt của bạn.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={13} className="mt-0.5 text-emerald-600 shrink-0" />
+                  <span><strong>Tốc độ bản địa:</strong> Xử lý siêu tốc với Canvas 2D, WebGL và AI ONNX Runtime.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={13} className="mt-0.5 text-emerald-600 shrink-0" />
+                  <span><strong>Hoàn toàn tự do:</strong> Miễn phí vĩnh viễn, không giới hạn số lượng ảnh mỗi ngày.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
     </div>

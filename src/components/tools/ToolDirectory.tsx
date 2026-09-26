@@ -1,0 +1,220 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import { Search, X, Sparkles, SlidersHorizontal, Image as ImageIcon, FileText, Cpu, Wrench } from "lucide-react";
+import type { ToolCategory } from "@/lib/tools";
+import { tools as defaultTools } from "@/lib/tools";
+import ToolCard from "./ToolCard";
+
+interface ToolDirectoryProps {
+  initialTools?: typeof defaultTools;
+}
+
+type CategoryOption = {
+  id: "all" | ToolCategory;
+  label: string;
+  icon: typeof ImageIcon;
+};
+
+const CATEGORIES: CategoryOption[] = [
+  { id: "all", label: "Tất cả công cụ", icon: SlidersHorizontal },
+  { id: "image", label: "Xử lý ảnh", icon: ImageIcon },
+  { id: "document", label: "Tài liệu & PDF", icon: FileText },
+  { id: "ai", label: "Trí tuệ nhân tạo (AI)", icon: Cpu },
+  { id: "utility", label: "Tiện ích & Khác", icon: Wrench },
+];
+
+function normalizeVietnamese(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .trim();
+}
+
+export default function ToolDirectory({ initialTools = defaultTools }: ToolDirectoryProps = {}) {
+  const tools = initialTools;
+  const [activeCategory, setActiveCategory] = useState<"all" | ToolCategory>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputId = useId();
+
+  // Đếm số lượng theo category
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: tools.length,
+      image: 0,
+      document: 0,
+      ai: 0,
+      utility: 0,
+    };
+    for (const tool of tools) {
+      if (counts[tool.category] !== undefined) {
+        counts[tool.category]++;
+      }
+    }
+    return counts;
+  }, [tools]);
+
+  // Lọc tools theo category và search
+  const filteredTools = useMemo(() => {
+    const normQuery = normalizeVietnamese(searchQuery);
+
+    return tools.filter((tool) => {
+      // Lọc category
+      if (activeCategory !== "all" && tool.category !== activeCategory) {
+        return false;
+      }
+
+      // Lọc search
+      if (!normQuery) return true;
+
+      const normName = normalizeVietnamese(tool.name);
+      const normDesc = normalizeVietnamese(tool.shortDescription);
+      const normSlug = normalizeVietnamese(tool.slug);
+
+      return (
+        normName.includes(normQuery) ||
+        normDesc.includes(normQuery) ||
+        normSlug.includes(normQuery)
+      );
+    });
+  }, [tools, activeCategory, searchQuery]);
+
+  const handleResetFilters = () => {
+    setActiveCategory("all");
+    setSearchQuery("");
+  };
+
+  return (
+    <section id="tools-explorer" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      {/* ── Control Bar: Search & Category Filter ── */}
+      <div className="mb-8 space-y-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Kho công cụ xử lý
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Chọn công cụ bạn cần hoặc nhập từ khóa để tìm kiếm nhanh
+            </p>
+          </div>
+
+          {/* Search box */}
+          <div className="relative w-full sm:w-80">
+            <label htmlFor={searchInputId} className="sr-only">
+              Tìm công cụ
+            </label>
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+              <Search size={18} />
+            </div>
+            <input
+              id={searchInputId}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm công cụ (nén ảnh, qr, pdf...)"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                aria-label="Xóa từ khóa tìm kiếm"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* ── Category Tabs ── */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1 scrollbar-none">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            const count = categoryCounts[cat.id] ?? 0;
+            const isActive = activeCategory === cat.id;
+
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
+                  isActive
+                    ? "bg-primary text-white shadow-md shadow-primary/25"
+                    : "border border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                }`}
+              >
+                <Icon size={14} className={isActive ? "text-white" : "text-slate-500"} />
+                <span>{cat.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Results Info Bar ── */}
+      <div className="mb-6 flex items-center justify-between text-xs text-slate-500">
+        <div>
+          Đang hiển thị <span className="font-semibold text-slate-800">{filteredTools.length}</span>{" "}
+          trên tổng số {tools.length} công cụ
+          {searchQuery && (
+            <span>
+              {" "}cho từ khóa &ldquo;<span className="font-semibold text-primary">{searchQuery}</span>&rdquo;
+            </span>
+          )}
+        </div>
+
+        {(searchQuery || activeCategory !== "all") && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            Đặt lại bộ lọc
+          </button>
+        )}
+      </div>
+
+      {/* ── Tool Grid ── */}
+      {filteredTools.length > 0 ? (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredTools.map((tool) => (
+            <ToolCard key={tool.slug} tool={tool} />
+          ))}
+        </div>
+      ) : (
+        /* Empty State */
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/50 px-6 py-16 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <Sparkles size={26} />
+          </div>
+          <h3 className="mt-4 text-base font-semibold text-slate-800">
+            Không tìm thấy công cụ phù hợp
+          </h3>
+          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">
+            Rất tiếc, không có công cụ nào khớp với từ khóa &ldquo;{searchQuery}&rdquo;. Bạn hãy thử tìm kiếm với cụm từ khác nhé!
+          </p>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-primary-dark"
+          >
+            Xem tất cả công cụ
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
