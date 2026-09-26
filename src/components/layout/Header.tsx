@@ -170,9 +170,11 @@ export default function Header() {
             href="/" 
             className="group flex items-center gap-2.5 font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-95 dark:text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-blue-600 to-blue-700 text-white shadow-md shadow-primary/20 ring-1 ring-white/30 transition-transform duration-200 group-hover:scale-105">
-              <Sparkles size={17} className="transition-transform duration-300 group-hover:rotate-12" />
-            </span>
+            <img 
+              src="/logo.jpg" 
+              alt="Hub Xử Lý Ảnh" 
+              className="h-9 w-9 rounded-xl shadow-md shadow-primary/20 ring-1 ring-slate-900/5 transition-transform duration-200 group-hover:scale-105 dark:ring-white/10" 
+            />
             <div className="flex flex-col">
               <span className="text-base font-extrabold leading-none sm:text-lg">
                 Hub Xử Lý{" "}
@@ -414,9 +416,11 @@ export default function Header() {
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white shadow-sm">
-                  <Sparkles size={16} />
-                </span>
+                <img 
+                  src="/logo.jpg" 
+                  alt="Hub Xử Lý Ảnh" 
+                  className="h-8 w-8 rounded-lg shadow-sm" 
+                />
                 <span className="font-bold text-slate-900 dark:text-white">Hub Xử Lý Ảnh</span>
               </div>
               <button
