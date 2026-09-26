@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
 import { QRCodeTool } from "@/components/qr-code/QRCodeToolClient";
 import { tools } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
 
 export const metadata: Metadata = {
   title: "Tạo mã QR Code online miễn phí — Hỗ trợ VietQR, Wi-Fi, vCard, Logo",
@@ -47,13 +47,7 @@ export default function TaoQRCodePage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary transition-colors">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Tạo mã QR Code</span>
-      </nav>
+      <ToolBreadcrumb toolName="Tạo mã QR Code" categoryName="Tiện ích" />
 
       {/* Header */}
       <div className="max-w-3xl">
@@ -108,26 +102,7 @@ export default function TaoQRCodePage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="mt-12 space-y-4">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="space-y-3">
-          {faqs.map((faq) => (
-            <details
-              key={faq.question}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 transition-all open:border-primary/40 open:shadow-sm"
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-slate-800 transition-colors group-hover:text-primary">
-                {faq.question}
-                <ChevronDown
-                  size={16}
-                  className="shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
-                />
-              </summary>
-              <p className="mt-3 text-xs leading-relaxed text-slate-600">{faq.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <ToolFaqSection faqs={faqs} />
 
       {/* Related Tools */}
       {otherTools.length > 0 && (

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
 import { BgRemoveTool } from "@/components/bg-remove/BgRemoveToolClient";
 import { tools } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";
+import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
+import ToolFaqSection from "@/components/tools/ToolFaqSection";
 
 export const metadata: Metadata = {
   title: "Xóa nền ảnh online miễn phí — AI tự động, không upload server",
@@ -45,15 +45,9 @@ const otherTools = tools
 
 export default function XoaNenAnhPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-1.5 text-sm text-slate-400">
-        <Link href="/" className="hover:text-primary">
-          Trang chủ
-        </Link>
-        <ChevronRight size={14} />
-        <span className="font-medium text-slate-600">Xóa nền ảnh</span>
-      </nav>
+      <ToolBreadcrumb toolName="Xóa nền ảnh" categoryName="Trí tuệ nhân tạo (AI)" />
 
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
         Xóa nền ảnh online miễn phí —{" "}
@@ -109,26 +103,8 @@ export default function XoaNenAnhPage() {
         </ol>
       </section>
 
-      {/* FAQ — CSS-only accordion */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Câu hỏi thường gặp</h2>
-        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown
-                  size={18}
-                  className="shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
-                />
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 opacity-0 -translate-y-2 group-open:opacity-100 group-open:translate-y-0 transition-all duration-300 ease-out">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* FAQ */}
+      <ToolFaqSection faqs={faqs} />
 
       {/* Related tools */}
       {otherTools.length > 0 && (
