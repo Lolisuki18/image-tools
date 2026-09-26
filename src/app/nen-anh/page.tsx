@@ -1,9 +1,34 @@
 import type { Metadata } from "next";
+import { Upload, SlidersHorizontal, ImageDown, Download } from "lucide-react";
 import CompressionTool from "@/components/compress/CompressionTool";
 import { tools } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Tải ảnh lên",
+    description: "Kéo-thả, bấm để chọn ảnh, hoặc nhấn Ctrl+V để dán từ clipboard.",
+  },
+  {
+    icon: SlidersHorizontal,
+    title: "Chỉnh chất lượng",
+    description: "Điều chỉnh thanh trượt chất lượng nén theo nhu cầu.",
+  },
+  {
+    icon: ImageDown,
+    title: "Chọn định dạng",
+    description: "Bật tuỳ chọn chuyển sang WebP nếu muốn nén PNG hiệu quả hơn.",
+  },
+  {
+    icon: Download,
+    title: "Tải kết quả",
+    description: "Tải về từng ảnh, hoặc bấm \"Tải tất cả (.zip)\" nếu xử lý nhiều ảnh.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Nén ảnh online miễn phí — Giảm dung lượng JPG, PNG, WebP",
@@ -70,18 +95,7 @@ export default function NenAnhPage() {
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>Kéo-thả ảnh vào khung tải lên, bấm để chọn ảnh, hoặc nhấn Ctrl+V để dán từ clipboard.</li>
-          <li>Điều chỉnh thanh trượt chất lượng nén theo nhu cầu.</li>
-          <li>Bật tuỳ chọn chuyển sang WebP nếu muốn nén PNG hiệu quả hơn.</li>
-          <li>
-            Tải về từng ảnh, hoặc bấm &ldquo;Tải tất cả (.zip)&rdquo; nếu bạn xử lý nhiều
-            ảnh cùng lúc.
-          </li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
       {/* FAQ */}
       <ToolFaqSection faqs={faqs} />

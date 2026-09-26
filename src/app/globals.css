@@ -337,6 +337,65 @@ code, kbd, samp, pre {
   animation: float 3s ease-in-out infinite;
 }
 
+/* Gradient text — 2 biến thể bổ sung cho .text-gradient-animated (Blue/Sky/Cyan) */
+.text-gradient-warm {
+  background: linear-gradient(90deg, #f97316, #f43f5e, #ec4899);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Cool: Cyan → Blue → Teal — cố tình KHÔNG dùng violet/tím để nhất quán với
+   quyết định giữ theme site hoàn toàn trong dải xanh dương/xanh ngọc. */
+.text-gradient-cool {
+  background: linear-gradient(90deg, #06b6d4, #2563eb, #0d9488);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Mesh gradient nhẹ — dùng làm lớp nền trang trí bổ sung cho hero, tách biệt
+   với glow orbs hiện có nên có thể bật/tắt độc lập qua className riêng. */
+.bg-mesh-gradient {
+  background-image:
+    radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.14) 0px, transparent 55%),
+    radial-gradient(at 85% 10%, rgba(14, 165, 233, 0.12) 0px, transparent 55%),
+    radial-gradient(at 50% 90%, rgba(245, 158, 11, 0.08) 0px, transparent 55%);
+}
+
+/* Glow variants bổ sung — dùng cho card/badge theo màu category riêng (vd AI = fuchsia) */
+.glow-emerald {
+  box-shadow: 0 8px 32px -8px rgba(16, 185, 129, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.15);
+}
+.glow-fuchsia {
+  box-shadow: 0 8px 32px -8px rgba(217, 70, 239, 0.35), 0 0 0 1px rgba(217, 70, 239, 0.15);
+}
+.glow-rose {
+  box-shadow: 0 8px 32px -8px rgba(225, 29, 72, 0.35), 0 0 0 1px rgba(225, 29, 72, 0.15);
+}
+.glow-amber {
+  box-shadow: 0 8px 32px -8px rgba(245, 158, 11, 0.35), 0 0 0 1px rgba(245, 158, 11, 0.15);
+}
+.glow-indigo {
+  box-shadow: 0 8px 32px -8px rgba(79, 70, 229, 0.35), 0 0 0 1px rgba(79, 70, 229, 0.15);
+}
+
+/* Stagger "cascade appear" — dùng với --delay (ms) đặt qua inline style trên
+   từng item trong danh sách/lưới. */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.45s ease-out both;
+  animation-delay: calc(var(--delay, 0) * 1ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-slide-up {
+    animation: none;
+  }
+}
+
 /* Shimmer skeleton loading */
 @keyframes shimmer {
   from { background-position: -200% center; }
@@ -351,6 +410,20 @@ code, kbd, samp, pre {
   );
   background-size: 200% 100%;
   animation: shimmer 1.8s ease-in-out infinite;
+}
+.dark .shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.5) 0%,
+    rgba(51, 65, 85, 0.7) 50%,
+    rgba(30, 41, 59, 0.5) 100%
+  );
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
 }
 
 /* Custom range slider styling */
@@ -404,6 +477,7 @@ input[type="range"]::-moz-range-progress {
   border-radius: 9999px;
   background: var(--color-primary);
 }
+
 input[type="range"]::-moz-range-thumb {
   width: 18px;
   height: 18px;

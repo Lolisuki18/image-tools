@@ -55,6 +55,7 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition-colors"
               title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

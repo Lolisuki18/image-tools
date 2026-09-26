@@ -1,9 +1,34 @@
 import type { Metadata } from "next";
+import { Landmark, Palette, ShieldCheck, ListChecks, PencilLine, Download } from "lucide-react";
 import { QRCodeTool } from "@/components/qr-code/QRCodeToolClient";
 import { tools } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: ListChecks,
+    title: "Chọn loại mã QR",
+    description: "VietQR chuyển khoản, Wi-Fi, vCard, đường dẫn... tùy nhu cầu.",
+  },
+  {
+    icon: PencilLine,
+    title: "Nhập thông tin",
+    description: "Điền dữ liệu tương ứng (số tài khoản, mật khẩu Wi-Fi, liên kết...).",
+  },
+  {
+    icon: Palette,
+    title: "Tùy chỉnh giao diện",
+    description: "Đổi màu, kiểu chấm, mắt định vị, chèn logo thương hiệu nếu muốn.",
+  },
+  {
+    icon: Download,
+    title: "Tải file",
+    description: "Xuất file PNG chất lượng cao hoặc SVG vector để in ấn.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Tạo mã QR Code online miễn phí — Hỗ trợ VietQR, Wi-Fi, vCard, Logo",
@@ -75,24 +100,33 @@ export default function TaoQRCodePage() {
         </h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 pt-2">
           <div className="space-y-2">
-            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-              💳 Chuẩn VietQR (NAPAS)
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                <Landmark size={16} />
+              </span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Chuẩn VietQR (NAPAS)</span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
               Tạo mã QR chuyển khoản nhanh 24/7 cho hơn 20 ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, VPBank, ACB...). Người quét không lo chuyển nhầm số tài khoản.
             </p>
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-              🎨 Tùy biến thẩm mỹ chuyên sâu
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+                <Palette size={16} />
+              </span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Tùy biến thẩm mỹ chuyên sâu</span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
               Đa dạng kiểu chấm (tròn, bo góc), 3 kiểu mắt định vị, phối màu thời thượng, nền trong suốt và chèn logo thương hiệu ở trung tâm.
             </p>
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-              🔒 100% Bảo mật & Miễn phí
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
+                <ShieldCheck size={16} />
+              </span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">100% Bảo mật & Miễn phí</span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed dark:text-slate-400">
               Mọi dữ liệu (mật khẩu Wi-Fi, số tài khoản, danh thiếp) được xử lý trực tiếp trên trình duyệt bằng Canvas và SVG. Không có dữ liệu nào bị tải lên máy chủ.
@@ -100,6 +134,9 @@ export default function TaoQRCodePage() {
           </div>
         </div>
       </section>
+
+      {/* How to use */}
+      <StepGuide steps={steps} />
 
       {/* FAQ Section */}
       <ToolFaqSection faqs={faqs} />

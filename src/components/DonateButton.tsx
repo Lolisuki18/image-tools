@@ -7,7 +7,13 @@ const BANK_ID = process.env.NEXT_PUBLIC_DONATE_BANK_ID;
 const ACCOUNT_NO = process.env.NEXT_PUBLIC_DONATE_ACCOUNT_NO;
 const ACCOUNT_NAME = process.env.NEXT_PUBLIC_DONATE_ACCOUNT_NAME;
 
-export default function DonateButton() {
+type DonateButtonProps = {
+  /** "link" = văn bản đơn giản (mặc định, dùng trong Footer/Header desktop).
+   * "prominent" = nút CTA nổi bật hơn, dùng cho drawer mobile. */
+  variant?: "link" | "prominent";
+};
+
+export default function DonateButton({ variant = "link" }: DonateButtonProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -44,10 +50,14 @@ export default function DonateButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+        className={
+          variant === "prominent"
+            ? "flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-2.5 text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-100 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50"
+            : "inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+        }
       >
-        <Heart size={14} />
-        Ủng hộ
+        <Heart size={variant === "prominent" ? 16 : 14} />
+        {variant === "prominent" ? "Ủng hộ Hub Xử Lý Ảnh" : "Ủng hộ"}
       </button>
 
       {open && (

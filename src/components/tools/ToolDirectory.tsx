@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useId, useMemo, useState } from "react";
 import { Search, X, Sparkles, SlidersHorizontal, Image as ImageIcon, FileText, Cpu, Wrench } from "lucide-react";
 import type { ToolCategory } from "@/lib/tools";
@@ -23,6 +24,16 @@ const CATEGORIES: CategoryOption[] = [
   { id: "ai", label: "Trí tuệ nhân tạo (AI)", icon: Cpu },
   { id: "utility", label: "Tiện ích & Khác", icon: Wrench },
 ];
+
+// Mỗi category có màu nhận diện riêng khi active — khớp với categoryStyles
+// trong ToolCard.tsx để nhất quán xuyên suốt trang.
+const ACTIVE_TAB_STYLES: Record<CategoryOption["id"], string> = {
+  all: "bg-primary text-white shadow-md shadow-primary/25",
+  image: "bg-indigo-600 text-white shadow-md shadow-indigo-500/25",
+  document: "bg-rose-600 text-white shadow-md shadow-rose-500/25",
+  ai: "bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25",
+  utility: "bg-amber-500 text-white shadow-md shadow-amber-500/25",
+};
 
 function normalizeVietnamese(str: string): string {
   return str
@@ -143,7 +154,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
                 onClick={() => setActiveCategory(cat.id)}
                 className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
                   isActive
-                    ? "bg-primary text-white shadow-md shadow-primary/25"
+                    ? ACTIVE_TAB_STYLES[cat.id]
                     : "border border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111726] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/80"
                 }`}
               >
@@ -190,8 +201,14 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
       {/* ── Tool Grid ── */}
       {filteredTools.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredTools.map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} />
+          {filteredTools.map((tool, index) => (
+            <div
+              key={tool.slug}
+              className="animate-fade-slide-up"
+              style={{ "--delay": Math.min(index, 11) * 45 } as CSSProperties}
+            >
+              <ToolCard tool={tool} />
+            </div>
           ))}
         </div>
       ) : (

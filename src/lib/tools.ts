@@ -181,3 +181,13 @@ export function getAvailableTools() {
   return tools.filter((tool) => tool.available);
 }
 
+// Danh sách tool được liên kết nhanh ở Footer + "Công cụ nổi bật" trong mega
+// dropdown của Header — 1 nguồn duy nhất để 2 nơi luôn khớp nhau.
+export const POPULAR_TOOL_SLUGS = ["nen-anh", "xoa-nen-anh", "tao-qr-code", "ghep-pdf", "che-mo-anh"];
+
+export function getPopularTools() {
+  return POPULAR_TOOL_SLUGS.map((slug) => tools.find((t) => t.slug === slug)).filter(
+    (t): t is Tool => Boolean(t)
+  );
+}
+

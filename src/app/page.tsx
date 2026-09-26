@@ -1,5 +1,8 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import ToolDirectory from "@/components/tools/ToolDirectory";
+import AnimatedCounter from "@/components/ui/AnimatedCounter";
+import { getAvailableTools } from "@/lib/tools";
 import {
   ShieldCheck,
   Zap,
@@ -10,6 +13,8 @@ import {
   CheckCircle2,
   ChevronDown
 } from "lucide-react";
+
+const toolCount = getAvailableTools().length;
 
 export default function Home() {
   return (
@@ -64,7 +69,7 @@ export default function Home() {
               href="#tools-explorer"
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary via-blue-600 to-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-blue-500/40 hover:brightness-105 active:scale-95"
             >
-              <span>Khám phá 16 công cụ ngay</span>
+              <span>Khám phá {toolCount} công cụ ngay</span>
               <ChevronDown size={17} />
             </a>
 
@@ -79,19 +84,23 @@ export default function Home() {
 
           {/* Stats Metrics Row */}
           <div className="mt-14 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-10 sm:grid-cols-4 dark:border-white/10">
-            <div className="space-y-1">
-              <div className="text-2xl font-black font-heading text-slate-900 sm:text-3xl dark:text-white">16+</div>
+            <div className="animate-fade-slide-up space-y-1" style={{ "--delay": 0 } as CSSProperties}>
+              <div className="text-2xl font-black font-heading text-slate-900 sm:text-3xl dark:text-white">
+                <AnimatedCounter value={toolCount} suffix="+" />
+              </div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Công cụ chuyên nghiệp</div>
             </div>
-            <div className="space-y-1">
-              <div className="text-2xl font-black font-heading text-emerald-600 sm:text-3xl dark:text-emerald-400">100%</div>
+            <div className="animate-fade-slide-up space-y-1" style={{ "--delay": 80 } as CSSProperties}>
+              <div className="text-2xl font-black font-heading text-emerald-600 sm:text-3xl dark:text-emerald-400">
+                <AnimatedCounter value={100} suffix="%" />
+              </div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Xử lý tại Client-side</div>
             </div>
-            <div className="space-y-1">
+            <div className="animate-fade-slide-up space-y-1" style={{ "--delay": 160 } as CSSProperties}>
               <div className="text-2xl font-black font-heading text-amber-600 sm:text-3xl dark:text-amber-400">0 MB</div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Tải lên máy chủ</div>
             </div>
-            <div className="space-y-1">
+            <div className="animate-fade-slide-up space-y-1" style={{ "--delay": 240 } as CSSProperties}>
               <div className="text-2xl font-black font-heading text-primary sm:text-3xl dark:text-sky-400">0đ</div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Miễn phí vĩnh viễn</div>
             </div>
@@ -102,7 +111,7 @@ export default function Home() {
       {/* ── 2. Feature Highlights (Bento cards) ── */}
       <section className="relative -mt-8 z-10 mx-auto max-w-5xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none">
+          <div className="animate-fade-slide-up flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none" style={{ "--delay": 0 } as CSSProperties}>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/50 dark:bg-emerald-950/60 dark:text-emerald-400 dark:ring-emerald-800/40">
               <ShieldCheck size={22} />
             </span>
@@ -114,7 +123,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none">
+          <div className="animate-fade-slide-up flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none" style={{ "--delay": 90 } as CSSProperties}>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/50 dark:bg-amber-950/60 dark:text-amber-400 dark:ring-amber-800/40">
               <Zap size={22} />
             </span>
@@ -126,7 +135,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none">
+          <div className="animate-fade-slide-up flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] dark:shadow-none" style={{ "--delay": 180 } as CSSProperties}>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-200/50 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-800/40">
               <Gift size={22} />
             </span>

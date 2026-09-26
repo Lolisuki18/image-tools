@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import ToolLoadingSkeleton from "@/components/ui/ToolLoadingSkeleton";
 
 // OcrTool dùng tesseract.js (WASM + Worker) → lazy-load với ssr: false. Bản
 // thân tesseract.js chỉ được dynamic import() bên trong useOcr.ts, nhưng bọc
@@ -8,11 +9,7 @@ import dynamic from "next/dynamic";
 // này (và mọi thứ nó import) không bao giờ được render/trace phía server.
 const OcrTool = dynamic(() => import("@/components/ocr/OcrTool"), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-48 items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 text-sm text-slate-400">
-      Đang tải công cụ…
-    </div>
-  ),
+  loading: () => <ToolLoadingSkeleton />,
 });
 
 export { OcrTool };

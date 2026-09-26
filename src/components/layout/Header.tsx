@@ -8,13 +8,33 @@ import {
   Sparkles,
   X,
   Search,
-  ShieldCheck
+  ShieldCheck,
+  Flame
 } from "lucide-react";
-import { getAvailableTools, type ToolCategory } from "@/lib/tools";
+import { getAvailableTools, getPopularTools, type ToolCategory } from "@/lib/tools";
 import DonateButton from "@/components/DonateButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 
 const allTools = getAvailableTools();
+const popularTools = getPopularTools();
+
+// Mỗi category có màu nhận diện riêng khi active — khớp với ToolDirectory.tsx
+// và categoryStyles trong ToolCard.tsx để nhất quán xuyên suốt trang.
+const CATEGORY_TAB_ACTIVE_STYLES: Record<string, string> = {
+  all: "bg-primary text-white shadow-xs",
+  image: "bg-indigo-600 text-white shadow-xs",
+  document: "bg-rose-600 text-white shadow-xs",
+  ai: "bg-fuchsia-600 text-white shadow-xs",
+  utility: "bg-amber-500 text-white shadow-xs",
+};
+
+// Viền trái nhận diện category khi hover, dùng cho danh sách tool trong drawer mobile
+const CATEGORY_BORDER_HOVER: Record<string, string> = {
+  image: "hover:border-l-indigo-500",
+  document: "hover:border-l-rose-500",
+  ai: "hover:border-l-fuchsia-500",
+  utility: "hover:border-l-amber-500",
+};
 
 // Accent color mapping cho icon trong dropdown
 const accentIconMap: Record<string, { icon: string; bg: string }> = {
@@ -78,8 +98,39 @@ export default function Header() {
         setToolsOpen(false);
       }
     };
+    const ARROW_KEYS = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
+    const GRID_COLUMNS = 2;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setToolsOpen(false);
+      if (event.key === "Escape") {
+        setToolsOpen(false);
+        return;
+      }
+      if (!ARROW_KEYS.includes(event.key)) return;
+      const container = toolsMenuRef.current;
+      if (!container) return;
+      const links = Array.from(
+        container.querySelectorAll<HTMLAnchorElement>("[data-tool-grid-link]")
+      );
+      if (links.length === 0) return;
+      const activeIndex = links.indexOf(document.activeElement as HTMLAnchorElement);
+      // Chưa focus vào ô nào trong lưới (đang gõ ở ô tìm kiếm...) — mũi tên
+      // xuống sẽ nhảy thẳng vào ô đầu tiên thay vì không làm gì.
+      if (activeIndex === -1) {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          links[0]?.focus();
+        }
+        return;
+      }
+      let nextIndex = activeIndex;
+      if (event.key === "ArrowRight") nextIndex = activeIndex + 1;
+      else if (event.key === "ArrowLeft") nextIndex = activeIndex - 1;
+      else if (event.key === "ArrowDown") nextIndex = activeIndex + GRID_COLUMNS;
+      else if (event.key === "ArrowUp") nextIndex = activeIndex - GRID_COLUMNS;
+      if (nextIndex >= 0 && nextIndex < links.length) {
+        event.preventDefault();
+        links[nextIndex]?.focus();
+      }
     };
     window.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
@@ -186,6 +237,7 @@ export default function Header() {
                           <button
                             type="button"
                             onClick={() => setMenuSearchQuery("")}
+                            aria-label="Xóa từ khóa tìm kiếm"
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                           >
                             <X size={13} />
@@ -210,7 +262,7 @@ export default function Header() {
                             onClick={() => setSelectedCategory(tab.id)}
                             className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
                               selectedCategory === tab.id
-                                ? "bg-primary text-white shadow-xs"
+                                ? CATEGORY_TAB_ACTIVE_STYLES[tab.id]
                                 : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                             }`}
                           >
@@ -221,8 +273,35 @@ export default function Header() {
                     </div>
                   </div>
 
+                  {/* Công cụ nổi bật — chỉ hiện khi chưa lọc/tìm gì */}
+                  {!menuSearchQuery && selectedCategory === "all" && (
+                    <div className="border-b border-slate-100 py-3 dark:border-slate-800">
+                      <p className="flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        <Flame size={12} className="text-amber-500" />
+                        Công cụ nổi bật
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+                        {popularTools.map((tool) => {
+                          const Icon = tool.icon;
+                          const accent = accentIconMap[tool.accentColor] ?? accentIconMap.indigo;
+                          return (
+                            <Link
+                              key={tool.slug}
+                              href={`/${tool.slug}`}
+                              onClick={() => setToolsOpen(false)}
+                              className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-all hover:border-primary/40 hover:text-primary dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
+                            >
+                              <Icon size={12} className={accent.icon} />
+                              {tool.name}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Dropdown Tools Grid */}
-                  <div className="max-h-[360px] overflow-y-auto py-2 pr-1 scrollbar-thin">
+                  <div className="relative max-h-[360px] overflow-y-auto py-2 pr-1 scrollbar-thin">
                     {filteredDropdownTools.length > 0 ? (
                       <div className="grid grid-cols-2 gap-1.5">
                         {filteredDropdownTools.map((tool) => {
@@ -234,7 +313,8 @@ export default function Header() {
                               key={tool.slug}
                               href={`/${tool.slug}`}
                               onClick={() => setToolsOpen(false)}
-                              className="group flex items-start gap-3 rounded-2xl p-2.5 transition-all duration-150 hover:bg-primary-light/60 hover:shadow-xs dark:hover:bg-slate-800/70"
+                              data-tool-grid-link
+                              className="group flex items-start gap-3 rounded-2xl p-2.5 transition-all duration-150 hover:bg-primary-light/60 hover:shadow-xs dark:hover:bg-slate-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                             >
                               <span
                                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${accent.bg} transition-transform duration-200 group-hover:scale-105`}
@@ -265,6 +345,11 @@ export default function Header() {
                         Không tìm thấy công cụ nào khớp từ khóa.
                       </div>
                     )}
+                    {/* Gợi ý còn thêm nội dung bên dưới khi danh sách dài phải cuộn */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none sticky bottom-0 left-0 right-0 -mt-6 h-6 bg-gradient-to-t from-white to-transparent dark:from-slate-900"
+                    />
                   </div>
 
                   {/* Dropdown Footer */}
@@ -373,7 +458,9 @@ export default function Header() {
                       key={tool.slug}
                       href={`/${tool.slug}`}
                       onClick={() => setDrawerOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-900"
+                      className={`flex items-center gap-3 rounded-xl border-l-[3px] border-l-transparent px-3 py-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-900 ${
+                        CATEGORY_BORDER_HOVER[tool.category] ?? "hover:border-l-primary"
+                      }`}
                     >
                       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${accent.bg}`}>
                         <Icon size={16} className={accent.icon} />
@@ -412,7 +499,7 @@ export default function Header() {
               </div>
 
               <div className="pt-1">
-                <DonateButton />
+                <DonateButton variant="prominent" />
               </div>
             </div>
           </div>

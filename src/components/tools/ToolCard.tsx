@@ -36,6 +36,22 @@ const categoryStyles: Record<string, string> = {
   utility:  "bg-amber-50 text-amber-600 border-amber-200/60 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
 };
 
+// Hover glow + top accent bar theo màu riêng của từng category — thay cho
+// glow-primary/gradient dùng chung 1 màu cho mọi tool.
+const categoryGlow: Record<string, string> = {
+  image:    "hover:glow-indigo dark:hover:border-indigo-500/30",
+  document: "hover:glow-rose dark:hover:border-rose-500/30",
+  ai:       "hover:glow-fuchsia dark:hover:border-fuchsia-500/30",
+  utility:  "hover:glow-amber dark:hover:border-amber-500/30",
+};
+
+const categoryAccentBar: Record<string, string> = {
+  image:    "from-indigo-500 via-indigo-400 to-blue-400",
+  document: "from-rose-500 via-rose-400 to-orange-400",
+  ai:       "from-fuchsia-500 via-fuchsia-400 to-pink-400",
+  utility:  "from-amber-500 via-amber-400 to-orange-400",
+};
+
 export default function ToolCard({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
   const accent = accentMap[tool.accentColor] ?? accentMap.indigo;
@@ -49,11 +65,15 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         {categoryLabel[tool.category] ?? tool.category}
       </span>
 
-      {/* ── Icon ── */}
+      {/* ── Icon (có hiệu ứng ánh sáng lướt qua khi hover) ── */}
       <span
-        className={`mb-4 flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border ${accent.bg} ${accent.border} transition-transform duration-300 group-hover:scale-110`}
+        className={`relative mb-4 flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border ${accent.bg} ${accent.border} transition-transform duration-300 group-hover:scale-110`}
       >
         <Icon size={26} className={accent.icon} />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full dark:via-white/15"
+        />
       </span>
 
       {/* ── Text ── */}
@@ -91,15 +111,24 @@ export default function ToolCard({ tool }: { tool: Tool }) {
     );
   }
 
+  const glow = categoryGlow[tool.category] ?? "hover:glow-primary dark:hover:border-blue-500/30";
+  const accentBar = categoryAccentBar[tool.category] ?? "from-primary via-blue-400 to-sky-400";
+
   return (
     <Link
       href={`/${tool.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:glow-primary hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] dark:hover:border-blue-500/30"
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] ${glow}`}
     >
-      {/* Top accent bar (slide in on hover) */}
+      {/* Nền pattern chấm mờ — chỉ hiện rõ khi hover, tạo chiều sâu nhẹ nhàng */}
       <span
         aria-hidden
-        className="absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r from-primary via-blue-400 to-sky-400 opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-0 transition-opacity duration-300 group-hover:opacity-60 dark:bg-grid-pattern-dark"
+      />
+
+      {/* Top accent bar (slide in on hover) — màu theo category */}
+      <span
+        aria-hidden
+        className={`absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r ${accentBar} opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100`}
       />
       {inner}
     </Link>

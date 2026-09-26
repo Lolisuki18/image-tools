@@ -1,9 +1,34 @@
 import type { Metadata } from "next";
+import { Upload, Cpu, Wand2, Download } from "lucide-react";
 import { BgRemoveTool } from "@/components/bg-remove/BgRemoveToolClient";
 import { tools } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ToolFaqSection from "@/components/tools/ToolFaqSection";
+import StepGuide from "@/components/ui/StepGuide";
+
+const steps = [
+  {
+    icon: Upload,
+    title: "Tải ảnh lên",
+    description: "Kéo-thả, bấm để chọn ảnh, hoặc nhấn Ctrl+V để dán từ clipboard.",
+  },
+  {
+    icon: Cpu,
+    title: "Tải AI model",
+    description: "Lần đầu dùng cần chờ tải model (~12MB), các lần sau gần như tức thì.",
+  },
+  {
+    icon: Wand2,
+    title: "AI tự xử lý",
+    description: "AI tự động phân tích và xóa nền — không cần thao tác gì thêm.",
+  },
+  {
+    icon: Download,
+    title: "Tải kết quả",
+    description: "Kéo thanh so sánh để xem hiệu quả rồi tải về ảnh PNG trong suốt.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Xóa nền ảnh online miễn phí — AI tự động, không upload server",
@@ -81,27 +106,7 @@ export default function XoaNenAnhPage() {
       </section>
 
       {/* How to use */}
-      <section className="mt-10 space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Hướng dẫn sử dụng</h2>
-        <ol className="list-inside list-decimal space-y-1.5 text-slate-600">
-          <li>
-            Kéo-thả ảnh vào khung tải lên, bấm để chọn ảnh, hoặc nhấn Ctrl+V để
-            dán từ clipboard.
-          </li>
-          <li>
-            Lần đầu sử dụng: chờ AI model tải về (~12MB). Thanh tiến trình sẽ hiển
-            thị phần trăm hoàn thành.
-          </li>
-          <li>AI tự động phân tích và xóa nền — không cần thao tác gì thêm.</li>
-          <li>
-            Kéo thanh so sánh để xem hiệu quả. Nhấn &ldquo;Tải về PNG&rdquo; để
-            lưu ảnh trong suốt.
-          </li>
-          <li>
-            Muốn thử ảnh khác? Nhấn &ldquo;Thử ảnh khác&rdquo; để bắt đầu lại.
-          </li>
-        </ol>
-      </section>
+      <StepGuide steps={steps} />
 
       {/* FAQ */}
       <ToolFaqSection faqs={faqs} />
