@@ -47,3 +47,7 @@ docs
 
 # copied from node_modules/pdfjs-dist at predev/prebuild — see scripts/copy-pdf-worker.mjs
 /public/pdfjs
+
+# copied from node_modules/tesseract.js, tesseract.js-core, @tesseract.js-data
+# at predev/prebuild — see scripts/copy-tesseract-assets.mjs
+/public/tesseract

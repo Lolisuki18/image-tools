@@ -1,0 +1,78 @@
+"use client";
+
+import { Loader2, PackageOpen, Trash2, ShieldCheck } from "lucide-react";
+import UploadZone from "@/components/upload/UploadZone";
+import MetadataResultCard from "./MetadataResultCard";
+import { useMetadataStripper } from "./useMetadataStripper";
+import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+
+export default function MetadataStripTool() {
+  const { items, stats, addFiles, removeItem, clearAll, downloadAllAsZip } =
+    useMetadataStripper();
+
+  const doneCount = stats.done;
+  const canDownloadZip = doneCount >= 2;
+
+  return (
+    <div className="space-y-5">
+      <UploadZone onFilesSelected={addFiles} />
+
+      {items.length > 0 && (
+        <>
+          {/* Action bar */}
+          <div className="flex flex-wrap items-center gap-3">
+            {stats.processing && (
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+                <Loader2 size={15} className="animate-spin" />
+                Đang xử lý ({doneCount}/{stats.total})...
+              </span>
+            )}
+
+            {canDownloadZip && (
+              <Button variant="secondary" size="sm" onClick={downloadAllAsZip}>
+                <PackageOpen size={15} />
+                Tải tất cả (.zip)
+              </Button>
+            )}
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAll}
+              disabled={stats.processing}
+              className="ml-auto text-slate-400 hover:text-red-500"
+            >
+              <Trash2 size={15} />
+              Xóa tất cả
+            </Button>
+          </div>
+
+          {/* Progress bar */}
+          {stats.processing && <ProgressBar value={(doneCount / stats.total) * 100} />}
+
+          {/* Done summary */}
+          {!stats.processing && stats.total > 0 && (
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+              <ShieldCheck size={18} className="shrink-0 text-success" />
+              <p className="text-sm text-slate-700">
+                Đã xóa sạch metadata ẩn (GPS, model máy, ngày giờ chụp...) khỏi{" "}
+                <span className="font-semibold text-slate-900">
+                  {doneCount}/{stats.total}
+                </span>{" "}
+                ảnh.
+              </p>
+            </div>
+          )}
+
+          {/* Image list */}
+          <div className="space-y-2.5">
+            {items.map((item) => (
+              <MetadataResultCard key={item.id} item={item} onRemove={removeItem} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

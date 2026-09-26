@@ -8,6 +8,9 @@ import {
   Stamp,
   Images,
   FileOutput,
+  ScanText,
+  Palette,
+  ShieldOff,
   type LucideIcon,
 } from "lucide-react";
 
@@ -81,6 +84,27 @@ export const tools: Tool[] = [
     name: "PDF sang ảnh",
     shortDescription: "Tách từng trang PDF thành ảnh JPG hoặc PNG riêng lẻ.",
     icon: FileOutput,
+    available: true,
+  },
+  {
+    slug: "trich-xuat-chu",
+    name: "Trích xuất chữ (OCR)",
+    shortDescription: "Quét chữ từ ảnh chụp sách, tài liệu, card visit để copy nhanh.",
+    icon: ScanText,
+    available: true,
+  },
+  {
+    slug: "trich-xuat-mau",
+    name: "Trích xuất bảng màu",
+    shortDescription: "Lấy mã màu HEX/RGB chủ đạo từ một tấm ảnh.",
+    icon: Palette,
+    available: true,
+  },
+  {
+    slug: "xoa-metadata",
+    name: "Xóa metadata ảnh (EXIF)",
+    shortDescription: "Xóa sạch GPS, tên máy, ngày giờ chụp ẩn trong ảnh trước khi đăng.",
+    icon: ShieldOff,
     available: true,
   },
 ];
