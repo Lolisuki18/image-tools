@@ -5,6 +5,7 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import ImpactBanner from "@/components/home/ImpactBanner";
 import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
 import SharedUploadBanner from "@/components/home/SharedUploadBanner";
+import AdSlot from "@/components/ads/AdSlot";
 import { getAvailableTools } from "@/lib/tools";
 import {
   ShieldCheck,
@@ -312,6 +313,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Khung quảng cáo an toàn ở chân trang chủ */}
+      <AdSlot className="mt-12" />
     </div>
   );
 }

@@ -73,6 +73,22 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/dieu-khoan-su-dung"
+                  className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                >
+                  Điều khoản sử dụng
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/lien-he"
+                  className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                >
+                  Liên hệ &amp; Góp ý
+                </Link>
+              </li>
+              <li>
                 <DonateButton />
               </li>
             </ul>
