@@ -25,6 +25,7 @@ import {
   resolveImageFormat,
   type CropRectPx,
 } from "@/lib/imageCanvas";
+import { saveBlob } from "@/lib/saveBlob";
 import AspectRatioPicker from "./AspectRatioPicker";
 import ResizePresetPicker from "./ResizePresetPicker";
 
@@ -369,14 +370,14 @@ export default function CropResizeTool() {
                 </span>
               </p>
             </div>
-            <a
-              href={resultUrl}
-              download={withSuffix(file.name, "-cropped", outputExt)}
+            <button
+              type="button"
+              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-cropped", outputExt))}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
               Tải về
-            </a>
+            </button>
           </div>
         </div>
       )}

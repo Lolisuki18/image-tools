@@ -9,12 +9,14 @@ import { usePathname } from "next/navigation";
  * (rất có thể do Turbopack dev server + bản React canary cụ thể chưa wire đủ
  * cho App Router ở version hiện tại). Thay bằng kỹ thuật đơn giản, tương
  * thích mọi phiên bản: đổi `key` theo pathname để buộc React remount phần
- * nội dung mỗi lần điều hướng, kích hoạt lại animation CSS `animate-fade-slide-up`
- * (đã có sẵn từ Phase 1) trên nội dung trang mới. */
+ * nội dung mỗi lần điều hướng, kích hoạt lại animation CSS trên nội dung
+ * trang mới. Phase 14.3: nâng cấp animation từ fade+slide phẳng sang
+ * fade+scale-settle (`animate-page-enter`) để cảm giác "vật liệu hóa" rõ hơn —
+ * vẫn thuần CSS, không dùng View Transitions API để tránh lặp lại rủi ro trên. */
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div key={pathname} className="animate-fade-slide-up">
+    <div key={pathname} className="animate-page-enter">
       {children}
     </div>
   );

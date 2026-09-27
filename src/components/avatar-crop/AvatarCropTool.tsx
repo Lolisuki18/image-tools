@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import { computeOutputDimensions, encodeCanvas, type CropRectPx } from "@/lib/imageCanvas";
+import { saveBlob } from "@/lib/saveBlob";
 import { loadDrawable, closeDrawable, type Drawable } from "@/lib/imageLoader";
 import AvatarBackgroundPicker from "./AvatarBackgroundPicker";
 import type { AvatarConfig, AvatarOutputSize } from "./types";
@@ -391,14 +392,14 @@ export default function AvatarCropTool() {
                 <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
               </p>
             </div>
-            <a
-              href={resultUrl}
-              download={withSuffix(file.name, "-avatar", "png")}
+            <button
+              type="button"
+              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-avatar", "png"))}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
               Tải về
-            </a>
+            </button>
           </div>
         </div>
       )}

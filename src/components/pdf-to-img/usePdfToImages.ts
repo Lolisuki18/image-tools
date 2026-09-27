@@ -5,6 +5,7 @@ import JSZip from "jszip";
 import { formatBytes } from "@/lib/format";
 import { loadPdfDocument, renderPageThumbnail, type LoadedPdfDocument } from "@/lib/pdf/thumbnail";
 import { renderPageForExport, type PdfExportFormat } from "@/lib/pdf/renderPageForExport";
+import { saveBlob } from "@/lib/saveBlob";
 import type { PdfToImagePageItem } from "./types";
 
 function createId() {
@@ -176,28 +177,14 @@ export function usePdfToImages() {
       }
 
       if (results.length === 1) {
-        const url = URL.createObjectURL(results[0].blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `${baseName}-trang-${results[0].pageNumber}.${ext}`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        await saveBlob(results[0].blob, `${baseName}-trang-${results[0].pageNumber}.${ext}`);
       } else {
         const zip = new JSZip();
         results.forEach(({ pageNumber, blob }) => {
           zip.file(`trang-${String(pageNumber).padStart(3, "0")}.${ext}`, blob);
         });
         const zipBlob = await zip.generateAsync({ type: "blob" });
-        const zipUrl = URL.createObjectURL(zipBlob);
-        const link = document.createElement("a");
-        link.href = zipUrl;
-        link.download = "pdf-sang-anh.zip";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(zipUrl);
+        await saveBlob(zipBlob, "pdf-sang-anh.zip");
       }
       setExportState("idle");
     } catch (error) {

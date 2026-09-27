@@ -396,6 +396,23 @@ code, kbd, samp, pre {
   }
 }
 
+/* Page-level enter transition (Phase 14.3) — tách riêng khỏi
+   .animate-fade-slide-up vì class đó còn dùng cho stagger list/grid với biến
+   --delay; đụng vào sẽ ảnh hưởng những chỗ khác. */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-page-enter {
+  animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter {
+    animation: none;
+  }
+}
+
 /* Shimmer skeleton loading */
 @keyframes shimmer {
   from { background-position: -200% center; }

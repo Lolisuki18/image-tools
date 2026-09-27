@@ -16,7 +16,9 @@ export default function SmartSuggestBanner({ suggestion, onAccept, onDismiss }: 
   const message =
     suggestion.reason === "heavy-file"
       ? `Ảnh này khá nặng (${formatBytes(suggestion.file.size)}). Thử "${suggestion.toolName}"?`
-      : `Ảnh có nền gần như đồng màu. Thử "${suggestion.toolName}" ngay?`;
+      : suggestion.reason === "solid-background"
+        ? `Ảnh có nền gần như đồng màu. Thử "${suggestion.toolName}" ngay?`
+        : `Ảnh đã sẵn sàng — thử "${suggestion.toolName}" này?`;
 
   return (
     <div className="motion-safe:animate-fade-slide-up flex items-center gap-3 rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-4 py-2.5 text-sm text-indigo-800 shadow-sm dark:border-indigo-800/50 dark:bg-indigo-950/30 dark:text-indigo-300">

@@ -5,6 +5,7 @@ import JSZip from "jszip";
 import { encodeCanvas, resolveImageFormat, type CropRectPx } from "@/lib/imageCanvas";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { loadDrawable, closeDrawable, type Drawable } from "@/lib/imageLoader";
+import { saveBlob } from "@/lib/saveBlob";
 import { GRID_LAYOUTS, type GridPresetId } from "./types";
 
 const OUTPUT_QUALITY = 92;
@@ -75,14 +76,7 @@ export function useGridSplitter() {
           zip.file(`tile-${String(i + 1).padStart(2, "0")}.${ext}`, blob);
         });
         const zipBlob = await zip.generateAsync({ type: "blob" });
-        const zipUrl = URL.createObjectURL(zipBlob);
-        const link = document.createElement("a");
-        link.href = zipUrl;
-        link.download = "chia-luoi-anh.zip";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(zipUrl);
+        await saveBlob(zipBlob, "chia-luoi-anh.zip");
 
         setExportState("idle");
       } catch (error) {

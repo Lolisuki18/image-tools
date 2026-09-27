@@ -12,6 +12,7 @@ import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { resolveImageFormat } from "@/lib/imageCanvas";
+import { saveBlob } from "@/lib/saveBlob";
 import {
   compositeCensorToBlob,
   paintCensorRects,
@@ -350,14 +351,14 @@ export default function CensorBlurTool() {
                 <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
               </p>
             </div>
-            <a
-              href={resultUrl}
-              download={withSuffix(file.name, "-che-mo", outputExt)}
+            <button
+              type="button"
+              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-che-mo", outputExt))}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
               Tải về
-            </a>
+            </button>
           </div>
         </div>
       )}

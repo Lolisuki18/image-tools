@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { imagesToPdfBlob } from "@/lib/pdf/imagesToPdf";
+import { saveBlob } from "@/lib/saveBlob";
 import type { ImagePageItem, ImageToPdfRotation } from "./types";
 
 function createId() {
@@ -115,14 +116,7 @@ export function useImagesToPdf() {
         setExportProgress({ processed, total })
       );
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "anh-ghep-pdf.pdf";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      await saveBlob(blob, "anh-ghep-pdf.pdf");
       setExportState("idle");
     } catch (error) {
       setExportState("error");

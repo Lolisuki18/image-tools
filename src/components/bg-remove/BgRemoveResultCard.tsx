@@ -5,6 +5,7 @@ import { Download, RefreshCw, ChevronsLeftRight } from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { saveBlob } from "@/lib/saveBlob";
 import type { BgRemoveItem } from "./types";
 
 type BgRemoveResultCardProps = {
@@ -127,14 +128,14 @@ export default function BgRemoveResultCard({ item, onReset }: BgRemoveResultCard
             <RefreshCw size={14} />
             Thử ảnh khác
           </Button>
-          <a
-            href={item.resultUrl}
-            download={outputFileName}
+          <button
+            type="button"
+            onClick={() => saveBlob(item.resultBlob, outputFileName)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
           >
             <Download size={13} />
             Tải về PNG
-          </a>
+          </button>
         </div>
       </div>
     </div>

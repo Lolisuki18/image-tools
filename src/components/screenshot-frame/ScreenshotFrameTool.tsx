@@ -16,6 +16,7 @@ import {
   type FrameOptions,
   type FrameStyle,
 } from "@/lib/imageFrame";
+import { saveBlob } from "@/lib/saveBlob";
 import BackgroundPresetPicker, { AUTO_PRESET_ID, BG_PRESETS } from "./BackgroundPresetPicker";
 import FrameStylePicker from "./FrameStylePicker";
 
@@ -324,14 +325,14 @@ export default function ScreenshotFrameTool() {
                 <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
               </p>
             </div>
-            <a
-              href={resultUrl}
-              download={withSuffix(file.name, "-frame", "png")}
+            <button
+              type="button"
+              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-frame", "png"))}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
               Tải về
-            </a>
+            </button>
           </div>
         </div>
       )}

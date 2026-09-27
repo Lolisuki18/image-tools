@@ -5,6 +5,7 @@ import JSZip from "jszip";
 import { compositeWatermarkToBlob, resolveImageFormat, type WatermarkConfig } from "@/lib/imageCanvas";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import type { Drawable } from "@/lib/imageLoader";
+import { saveBlob } from "@/lib/saveBlob";
 import type { WatermarkItem } from "./types";
 
 function createId() {
@@ -196,14 +197,7 @@ export function useWatermarker() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    const zipUrl = URL.createObjectURL(zipBlob);
-    const link = document.createElement("a");
-    link.href = zipUrl;
-    link.download = "anh-da-dong-dau.zip";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(zipUrl);
+    await saveBlob(zipBlob, "anh-da-dong-dau.zip", { silent: true });
   }, [items]);
 
   const stats = useMemo(() => {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
+import { saveBlob } from "@/lib/saveBlob";
 import type { ConvertImageItem, ImageFormat } from "./types";
 
 // These small helpers are intentionally duplicated from
@@ -262,14 +263,7 @@ export function useImageConverter() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    const zipUrl = URL.createObjectURL(zipBlob);
-    const link = document.createElement("a");
-    link.href = zipUrl;
-    link.download = "anh-da-doi-dinh-dang.zip";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(zipUrl);
+    await saveBlob(zipBlob, "anh-da-doi-dinh-dang.zip", { silent: true });
   }, [items]);
 
   const stats = useMemo(() => {

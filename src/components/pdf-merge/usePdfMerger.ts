@@ -5,6 +5,7 @@ import { formatBytes } from "@/lib/format";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
 import { loadPdfDocument, renderPageThumbnail } from "@/lib/pdf/thumbnail";
 import { mergePdfPages } from "@/lib/pdf/merge";
+import { saveBlob } from "@/lib/saveBlob";
 import type { PdfPageItem, PdfRotation, PdfSourceFile } from "./types";
 
 function createId() {
@@ -224,14 +225,7 @@ export function usePdfMerger() {
         }));
 
       const blob = await mergePdfPages(mergeSources, pageSpecs);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "ghep-pdf.pdf";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      await saveBlob(blob, "ghep-pdf.pdf");
       setMergeState("idle");
     } catch (error) {
       setMergeState("error");

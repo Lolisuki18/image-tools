@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
+import { saveBlob } from "@/lib/saveBlob";
 import type { CompressImageItem } from "./types";
 
 function createId() {
@@ -281,14 +282,7 @@ export function useImageCompressor() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    const zipUrl = URL.createObjectURL(zipBlob);
-    const link = document.createElement("a");
-    link.href = zipUrl;
-    link.download = "anh-da-nen.zip";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(zipUrl);
+    await saveBlob(zipBlob, "anh-da-nen.zip", { silent: true });
   }, [items]);
 
   const stats = useMemo(() => {

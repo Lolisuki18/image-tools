@@ -10,7 +10,7 @@ import CircularProgressRing from "@/components/ui/CircularProgressRing";
 import ImageCompareModal from "@/components/ui/ImageCompareModal";
 import ContextMenu from "@/components/ui/ContextMenu";
 import { copyImageUrlToClipboard } from "@/lib/clipboardImage";
-import { triggerDownload } from "@/lib/download";
+import { saveBlob } from "@/lib/saveBlob";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
 import { useContextMenu } from "@/hooks/useContextMenu";
@@ -148,14 +148,14 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
                 {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
               </Button>
             </Tooltip>
-            <a
-              href={item.compressedUrl}
-              download={item.outputFileName ?? item.file.name}
+            <button
+              type="button"
+              onClick={() => saveBlob(item.compressedBlob!, item.outputFileName ?? item.file.name)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
               Tải về
-            </a>
+            </button>
           </>
         )}
         <Button
@@ -186,7 +186,7 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
             {
               label: "Tải về",
               icon: Download,
-              onClick: () => triggerDownload(item.compressedUrl!, item.outputFileName ?? item.file.name),
+              onClick: () => saveBlob(item.compressedBlob!, item.outputFileName ?? item.file.name),
             },
             { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
             {

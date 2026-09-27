@@ -16,6 +16,7 @@ import DonateButton from "@/components/DonateButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import SoundToggle from "@/components/layout/SoundToggle";
 import InstallButton from "@/components/layout/InstallButton";
+import SaveFolderButton from "@/components/layout/SaveFolderButton";
 import { openCommandPalette } from "@/hooks/useCommandPalette";
 
 const allTools = getAvailableTools();
@@ -402,6 +403,7 @@ export default function Header() {
             {/* Dark Mode Switcher & Donate */}
             <div className="ml-2 flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
               <InstallButton />
+              <SaveFolderButton />
               <SoundToggle />
               <ThemeToggle />
               <DonateButton />
@@ -537,7 +539,10 @@ export default function Header() {
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-1">
-                <SoundToggle />
+                <div className="flex items-center gap-2">
+                  <SaveFolderButton />
+                  <SoundToggle />
+                </div>
                 <DonateButton variant="prominent" />
               </div>
             </div>

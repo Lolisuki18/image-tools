@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { resolveImageFormat } from "@/lib/imageCanvas";
+import { saveBlob } from "@/lib/saveBlob";
 import type { MetadataStripItem } from "./types";
 
 // Helpers dưới đây cố ý copy từ useImageConverter.ts/useImageCompressor.ts
@@ -223,14 +224,7 @@ export function useMetadataStripper() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    const zipUrl = URL.createObjectURL(zipBlob);
-    const link = document.createElement("a");
-    link.href = zipUrl;
-    link.download = "anh-da-xoa-metadata.zip";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(zipUrl);
+    await saveBlob(zipBlob, "anh-da-xoa-metadata.zip", { silent: true });
   }, [items]);
 
   useEffect(

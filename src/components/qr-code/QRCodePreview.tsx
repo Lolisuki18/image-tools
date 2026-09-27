@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { saveBlob } from "@/lib/saveBlob";
 
 type QRCodePreviewProps = {
   qrData: string;
@@ -57,29 +58,19 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
     const offscreenCanvas = document.createElement("canvas");
     await renderQRCodeToCanvas(offscreenCanvas, qrData, options, resolution);
 
-    offscreenCanvas.toBlob((blob) => {
+    offscreenCanvas.toBlob(async (blob) => {
       if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `qrcode_${Date.now()}_${resolution}x${resolution}.png`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await saveBlob(blob, `qrcode_${Date.now()}_${resolution}x${resolution}.png`);
     }, "image/png");
   };
 
   // Tải file SVG vector
-  const handleDownloadSVG = () => {
+  const handleDownloadSVG = async () => {
     if (!qrData.trim()) return;
 
     const svgString = generateQRCodeSVG(qrData, options, 512);
     const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `qrcode_${Date.now()}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await saveBlob(blob, `qrcode_${Date.now()}.svg`);
   };
 
   // Sao chép ảnh vào Clipboard

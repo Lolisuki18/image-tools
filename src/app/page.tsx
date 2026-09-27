@@ -4,6 +4,7 @@ import ToolDirectory from "@/components/tools/ToolDirectory";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import ImpactBanner from "@/components/home/ImpactBanner";
 import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
+import SharedUploadBanner from "@/components/home/SharedUploadBanner";
 import { getAvailableTools } from "@/lib/tools";
 import {
   ShieldCheck,
@@ -191,6 +192,7 @@ export default function Home() {
 
       {/* ── 2b. Your Impact / Frequently Used (chỉ hiện khi đã có dữ liệu cục bộ) ── */}
       <div className="mx-auto mt-10 max-w-5xl space-y-6 px-4 sm:mt-14 sm:px-6">
+        <SharedUploadBanner />
         <ImpactBanner />
         <FrequentlyUsedTools />
       </div>

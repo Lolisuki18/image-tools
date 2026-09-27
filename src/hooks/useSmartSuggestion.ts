@@ -6,7 +6,7 @@ import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
 import { tools } from "@/lib/tools";
 
-export type SmartSuggestionReason = "heavy-file" | "solid-background";
+export type SmartSuggestionReason = "heavy-file" | "solid-background" | "shared-generic";
 
 export type SmartSuggestion = {
   toolSlug: string;
