@@ -4,6 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command, Search, X } from "lucide-react";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import {
+  setCommandPaletteOpen,
+  toggleCommandPalette,
+  useCommandPaletteOpen,
+  useCommandPaletteSession,
+} from "@/hooks/useCommandPalette";
 import { toolMatchesQuery } from "@/lib/textSearch";
 import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
@@ -13,13 +19,32 @@ const MAX_RESULTS = 8;
 
 type DropState = { files: File[] } | null;
 
-/** Ctrl/Cmd+K — tìm nhanh tool theo tên (fuzzy search) hoặc kéo-thả ảnh thẳng
- * vào để tự nhận diện tool phù hợp rồi điều hướng + tự chạy (Phase 13.2).
- * Đặt tên "command-palette" (không phải "palette") để không nhầm với tool
- * trích xuất bảng màu ở src/components/palette/. */
+/** Ctrl/Cmd+K (hoặc nút "Tìm công cụ" trên Header) — tìm nhanh tool theo tên
+ * (fuzzy search) hoặc kéo-thả ảnh thẳng vào để tự nhận diện tool phù hợp rồi
+ * điều hướng + tự chạy (Phase 13.2). Đặt tên "command-palette" (không phải
+ * "palette") để không nhầm với tool trích xuất bảng màu ở src/components/palette/. */
 export default function CommandPalette() {
+  const open = useCommandPaletteOpen();
+  const sessionId = useCommandPaletteSession();
+
+  useKeyboardShortcut(
+    "k",
+    useCallback((e: KeyboardEvent) => {
+      e.preventDefault();
+      toggleCommandPalette();
+    }, []),
+    { ctrlOrCmd: true, allowInInputs: true }
+  );
+
+  if (!open) return null;
+
+  // `key={sessionId}` — mỗi lượt mở (dù từ phím tắt hay nút bấm ở Header) là
+  // 1 mount hoàn toàn mới, state cục bộ bên trong tự về mặc định.
+  return <CommandPaletteDialog key={sessionId} />;
+}
+
+function CommandPaletteDialog() {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [dropState, setDropState] = useState<DropState>(null);
@@ -27,46 +52,14 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
 
-  const close = useCallback(() => {
-    setOpen(false);
-    dragCounter.current = 0;
-    setIsDragging(false);
-  }, []);
+  const close = useCallback(() => setCommandPaletteOpen(false), []);
 
-  // Reset state của lượt mở mới NGAY tại điểm gọi setOpen(true), thay vì
-  // trong 1 effect theo dõi `open` (react-hooks/set-state-in-effect cấm
-  // setState đồng bộ trong effect để tránh cascading render).
-  const toggle = useCallback(() => {
-    if (open) {
-      close();
-      return;
-    }
-    setQuery("");
-    setDropState(null);
-    setAnalyzing(false);
-    setOpen(true);
-  }, [open, close]);
-
-  useKeyboardShortcut(
-    "k",
-    useCallback(
-      (e: KeyboardEvent) => {
-        e.preventDefault();
-        toggle();
-      },
-      [toggle]
-    ),
-    { ctrlOrCmd: true, allowInInputs: true }
-  );
   useKeyboardShortcut("Escape", close, { allowInInputs: true });
 
-  // Effect này chỉ gọi DOM API (focus) — không setState, nên không vi phạm
-  // react-hooks/set-state-in-effect.
   useEffect(() => {
-    if (!open) return;
     const raf = requestAnimationFrame(() => inputRef.current?.focus());
     return () => cancelAnimationFrame(raf);
-  }, [open]);
+  }, []);
 
   const goToTool = useCallback(
     (slug: string, handoffFiles?: File[]) => {
@@ -105,8 +98,6 @@ export default function CommandPalette() {
     },
     [goToTool]
   );
-
-  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-[160] flex items-start justify-center p-4 pt-[12vh]">

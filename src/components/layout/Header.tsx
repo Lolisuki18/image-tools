@@ -16,6 +16,7 @@ import DonateButton from "@/components/DonateButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import SoundToggle from "@/components/layout/SoundToggle";
 import InstallButton from "@/components/layout/InstallButton";
+import { openCommandPalette } from "@/hooks/useCommandPalette";
 
 const allTools = getAvailableTools();
 const popularTools = getPopularTools();
@@ -192,6 +193,22 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-1.5 sm:flex">
+            {/* Nút mở Command Palette (Phase 13.2) — điểm truy cập nhìn thấy
+                được cho tính năng Ctrl+K, kèm badge phím tắt để "dạy" người
+                dùng mới, giống pattern search-trigger của Linear/Vercel/GitHub Docs. */}
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              title="Tìm công cụ (Ctrl+K)"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400 transition-all hover:border-slate-300 hover:bg-white hover:text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-500 dark:hover:border-slate-700 dark:hover:bg-slate-800/60 dark:hover:text-slate-300"
+            >
+              <Search size={15} />
+              <span className="hidden lg:inline">Tìm công cụ...</span>
+              <kbd className="ml-0.5 hidden items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 shadow-[0_1px_0_rgba(0,0,0,0.06)] lg:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                Ctrl K
+              </kbd>
+            </button>
+
             <Link
               href="/"
               className="rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
@@ -391,8 +408,17 @@ export default function Header() {
             </div>
           </nav>
 
-          {/* Mobile Right Actions: Install, Theme Toggle & Hamburger */}
+          {/* Mobile Right Actions: Search, Install, Theme Toggle & Hamburger */}
           <div className="flex items-center gap-2 sm:hidden">
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              title="Tìm công cụ"
+              aria-label="Tìm công cụ"
+            >
+              <Search size={18} />
+            </button>
             <InstallButton />
             <ThemeToggle />
             <button
