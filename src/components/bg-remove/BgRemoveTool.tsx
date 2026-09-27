@@ -1,11 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { Loader2, TriangleAlert, ImageOff } from "lucide-react";
+import { Loader2, TriangleAlert, ImageOff, Download, RefreshCw } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import SplitPane from "@/components/ui/SplitPane";
+import ZoomToolbar from "@/components/ui/ZoomToolbar";
+import { formatBytes } from "@/lib/format";
+import { saveBlob } from "@/lib/saveBlob";
+import { useZoomPan } from "@/hooks/useZoomPan";
 import { useBackgroundRemover } from "./useBackgroundRemover";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { consumePendingHandoff } from "@/lib/pendingHandoff";
@@ -16,6 +22,16 @@ const ACCEPTED_LABEL = "JPG, PNG, WebP";
 
 export default function BgRemoveTool() {
   const { item, processFile, reset } = useBackgroundRemover();
+  const {
+    containerRef: zoomContainerRef,
+    contentRef: zoomContentRef,
+    zoom,
+    reset: resetZoom,
+    zoomIn,
+    zoomOut,
+    panMode,
+    togglePanMode,
+  } = useZoomPan();
 
   // Cleanup blob URLs khi component unmount
   useEffect(() => {
@@ -130,17 +146,69 @@ export default function BgRemoveTool() {
       {item.status === "done" &&
         item.resultUrl &&
         item.resultBlob &&
-        item.resultSize !== undefined && (
-          <BgRemoveResultCard
-            item={{
-              ...item,
-              resultUrl: item.resultUrl,
-              resultBlob: item.resultBlob,
-              resultSize: item.resultSize,
-            }}
-            onReset={reset}
-          />
-        )}
+        item.resultSize !== undefined &&
+        (() => {
+          const resultUrl = item.resultUrl;
+          const resultBlob = item.resultBlob;
+          const resultSize = item.resultSize;
+          const outputFileName = item.file.name.replace(/\.[^/.]+$/, "") + "_no-bg.png";
+          const isPNGBigger = resultSize > item.originalSize;
+          const sizeDiff = Math.abs(Math.round(((resultSize - item.originalSize) / item.originalSize) * 100));
+
+          return (
+            <SplitPane
+              sidebar={
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                    <span>{formatBytes(item.originalSize)}</span>
+                    <span className="text-slate-300">→</span>
+                    <span className="font-medium text-slate-700">{formatBytes(resultSize)}</span>
+                    <Badge variant={isPNGBigger ? "default" : "success"}>
+                      {isPNGBigger ? `+${sizeDiff}%` : `-${sizeDiff}%`}
+                    </Badge>
+                  </div>
+                  {isPNGBigger && (
+                    <p className="text-xs italic text-slate-400">(PNG lossless + alpha channel)</p>
+                  )}
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => saveBlob(resultBlob, outputFileName)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+                    >
+                      <Download size={14} />
+                      Tải về PNG
+                    </button>
+                    <Button variant="ghost" size="sm" onClick={reset}>
+                      <RefreshCw size={14} />
+                      Thử ảnh khác
+                    </Button>
+                  </div>
+                </div>
+              }
+            >
+              <div
+                ref={zoomContainerRef}
+                className="relative h-[70vh] w-full touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard"
+              >
+                <div ref={zoomContentRef} className="h-full w-full origin-top-left">
+                  <BgRemoveResultCard
+                    item={{ ...item, resultUrl, resultBlob, resultSize }}
+                    interactive={!panMode}
+                  />
+                </div>
+                <ZoomToolbar
+                  zoom={zoom}
+                  onZoomIn={zoomIn}
+                  onZoomOut={zoomOut}
+                  onReset={resetZoom}
+                  panMode={panMode}
+                  onTogglePanMode={togglePanMode}
+                />
+              </div>
+            </SplitPane>
+          );
+        })()}
 
       {/* Preview ảnh gốc khi đang loading (idle/loading-model/processing) */}
       {(item.status === "idle" ||

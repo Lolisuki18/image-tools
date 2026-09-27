@@ -14,8 +14,11 @@ import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
+import SplitPane from "@/components/ui/SplitPane";
+import ZoomToolbar from "@/components/ui/ZoomToolbar";
 import { useUndoableState } from "@/hooks/useUndoableState";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { useZoomPan } from "@/hooks/useZoomPan";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
@@ -70,6 +73,17 @@ export default function CropResizeTool() {
   const imgRef = useRef<HTMLImageElement>(null);
   // Chặn kết quả cũ ghi đè khi bấm "Cắt & Xử lý" nhiều lần liên tiếp.
   const exportTokenRef = useRef(0);
+  const {
+    containerRef: zoomContainerRef,
+    contentRef: zoomContentRef,
+    zoom,
+    reset: resetZoom,
+    zoomIn,
+    zoomOut,
+    setLockZoom,
+    panMode,
+    togglePanMode,
+  } = useZoomPan();
 
   // Revoke các object URL khi thay ảnh/kết quả mới hoặc khi unmount.
   useEffect(() => {
@@ -292,95 +306,119 @@ export default function CropResizeTool() {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-sm font-semibold text-slate-700">Tỷ lệ cắt</p>
-        <AspectRatioPicker
-          value={aspect}
-          onChange={handleAspectChange}
-          disabled={status === "exporting"}
-        />
-      </div>
-
-      <div className="inline-block touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
-        <ReactCrop
-          crop={displayCrop}
-          aspect={aspect}
-          onChange={(_, percentCrop) => setLiveCrop(percentCrop)}
-          onComplete={(c) => {
-            setLiveCrop(null);
-            cropStepHistory.setState({ aspect, completedCrop: c });
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview; phải là <img> thường để react-image-crop và phép quy đổi natural-size hoạt động đúng */}
-          <img
-            ref={imgRef}
-            src={imgSrc}
-            alt={file.name}
-            onLoad={onImageLoad}
-            className="max-h-[70vh] w-auto"
-          />
-        </ReactCrop>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-semibold text-slate-700">Thu nhỏ (tùy chọn)</p>
-        <ResizePresetPicker
-          value={maxDimension}
-          onChange={setMaxDimension}
-          disabled={status === "exporting"}
-        />
-      </div>
-
-      {errorMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
-          <TriangleAlert size={15} className="shrink-0" />
-          {errorMessage}
-        </div>
-      )}
-
-      <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport}>
-        {status === "exporting" ? (
-          <>
-            <Loader2 size={16} className="animate-spin" />
-            Đang xử lý...
-          </>
-        ) : (
-          "Cắt & Xử lý ảnh"
-        )}
-      </Button>
-
-      {resultUrl && resultBlob && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
-              {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
-              <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+      <SplitPane
+        sidebar={
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-slate-700">Tỷ lệ cắt</p>
+              <AspectRatioPicker
+                value={aspect}
+                onChange={handleAspectChange}
+                disabled={status === "exporting"}
+              />
             </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-sm text-slate-500">
-                Kích thước:{" "}
-                <span className="font-medium text-slate-800">
-                  {outputDimensions?.width}×{outputDimensions?.height}px
-                </span>
-              </p>
-              <p className="text-sm text-slate-500">
-                Dung lượng:{" "}
-                <span className="font-medium text-slate-800">
-                  {formatBytes(resultBlob.size)}
-                </span>
-              </p>
+
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-slate-700">Thu nhỏ (tùy chọn)</p>
+              <ResizePresetPicker
+                value={maxDimension}
+                onChange={setMaxDimension}
+                disabled={status === "exporting"}
+              />
             </div>
-            <button
-              type="button"
-              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-cropped", outputExt))}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
-            >
-              <Download size={15} />
-              Tải về
-            </button>
+
+            {errorMessage && (
+              <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
+                <TriangleAlert size={15} className="shrink-0" />
+                {errorMessage}
+              </div>
+            )}
+
+            <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport} className="w-full">
+              {status === "exporting" ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Đang xử lý...
+                </>
+              ) : (
+                "Cắt & Xử lý ảnh"
+              )}
+            </Button>
+
+            {resultUrl && resultBlob && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex flex-col gap-4">
+                  <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
+                    <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-sm text-slate-500">
+                      Kích thước:{" "}
+                      <span className="font-medium text-slate-800">
+                        {outputDimensions?.width}×{outputDimensions?.height}px
+                      </span>
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      Dung lượng:{" "}
+                      <span className="font-medium text-slate-800">
+                        {formatBytes(resultBlob.size)}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-cropped", outputExt))}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+                  >
+                    <Download size={15} />
+                    Tải về
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
+        }
+      >
+        <div
+          ref={zoomContainerRef}
+          className="relative h-[70vh] w-full touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard"
+        >
+          <div ref={zoomContentRef} className="flex h-full w-full origin-top-left items-center justify-center">
+            <ReactCrop
+              crop={displayCrop}
+              aspect={aspect}
+              disabled={panMode}
+              onChange={(_, percentCrop) => {
+                setLockZoom(true);
+                setLiveCrop(percentCrop);
+              }}
+              onComplete={(c) => {
+                setLockZoom(false);
+                setLiveCrop(null);
+                cropStepHistory.setState({ aspect, completedCrop: c });
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview; phải là <img> thường để react-image-crop và phép quy đổi natural-size hoạt động đúng */}
+              <img
+                ref={imgRef}
+                src={imgSrc}
+                alt={file.name}
+                onLoad={onImageLoad}
+                className="max-h-[70vh] w-auto"
+              />
+            </ReactCrop>
+          </div>
+          <ZoomToolbar
+            zoom={zoom}
+            onZoomIn={zoomIn}
+            onZoomOut={zoomOut}
+            onReset={resetZoom}
+            panMode={panMode}
+            onTogglePanMode={togglePanMode}
+          />
         </div>
-      )}
+      </SplitPane>
     </div>
   );
 }
