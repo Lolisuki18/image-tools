@@ -15,6 +15,7 @@ import {
   EyeOff,
   AppWindowMac,
   Grid3x3,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -174,6 +175,15 @@ export const tools: Tool[] = [
     available: true,
     category: "image",
     accentColor: "fuchsia",
+  },
+  {
+    slug: "quy-trinh-anh",
+    name: "Quy trình ảnh (Pipeline)",
+    shortDescription: "Ghép nhiều bước xử lý ảnh thành 1 quy trình tự động — kéo-thả, chạy 1 lần.",
+    icon: Workflow,
+    available: true,
+    category: "utility",
+    accentColor: "violet",
   },
 ];
 

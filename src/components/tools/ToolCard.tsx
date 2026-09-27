@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Tool } from "@/lib/tools";
 import { Badge } from "@/components/ui/Badge";
 import { getHoverDemoKind } from "@/lib/toolHoverDemo";
+import TiltCardShell from "./TiltCardShell";
 import ToolCardHoverDemo from "./ToolCardHoverDemo";
 
 // ─── Static accent map ────────────────────────────────────────────────────────
@@ -107,9 +107,9 @@ export default function ToolCard({ tool }: { tool: Tool }) {
 
   if (!tool.available) {
     return (
-      <div className="group relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 opacity-55 dark:border-slate-800 dark:bg-[#111726]">
+      <TiltCardShell className="group relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 opacity-55 dark:border-slate-800 dark:bg-[#111726]">
         {inner}
-      </div>
+      </TiltCardShell>
     );
   }
 
@@ -117,7 +117,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const accentBar = categoryAccentBar[tool.category] ?? "from-primary via-blue-400 to-sky-400";
 
   return (
-    <Link
+    <TiltCardShell
       href={`/${tool.slug}`}
       className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] ${glow}`}
     >
@@ -139,7 +139,8 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         aria-hidden
         className={`absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r ${accentBar} opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100`}
       />
+
       {inner}
-    </Link>
+    </TiltCardShell>
   );
 }

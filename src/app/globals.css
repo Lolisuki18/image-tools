@@ -380,6 +380,23 @@ code, kbd, samp, pre {
   box-shadow: 0 8px 32px -8px rgba(79, 70, 229, 0.35), 0 0 0 1px rgba(79, 70, 229, 0.15);
 }
 
+/* Holographic tilt glare (Phase 15.1) — JS (useTiltCard) chỉ set 2 custom
+   property --glare-x/--glare-y; toàn bộ hiệu ứng cầu vồng là CSS thuần. */
+.tilt-glare {
+  background: conic-gradient(from 180deg at var(--glare-x, 50%) var(--glare-y, 50%),
+    #ff5f6d, #ffc371, #f9f871, #6dd5fa, #a685e2, #ff5f6d);
+  mix-blend-mode: color-dodge;
+}
+.dark .tilt-glare {
+  mix-blend-mode: plus-lighter;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-glare {
+    display: none;
+  }
+}
+
 /* Stagger "cascade appear" — dùng với --delay (ms) đặt qua inline style trên
    từng item trong danh sách/lưới. */
 @keyframes fadeSlideUp {
