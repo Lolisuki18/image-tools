@@ -1,6 +1,7 @@
 import { getPaletteSync } from "colorthief";
 import { encodeCanvas } from "./imageCanvas";
 import { type Drawable, loadDrawable, throwIfAborted, getDrawableSize, closeDrawable } from "./imageLoader";
+import type { Locale } from "@/hooks/useLocale";
 
 export type FrameBackground = { type: "solid" | "gradient"; colors: string[]; angleDeg?: number };
 export type FrameStyle = "macos" | "browser" | "plain";
@@ -223,7 +224,8 @@ export async function compositeScreenshotFrameToBlob(
   file: File,
   background: FrameBackground,
   options?: FrameOptions,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   throwIfAborted(signal);
   const drawable = await loadDrawable(file);
@@ -241,13 +243,17 @@ export async function compositeScreenshotFrameToBlob(
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     closeDrawable(drawable);
-    throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+    throw new Error(
+      locale === "en"
+        ? "The browser doesn't support processing this image (it may be too large)"
+        : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+    );
   }
 
   paintScreenshotFrame(ctx, canvasWidth, canvasHeight, drawable, sw, sh, sw, sh, background, options);
   closeDrawable(drawable);
 
-  return encodeCanvas(canvas, "png", 100, signal);
+  return encodeCanvas(canvas, "png", 100, signal, locale);
 }
 
 // ---------------------------------------------------------------------------

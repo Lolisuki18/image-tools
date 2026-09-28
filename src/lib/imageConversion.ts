@@ -1,4 +1,5 @@
 import { isImageBitmap, loadDrawable, throwIfAborted } from "./imageLoader";
+import type { Locale } from "@/hooks/useLocale";
 
 export type ImageFormat = "jpeg" | "png" | "webp";
 
@@ -18,7 +19,8 @@ export async function convertImageToFormat(
   file: File,
   targetFormat: ImageFormat,
   quality: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   throwIfAborted(signal);
   const drawable = await loadDrawable(file);
@@ -40,7 +42,11 @@ export async function convertImageToFormat(
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     if (isImageBitmap(drawable)) drawable.close();
-    throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+    throw new Error(
+      locale === "en"
+        ? "The browser doesn't support processing this image (it may be too large)"
+        : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+    );
   }
 
   if (targetFormat === "jpeg") {
@@ -62,7 +68,9 @@ export async function convertImageToFormat(
         if (blob) {
           resolve(blob);
         } else {
-          reject(new Error("Không thể chuyển đổi ảnh này"));
+          reject(
+            new Error(locale === "en" ? "Couldn't convert this image" : "Không thể chuyển đổi ảnh này")
+          );
         }
       },
       MIME_TYPE[targetFormat],

@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { getPipelineNodeDef, guessOutputExtension, type PipelineNodeId, type PipelineNodeConfigMap } from "@/lib/pipelineNodes";
 import { saveBlob } from "@/lib/saveBlob";
-import { useLocale } from "@/hooks/useLocale";
+import { useLocale, type Locale } from "@/hooks/useLocale";
 
 export type PipelineNodeInstance<Id extends PipelineNodeId = PipelineNodeId> = {
   instanceId: string;
@@ -34,13 +34,13 @@ export function usePipelineRunner() {
       for (const instance of order) {
         setStatuses((prev) => ({ ...prev, [instance.instanceId]: "running" }));
         try {
-          const def = getPipelineNodeDef(instance.defId);
+          const def = getPipelineNodeDef(instance.defId, locale);
           // An toàn theo thiết kế: config của mỗi instance luôn được tạo và
           // sửa đúng theo defId của chính nó (xem NodePalette/NodeConfigPanel)
           // — ép kiểu ở đây chỉ để lách giới hạn của TS khi duyệt qua 1
           // registry nhiều hình dạng config khác nhau trong 1 vòng lặp.
-          const runFn = def.run as (file: File, config: unknown) => Promise<Blob>;
-          const outputBlob = await runFn(currentFile, instance.config);
+          const runFn = def.run as (file: File, config: unknown, locale?: Locale) => Promise<Blob>;
+          const outputBlob = await runFn(currentFile, instance.config, locale);
           setStatuses((prev) => ({ ...prev, [instance.instanceId]: "done" }));
           currentFile = new File([outputBlob], currentFile.name, {
             type: outputBlob.type || currentFile.type,

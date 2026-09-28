@@ -104,7 +104,7 @@ export function useImageConverter() {
 
       try {
         const convertedBlob = await withTimeout(
-          convertImageToFormat(fileToConvert, targetFormat, quality, controller.signal),
+          convertImageToFormat(fileToConvert, targetFormat, quality, controller.signal, locale),
           CONVERSION_TIMEOUT_MS,
           locale === "en"
             ? "Converting the image is taking too long, please try another image"

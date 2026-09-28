@@ -1,6 +1,7 @@
 import { ensurePdfWorker, PDFJS_ASSET_BASE_URL } from "./pdfWorker";
 import { EncryptedPdfError } from "./errors";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { Locale } from "@/hooks/useLocale";
 
 export type PdfRotation = 0 | 90 | 180 | 270;
 
@@ -17,7 +18,8 @@ export type LoadedPdfDocument = {
  */
 export async function loadPdfDocument(
   fileBytes: ArrayBuffer,
-  fileName: string
+  fileName: string,
+  locale: Locale = "vi"
 ): Promise<LoadedPdfDocument> {
   const pdfjsLib = await ensurePdfWorker();
   const assetBaseUrl = `${window.location.origin}${PDFJS_ASSET_BASE_URL}`;
@@ -36,7 +38,7 @@ export async function loadPdfDocument(
     return { doc, destroy: () => loadingTask.destroy() };
   } catch (error) {
     if (error instanceof pdfjsLib.PasswordException) {
-      throw new EncryptedPdfError(fileName);
+      throw new EncryptedPdfError(fileName, locale);
     }
     throw error;
   }

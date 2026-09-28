@@ -29,6 +29,8 @@ function getLuminance(r: number, g: number, b: number): number {
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
 }
 
+import type { Locale } from "@/hooks/useLocale";
+
 export type ContrastCheckResult = {
   isInverted: boolean;
   isLowContrast: boolean;
@@ -44,6 +46,7 @@ export function checkQRContrast(
   fgHex: string,
   bgHex: string,
   isTransparentBg: boolean,
+  locale: Locale = "vi",
 ): ContrastCheckResult {
   const fgRgb = hexToRgb(fgHex) ?? { r: 0, g: 0, b: 0 };
   // Nếu nền trong suốt, giả định in/quét trên bề mặt sáng (giấy trắng)
@@ -63,10 +66,14 @@ export function checkQRContrast(
   let warningMessage: string | null = null;
   if (isInverted) {
     warningMessage =
-      "Mã QR nền tối / chấm sáng có thể không quét được trên một số ứng dụng ngân hàng và camera điện thoại. Bạn nên chọn chấm màu tối trên nền sáng.";
+      locale === "en"
+        ? "A dark background with light dots may not scan in some banking apps and phone cameras. Dark dots on a light background are recommended."
+        : "Mã QR nền tối / chấm sáng có thể không quét được trên một số ứng dụng ngân hàng và camera điện thoại. Bạn nên chọn chấm màu tối trên nền sáng.";
   } else if (isLowContrast) {
     warningMessage =
-      "Độ tương phản giữa màu chấm và màu nền khá thấp. Mã QR có thể khó nhận diện khi quét trong điều kiện ánh sáng yếu.";
+      locale === "en"
+        ? "The contrast between the dot color and background is quite low. The QR code may be hard to scan in low-light conditions."
+        : "Độ tương phản giữa màu chấm và màu nền khá thấp. Mã QR có thể khó nhận diện khi quét trong điều kiện ánh sáng yếu.";
   }
 
   return {

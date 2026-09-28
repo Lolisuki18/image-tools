@@ -34,6 +34,7 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
     options.foregroundColor,
     options.backgroundColor,
     options.transparentBackground,
+    locale,
   );
 
   // Vẽ Canvas mỗi khi qrData hoặc options thay đổi

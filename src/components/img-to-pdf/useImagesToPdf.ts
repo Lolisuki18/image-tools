@@ -120,8 +120,11 @@ export function useImagesToPdf() {
         file: item.file,
         rotation: item.rotation,
       }));
-      const blob = await imagesToPdfBlob(sources, undefined, (processed, total) =>
-        setExportProgress({ processed, total })
+      const blob = await imagesToPdfBlob(
+        sources,
+        undefined,
+        (processed, total) => setExportProgress({ processed, total }),
+        locale
       );
 
       await saveBlob(blob, "images-to-pdf.pdf");

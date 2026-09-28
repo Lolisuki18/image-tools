@@ -1,6 +1,7 @@
 import type { ImageFormat } from "./imageConversion";
 import { encodeCanvas } from "./imageCanvas";
 import { type Drawable, loadDrawable, throwIfAborted, getDrawableSize, closeDrawable } from "./imageLoader";
+import type { Locale } from "@/hooks/useLocale";
 
 /** Tọa độ tự nhiên (natural px) của ảnh gốc — không phải px hiển thị. */
 export type CensorRectPx = { x: number; y: number; width: number; height: number };
@@ -103,7 +104,8 @@ export async function compositeCensorToBlob(
   effect: CensorEffect,
   outputFormat: ImageFormat,
   quality: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   throwIfAborted(signal);
   const drawable = await loadDrawable(file);
@@ -119,12 +121,16 @@ export async function compositeCensorToBlob(
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     closeDrawable(drawable);
-    throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+    throw new Error(
+      locale === "en"
+        ? "The browser doesn't support processing this image (it may be too large)"
+        : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+    );
   }
 
   ctx.drawImage(drawable, 0, 0);
   paintCensorRects(ctx, width, height, drawable, rects, effect);
   closeDrawable(drawable);
 
-  return encodeCanvas(canvas, outputFormat, quality, signal);
+  return encodeCanvas(canvas, outputFormat, quality, signal, locale);
 }

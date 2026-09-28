@@ -171,7 +171,9 @@ export default function CensorBlurTool() {
         naturalRects,
         effect,
         outputFormat,
-        OUTPUT_QUALITY
+        OUTPUT_QUALITY,
+        undefined,
+        locale
       );
 
       if (token !== exportTokenRef.current) return; // kết quả cũ, bỏ qua

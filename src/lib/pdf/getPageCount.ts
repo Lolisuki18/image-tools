@@ -1,8 +1,10 @@
 import { EncryptedPdfError } from "./errors";
+import type { Locale } from "@/hooks/useLocale";
 
 export async function getPdfPageCount(
   fileBytes: ArrayBuffer,
-  fileName: string
+  fileName: string,
+  locale: Locale = "vi"
 ): Promise<number> {
   const { PDFDocument } = await import("pdf-lib");
   try {
@@ -17,7 +19,7 @@ export async function getPdfPageCount(
     // both come back as plain `Error`. A message match is the only thing
     // that's actually reliable here.
     if (error instanceof Error && error.message.toLowerCase().includes("encrypted")) {
-      throw new EncryptedPdfError(fileName);
+      throw new EncryptedPdfError(fileName, locale);
     }
     throw error;
   }

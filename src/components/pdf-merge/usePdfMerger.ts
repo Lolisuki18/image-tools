@@ -39,7 +39,7 @@ export function usePdfMerger() {
   const renderThumbnailsForSource = useCallback(
     async (source: PdfSourceFile, pageItems: PdfPageItem[]) => {
       try {
-        const { doc, destroy } = await loadPdfDocument(source.fileBytes, source.file.name);
+        const { doc, destroy } = await loadPdfDocument(source.fileBytes, source.file.name, locale);
         try {
           for (const item of pageItems) {
             if (removedIdsRef.current.has(item.id)) continue;
@@ -130,7 +130,7 @@ export function usePdfMerger() {
 
         let pageCount: number;
         try {
-          pageCount = await getPdfPageCount(fileBytes, file.name);
+          pageCount = await getPdfPageCount(fileBytes, file.name, locale);
         } catch (error) {
           setRejectionError(
             error instanceof Error

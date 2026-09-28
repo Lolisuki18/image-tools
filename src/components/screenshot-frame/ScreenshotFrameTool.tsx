@@ -182,7 +182,7 @@ export default function ScreenshotFrameTool() {
     setStatus("exporting");
     setErrorMessage(null);
     try {
-      const blob = await compositeScreenshotFrameToBlob(file, background, frameOptions);
+      const blob = await compositeScreenshotFrameToBlob(file, background, frameOptions, undefined, locale);
       if (token !== exportTokenRef.current) return; // kết quả cũ, bỏ qua
       setResultUrl((prevUrl) => {
         if (prevUrl) URL.revokeObjectURL(prevUrl);

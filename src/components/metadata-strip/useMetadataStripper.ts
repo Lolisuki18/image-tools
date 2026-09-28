@@ -91,7 +91,7 @@ export function useMetadataStripper() {
     try {
       const targetFormat = resolveImageFormat(file.type);
       const resultBlob = await withTimeout(
-        convertImageToFormat(file, targetFormat, STRIP_QUALITY, controller.signal),
+        convertImageToFormat(file, targetFormat, STRIP_QUALITY, controller.signal, locale),
         STRIP_TIMEOUT_MS,
         locale === "en"
           ? "Processing the image is taking too long, please try another image"

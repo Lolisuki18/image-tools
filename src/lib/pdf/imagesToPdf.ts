@@ -1,5 +1,6 @@
 import { loadDrawable, getDrawableSize, closeDrawable, throwIfAborted } from "../imageLoader";
 import { resolveImageFormat } from "../imageCanvas";
+import type { Locale } from "@/hooks/useLocale";
 
 export type ImageToPdfRotation = 0 | 90 | 180 | 270;
 
@@ -18,10 +19,18 @@ const PT_PER_PX = 72 / ASSUMED_DPI; // = 0.75
 // lượng cao hơn mức mặc định thường dùng cho thumbnail/preview.
 const JPEG_EMBED_QUALITY = 0.92;
 
-function encodeCanvasToBlob(canvas: HTMLCanvasElement, mimeType: string, quality?: number): Promise<Blob> {
+function encodeCanvasToBlob(
+  canvas: HTMLCanvasElement,
+  mimeType: string,
+  quality?: number,
+  locale: Locale = "vi"
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Không thể xử lý ảnh này"))),
+      (blob) =>
+        blob
+          ? resolve(blob)
+          : reject(new Error(locale === "en" ? "Couldn't process this image" : "Không thể xử lý ảnh này")),
       mimeType,
       quality
     );
@@ -36,7 +45,8 @@ function encodeCanvasToBlob(canvas: HTMLCanvasElement, mimeType: string, quality
 export async function imagesToPdfBlob(
   images: ImagePdfSource[],
   signal?: AbortSignal,
-  onProgress?: (processed: number, total: number) => void
+  onProgress?: (processed: number, total: number) => void,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   const { PDFDocument } = await import("pdf-lib");
   const outDoc = await PDFDocument.create();
@@ -68,7 +78,11 @@ export async function imagesToPdfBlob(
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       closeDrawable(drawable);
-      throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+      throw new Error(
+        locale === "en"
+          ? "The browser doesn't support processing this image (it may be too large)"
+          : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+      );
     }
 
     if (needsWhiteFill) {
@@ -81,7 +95,12 @@ export async function imagesToPdfBlob(
     closeDrawable(drawable);
 
     const mimeType = embedFormat === "jpeg" ? "image/jpeg" : "image/png";
-    const blob = await encodeCanvasToBlob(canvas, mimeType, embedFormat === "jpeg" ? JPEG_EMBED_QUALITY : undefined);
+    const blob = await encodeCanvasToBlob(
+      canvas,
+      mimeType,
+      embedFormat === "jpeg" ? JPEG_EMBED_QUALITY : undefined,
+      locale
+    );
     const bytes = await blob.arrayBuffer();
     const pdfImage = embedFormat === "jpeg" ? await outDoc.embedJpg(bytes) : await outDoc.embedPng(bytes);
 

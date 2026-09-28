@@ -6,6 +6,7 @@ import {
   getDrawableSize,
   closeDrawable,
 } from "./imageLoader";
+import type { Locale } from "@/hooks/useLocale";
 
 const MIME_TYPE: Record<ImageFormat, string> = {
   jpeg: "image/jpeg",
@@ -26,7 +27,8 @@ export function encodeCanvas(
   canvas: HTMLCanvasElement,
   outputFormat: ImageFormat,
   quality: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
@@ -38,7 +40,7 @@ export function encodeCanvas(
         if (blob) {
           resolve(blob);
         } else {
-          reject(new Error("Không thể xử lý ảnh này"));
+          reject(new Error(locale === "en" ? "Couldn't process this image" : "Không thể xử lý ảnh này"));
         }
       },
       MIME_TYPE[outputFormat],
@@ -80,7 +82,8 @@ export async function cropAndResizeImage(
   maxDimension: number | null,
   outputFormat: ImageFormat,
   quality: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   throwIfAborted(signal);
   const drawable = await loadDrawable(file);
@@ -101,7 +104,11 @@ export async function cropAndResizeImage(
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     closeDrawable(drawable);
-    throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+    throw new Error(
+      locale === "en"
+        ? "The browser doesn't support processing this image (it may be too large)"
+        : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+    );
   }
 
   // No white-fill here (unlike format conversion to JPEG): output format is
@@ -120,7 +127,7 @@ export async function cropAndResizeImage(
   );
   closeDrawable(drawable);
 
-  return encodeCanvas(canvas, outputFormat, quality, signal);
+  return encodeCanvas(canvas, outputFormat, quality, signal, locale);
 }
 
 // ---------------------------------------------------------------------------
@@ -270,7 +277,8 @@ export async function compositeWatermarkToBlob(
   outputFormat: ImageFormat,
   quality: number,
   logoDrawable: Drawable | null,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  locale: Locale = "vi"
 ): Promise<Blob> {
   throwIfAborted(signal);
   const drawable = await loadDrawable(file);
@@ -286,7 +294,11 @@ export async function compositeWatermarkToBlob(
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     closeDrawable(drawable);
-    throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+    throw new Error(
+      locale === "en"
+        ? "The browser doesn't support processing this image (it may be too large)"
+        : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+    );
   }
 
   ctx.drawImage(drawable, 0, 0);
@@ -300,5 +312,5 @@ export async function compositeWatermarkToBlob(
   }
   paintWatermark(ctx, width, height, config, logoDrawable);
 
-  return encodeCanvas(canvas, outputFormat, quality, signal);
+  return encodeCanvas(canvas, outputFormat, quality, signal, locale);
 }

@@ -76,7 +76,8 @@ export function useWatermarker() {
           outputFormat,
           OUTPUT_QUALITY,
           logoDrawable,
-          controller.signal
+          controller.signal,
+          locale
         );
 
         if (!isCurrent()) return; // bị xóa hoặc bị 1 lần Áp dụng mới hơn thay thế

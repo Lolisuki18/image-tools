@@ -16,6 +16,7 @@ import { resolveImageFormat, compositeWatermarkToBlob, type GridPosition } from 
 import { compositeCensorToBlob, type CensorEffect, type CensorRectPx } from "./imageEffects";
 import { compositeScreenshotFrameToBlob, type FrameBackground, type FrameStyle } from "./imageFrame";
 import { loadDrawable, getDrawableSize, closeDrawable } from "./imageLoader";
+import type { Locale } from "@/hooks/useLocale";
 
 const REENCODE_QUALITY = 92;
 
@@ -55,7 +56,7 @@ export type PipelineNodeDef<Id extends PipelineNodeId = PipelineNodeId> = {
   descriptionEn: string;
   icon: LucideIcon;
   defaultConfig: PipelineNodeConfigMap[Id];
-  run: (file: File, config: PipelineNodeConfigMap[Id]) => Promise<Blob>;
+  run: (file: File, config: PipelineNodeConfigMap[Id], locale?: Locale) => Promise<Blob>;
 };
 
 type AnyPipelineNodeDef = { [Id in PipelineNodeId]: PipelineNodeDef<Id> }[PipelineNodeId];
@@ -101,7 +102,7 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     descriptionEn: "Converts the image to JPG, PNG, or WebP.",
     icon: FileImage,
     defaultConfig: { format: "webp", quality: 90 },
-    run: (file, config) => convertImageToFormat(file, config.format, config.quality),
+    run: (file, config, locale) => convertImageToFormat(file, config.format, config.quality, undefined, locale),
   },
   {
     id: "strip-metadata",
@@ -111,7 +112,8 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     descriptionEn: "Removes hidden EXIF/GPS data while keeping the image format.",
     icon: ShieldOff,
     defaultConfig: {},
-    run: (file) => convertImageToFormat(file, resolveImageFormat(file.type), REENCODE_QUALITY),
+    run: (file, _config, locale) =>
+      convertImageToFormat(file, resolveImageFormat(file.type), REENCODE_QUALITY, undefined, locale),
   },
   {
     id: "watermark",
@@ -128,7 +130,7 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
       color: "#ffffff",
       fontSizePercent: 5,
     },
-    run: async (file, config) => {
+    run: async (file, config, locale) => {
       let logoDrawable = null;
       if (config.mode === "logo" && config.logoFile) {
         logoDrawable = await loadDrawable(config.logoFile);
@@ -139,7 +141,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
           config,
           resolveImageFormat(file.type),
           REENCODE_QUALITY,
-          logoDrawable
+          logoDrawable,
+          undefined,
+          locale
         );
       } finally {
         if (logoDrawable) closeDrawable(logoDrawable);
@@ -154,12 +158,20 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     descriptionEn: "Censors an area of the image using a position preset (no free-form selection).",
     icon: EyeOff,
     defaultConfig: { preset: "center", effect: { kind: "blur", intensity: "medium" } },
-    run: async (file, config) => {
+    run: async (file, config, locale) => {
       const drawable = await loadDrawable(file);
       const { width, height } = getDrawableSize(drawable);
       closeDrawable(drawable);
       const rect = computeCensorRect(config.preset, width, height);
-      return compositeCensorToBlob(file, [rect], config.effect, resolveImageFormat(file.type), REENCODE_QUALITY);
+      return compositeCensorToBlob(
+        file,
+        [rect],
+        config.effect,
+        resolveImageFormat(file.type),
+        REENCODE_QUALITY,
+        undefined,
+        locale
+      );
     },
   },
   {
@@ -173,7 +185,8 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
       background: { type: "gradient", colors: ["#4f46e5", "#9333ea"], angleDeg: 135 },
       frameStyle: "macos",
     },
-    run: (file, config) => compositeScreenshotFrameToBlob(file, config.background, { frameStyle: config.frameStyle }),
+    run: (file, config, locale) =>
+      compositeScreenshotFrameToBlob(file, config.background, { frameStyle: config.frameStyle }, undefined, locale),
   },
   {
     id: "bg-remove",
@@ -192,9 +205,10 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   },
 ];
 
-export function getPipelineNodeDef(id: PipelineNodeId): AnyPipelineNodeDef {
+export function getPipelineNodeDef(id: PipelineNodeId, locale: Locale = "vi"): AnyPipelineNodeDef {
   const def = PIPELINE_NODES.find((node) => node.id === id);
-  if (!def) throw new Error(`Không tìm thấy node "${id}"`);
+  if (!def)
+    throw new Error(locale === "en" ? `Node "${id}" not found` : `Không tìm thấy node "${id}"`);
   return def;
 }
 

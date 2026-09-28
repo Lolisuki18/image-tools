@@ -98,7 +98,7 @@ export function usePdfToImages() {
 
     let loaded: LoadedPdfDocument;
     try {
-      loaded = await loadPdfDocument(bytes, file.name);
+      loaded = await loadPdfDocument(bytes, file.name, locale);
     } catch (error) {
       setRejectionError(
         error instanceof Error
