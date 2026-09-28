@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Heart, X, Copy, Check } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 const BANK_ID = process.env.NEXT_PUBLIC_DONATE_BANK_ID;
 const ACCOUNT_NO = process.env.NEXT_PUBLIC_DONATE_ACCOUNT_NO;
@@ -13,7 +14,22 @@ type DonateButtonProps = {
   variant?: "link" | "prominent";
 };
 
+const T = {
+  donateProminent: { vi: "Ủng hộ Hub Xử Lý Ảnh", en: "Support Hub Xử Lý Ảnh" },
+  donate: { vi: "Ủng hộ", en: "Donate" },
+  modalTitle: { vi: "Ủng hộ Hub Xử Lý Ảnh", en: "Support Hub Xử Lý Ảnh" },
+  close: { vi: "Đóng", en: "Close" },
+  modalDesc: {
+    vi: "Quét mã QR bằng app ngân hàng để ủng hộ, giúp mình duy trì và phát triển thêm công cụ mới. Cảm ơn bạn!",
+    en: "Scan the QR code with your banking app to donate, helping keep this site running and build new tools. Thank you!",
+  },
+  copied: { vi: "Đã sao chép", en: "Copied" },
+  copyAccount: { vi: "Sao chép số TK:", en: "Copy account no:" },
+  qrAlt: { vi: "Mã QR chuyển khoản tới", en: "Transfer QR code to" },
+} as const;
+
 export default function DonateButton({ variant = "link" }: DonateButtonProps) {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -57,7 +73,7 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
         }
       >
         <Heart size={variant === "prominent" ? 16 : 14} />
-        {variant === "prominent" ? "Ủng hộ Hub Xử Lý Ảnh" : "Ủng hộ"}
+        {variant === "prominent" ? T.donateProminent[locale] : T.donate[locale]}
       </button>
 
       {open && (
@@ -68,20 +84,20 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Ủng hộ"
+            aria-label={T.donate[locale]}
             onClick={(event) => event.stopPropagation()}
             className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 font-bold text-slate-900">
                 <Heart size={16} className="text-primary" />
-                Ủng hộ Hub Xử Lý Ảnh
+                {T.modalTitle[locale]}
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Đóng"
-                title="Đóng"
+                aria-label={T.close[locale]}
+                title={T.close[locale]}
                 className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X size={18} />
@@ -89,14 +105,13 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
             </div>
 
             <p className="mt-2 text-sm text-slate-500">
-              Quét mã QR bằng app ngân hàng để ủng hộ, giúp mình duy trì và
-              phát triển thêm công cụ mới. Cảm ơn bạn!
+              {T.modalDesc[locale]}
             </p>
 
             {/* eslint-disable-next-line @next/next/no-img-element -- external QR image from img.vietqr.io, not a local/optimizable asset */}
             <img
               src={qrUrl}
-              alt={`Mã QR chuyển khoản tới ${ACCOUNT_NAME}`}
+              alt={`${T.qrAlt[locale]} ${ACCOUNT_NAME}`}
               className="mt-4 w-full rounded-xl border border-slate-200"
             />
 
@@ -106,7 +121,7 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
               className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary-light px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? "Đã sao chép" : `Sao chép số TK: ${ACCOUNT_NO}`}
+              {copied ? T.copied[locale] : `${T.copyAccount[locale]} ${ACCOUNT_NO}`}
             </button>
           </div>
         </div>

@@ -2,10 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 const DEFAULT_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const DEFAULT_ACCEPTED_LABEL = "JPG, PNG, WebP";
 const REJECTED_MESSAGE_TIMEOUT_MS = 4000;
+
+const T = {
+  dropHint: { vi: "Thả ảnh vào đây!", en: "Drop your image here!" },
+  dragHint: { vi: "Kéo-thả ảnh vào đây", en: "Drag & drop your image here" },
+  or: { vi: "hoặc", en: "or" },
+  clickToSelect: { vi: "bấm để chọn ảnh", en: "click to select an image" },
+  pasteHint: { vi: "Ctrl+V để dán từ clipboard", en: "Ctrl+V to paste from clipboard" },
+} as const;
 
 type UploadZoneProps = {
   onFilesSelected: (files: File[]) => void;
@@ -20,6 +29,7 @@ export default function UploadZone({
   acceptedTypes = DEFAULT_ACCEPTED_TYPES,
   acceptedLabel = DEFAULT_ACCEPTED_LABEL,
 }: UploadZoneProps) {
+  const locale = useLocale();
   const [isDragging, setIsDragging] = useState(false);
   const [rejectedCount, setRejectedCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -135,12 +145,12 @@ export default function UploadZone({
         </div>
 
         <p className="relative mt-4 text-base font-semibold text-slate-700">
-          {isDragging ? "Thả ảnh vào đây!" : "Kéo-thả ảnh vào đây"}
+          {isDragging ? T.dropHint[locale] : T.dragHint[locale]}
         </p>
         <p className="relative mt-1 text-sm text-slate-500">
-          hoặc{" "}
+          {T.or[locale]}{" "}
           <span className="font-medium text-primary underline underline-offset-2">
-            bấm để chọn ảnh
+            {T.clickToSelect[locale]}
           </span>
         </p>
 
@@ -150,7 +160,7 @@ export default function UploadZone({
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">
             <Clipboard size={11} />
-            Ctrl+V để dán từ clipboard
+            {T.pasteHint[locale]}
           </span>
         </div>
 
@@ -171,8 +181,17 @@ export default function UploadZone({
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700">
           <TriangleAlert size={15} className="shrink-0" />
           <span>
-            <span className="font-medium">{rejectedCount} file</span> không được hỗ trợ
-            đã bị bỏ qua (chỉ nhận {acceptedLabel}).
+            {locale === "en" ? (
+              <>
+                <span className="font-medium">{rejectedCount} file{rejectedCount === 1 ? "" : "s"}</span> not
+                supported and skipped (only {acceptedLabel} accepted).
+              </>
+            ) : (
+              <>
+                <span className="font-medium">{rejectedCount} file</span> không được hỗ trợ
+                đã bị bỏ qua (chỉ nhận {acceptedLabel}).
+              </>
+            )}
           </span>
         </div>
       )}

@@ -2,12 +2,14 @@
 
 import { Star } from "lucide-react";
 import { useToolUsageCounts, getTopUsedTools } from "@/lib/toolUsage";
+import { useLocale } from "@/hooks/useLocale";
 import ToolCard from "@/components/tools/ToolCard";
 
 /** "Công cụ thường dùng" — suy ra từ số lượt ghé thăm trang tool thực tế (lưu
  * cục bộ), không phải danh sách biên tập cố định như POPULAR_TOOL_SLUGS. Chỉ
  * hiện khi đã có ít nhất 1 tool được ghé thăm từ trước. */
 export default function FrequentlyUsedTools() {
+  const locale = useLocale();
   const counts = useToolUsageCounts();
   const topTools = getTopUsedTools(counts, 3);
 
@@ -19,7 +21,9 @@ export default function FrequentlyUsedTools() {
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
           <Star size={16} />
         </span>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Công cụ thường dùng</h2>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          {locale === "en" ? "Frequently Used Tools" : "Công cụ thường dùng"}
+        </h2>
       </div>
       {/* flex + bề rộng cố định (KHÔNG dùng grid-cols-3) — danh sách này có thể
           chỉ có 1-2 tool (mới dùng vài lần), grid 3 cột sẽ để lại 1-2 ô trống

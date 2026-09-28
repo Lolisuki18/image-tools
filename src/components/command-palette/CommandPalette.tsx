@@ -14,8 +14,20 @@ import { toolMatchesQuery } from "@/lib/textSearch";
 import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
 import { getAvailableTools } from "@/lib/tools";
+import { useLocale } from "@/hooks/useLocale";
 
 const MAX_RESULTS = 8;
+
+const T = {
+  placeholder: { vi: "Tìm công cụ, hoặc kéo-thả ảnh vào đây...", en: "Search tools, or drag & drop an image here..." },
+  close: { vi: "Đóng", en: "Close" },
+  dropHere: { vi: "Thả ảnh vào đây", en: "Drop your image here" },
+  dropHint: { vi: "App sẽ tự nhận diện công cụ phù hợp", en: "The app will detect the right tool for you" },
+  analyzing: { vi: "Đang phân tích ảnh…", en: "Analyzing image…" },
+  unsureHint: { vi: "Không chắc công cụ phù hợp — chọn 1 công cụ bên dưới:", en: "Not sure which tool fits — pick one below:" },
+  noResults: { vi: "Không tìm thấy công cụ phù hợp.", en: "No matching tools found." },
+  footerHint: { vi: "K để mở/đóng · Esc để đóng", en: "K to toggle · Esc to close" },
+} as const;
 
 type DropState = { files: File[] } | null;
 
@@ -44,6 +56,7 @@ export default function CommandPalette() {
 }
 
 function CommandPaletteDialog() {
+  const locale = useLocale();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -132,14 +145,14 @@ function CommandPaletteDialog() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm công cụ, hoặc kéo-thả ảnh vào đây..."
+            placeholder={T.placeholder[locale]}
             className="flex-1 bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-slate-500"
           />
           <button
             type="button"
             onClick={close}
-            title="Đóng"
-            aria-label="Đóng"
+            title={T.close[locale]}
+            aria-label={T.close[locale]}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X size={14} />
@@ -149,18 +162,18 @@ function CommandPaletteDialog() {
         <div className="max-h-80 overflow-y-auto p-2">
           {isDragging && (
             <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-dashed border-primary/50 bg-primary-light/40 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-primary">Thả ảnh vào đây</p>
-              <p className="text-xs text-slate-500">App sẽ tự nhận diện công cụ phù hợp</p>
+              <p className="text-sm font-semibold text-primary">{T.dropHere[locale]}</p>
+              <p className="text-xs text-slate-500">{T.dropHint[locale]}</p>
             </div>
           )}
 
           {!isDragging && analyzing && (
-            <p className="px-3 py-6 text-center text-sm text-slate-500">Đang phân tích ảnh…</p>
+            <p className="px-3 py-6 text-center text-sm text-slate-500">{T.analyzing[locale]}</p>
           )}
 
           {!isDragging && !analyzing && dropState && (
             <p className="px-3 pb-2 pt-1 text-xs text-slate-500">
-              Không chắc công cụ phù hợp — chọn 1 công cụ bên dưới:
+              {T.unsureHint[locale]}
             </p>
           )}
 
@@ -180,9 +193,11 @@ function CommandPaletteDialog() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">
-                          {tool.name}
+                          {locale === "en" ? tool.nameEn : tool.name}
                         </span>
-                        <span className="block truncate text-xs text-slate-400">{tool.shortDescription}</span>
+                        <span className="block truncate text-xs text-slate-400">
+                          {locale === "en" ? tool.shortDescriptionEn : tool.shortDescription}
+                        </span>
                       </span>
                     </button>
                   </li>
@@ -192,13 +207,13 @@ function CommandPaletteDialog() {
           )}
 
           {!isDragging && !analyzing && results.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-slate-500">Không tìm thấy công cụ phù hợp.</p>
+            <p className="px-3 py-6 text-center text-sm text-slate-500">{T.noResults[locale]}</p>
           )}
         </div>
 
         <div className="flex items-center gap-1.5 border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-800">
           <Command size={11} />
-          <span>K để mở/đóng · Esc để đóng</span>
+          <span>{T.footerHint[locale]}</span>
         </div>
       </div>
     </div>

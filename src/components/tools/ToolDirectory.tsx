@@ -7,6 +7,7 @@ import type { ToolCategory } from "@/lib/tools";
 import { tools as defaultTools } from "@/lib/tools";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { toolMatchesQuery } from "@/lib/textSearch";
+import { useLocale } from "@/hooks/useLocale";
 import ToolCard from "./ToolCard";
 
 interface ToolDirectoryProps {
@@ -19,13 +20,48 @@ type CategoryOption = {
   icon: typeof ImageIcon;
 };
 
-const CATEGORIES: CategoryOption[] = [
+const CATEGORIES_VI: CategoryOption[] = [
   { id: "all", label: "Tất cả công cụ", icon: SlidersHorizontal },
   { id: "image", label: "Xử lý ảnh", icon: ImageIcon },
   { id: "document", label: "Tài liệu & PDF", icon: FileText },
   { id: "ai", label: "Trí tuệ nhân tạo (AI)", icon: Cpu },
   { id: "utility", label: "Tiện ích & Khác", icon: Wrench },
 ];
+
+const CATEGORIES_EN: CategoryOption[] = [
+  { id: "all", label: "All Tools", icon: SlidersHorizontal },
+  { id: "image", label: "Image", icon: ImageIcon },
+  { id: "document", label: "Documents & PDF", icon: FileText },
+  { id: "ai", label: "Artificial Intelligence (AI)", icon: Cpu },
+  { id: "utility", label: "Utilities & More", icon: Wrench },
+];
+
+const T = {
+  heading: { vi: "Kho công cụ xử lý", en: "Tool Library" },
+  subheading: {
+    vi: "Chọn công cụ bạn cần hoặc nhập từ khóa để tìm kiếm nhanh",
+    en: "Pick the tool you need, or type a keyword to search quickly",
+  },
+  searchSr: { vi: "Tìm công cụ", en: "Search tools" },
+  searchPlaceholder: { vi: "Tìm công cụ (nén ảnh, qr, pdf...)", en: "Search tools (compress, qr, pdf...)" },
+  clearSearch: { vi: "Xóa từ khóa tìm kiếm", en: "Clear search" },
+  slashHint: { vi: "Nhấn phím / để focus nhanh vào ô tìm kiếm", en: "Press / to quickly focus the search box" },
+  showingPrefix: { vi: "Đang hiển thị", en: "Showing" },
+  showingMiddle: { vi: "trên tổng số", en: "of" },
+  showingSuffix: { vi: "công cụ", en: "tools" },
+  forKeyword: { vi: "cho từ khóa", en: "for" },
+  resetFilters: { vi: "Đặt lại bộ lọc", en: "Reset filters" },
+  emptyTitle: { vi: "Không tìm thấy công cụ phù hợp", en: "No matching tools found" },
+  emptyDescPrefix: {
+    vi: "Rất tiếc, không có công cụ nào khớp với từ khóa",
+    en: "Sorry, no tools match the keyword",
+  },
+  emptyDescSuffix: {
+    vi: "Bạn hãy thử tìm kiếm với cụm từ khác nhé!",
+    en: "Try searching with a different term!",
+  },
+  seeAll: { vi: "Xem tất cả công cụ", en: "View all tools" },
+} as const;
 
 // Mỗi category có màu nhận diện riêng khi active — khớp với categoryStyles
 // trong ToolCard.tsx để nhất quán xuyên suốt trang.
@@ -38,6 +74,8 @@ const ACTIVE_TAB_STYLES: Record<CategoryOption["id"], string> = {
 };
 
 export default function ToolDirectory({ initialTools = defaultTools }: ToolDirectoryProps = {}) {
+  const locale = useLocale();
+  const CATEGORIES = locale === "en" ? CATEGORIES_EN : CATEGORIES_VI;
   const tools = initialTools;
   const [activeCategory, setActiveCategory] = useState<"all" | ToolCategory>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -102,17 +140,17 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Kho công cụ xử lý
+              {T.heading[locale]}
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Chọn công cụ bạn cần hoặc nhập từ khóa để tìm kiếm nhanh
+              {T.subheading[locale]}
             </p>
           </div>
 
           {/* Search box */}
           <div className="relative w-full sm:w-80">
             <label htmlFor={searchInputId} className="sr-only">
-              Tìm công cụ
+              {T.searchSr[locale]}
             </label>
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
               <Search size={18} />
@@ -123,7 +161,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm công cụ (nén ảnh, qr, pdf...)"
+              placeholder={T.searchPlaceholder[locale]}
               className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-800 dark:bg-[#111726] dark:text-white dark:placeholder-slate-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
             />
             {searchQuery ? (
@@ -131,8 +169,8 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
                 type="button"
                 onClick={() => setSearchQuery("")}
                 className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                title="Xóa từ khóa tìm kiếm"
-                aria-label="Xóa từ khóa tìm kiếm"
+                title={T.clearSearch[locale]}
+                aria-label={T.clearSearch[locale]}
               >
                 <X size={16} />
               </button>
@@ -140,7 +178,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
               <div className="absolute inset-y-0 right-3 hidden items-center sm:flex">
                 <kbd
                   aria-hidden
-                  title="Nhấn phím / để focus nhanh vào ô tìm kiếm"
+                  title={T.slashHint[locale]}
                   className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-500"
                 >
                   /
@@ -188,11 +226,11 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
       {/* ── Results Info Bar ── */}
       <div className="mb-6 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <div>
-          Đang hiển thị <span className="font-semibold text-slate-800 dark:text-slate-200">{filteredTools.length}</span>{" "}
-          trên tổng số {tools.length} công cụ
+          {T.showingPrefix[locale]} <span className="font-semibold text-slate-800 dark:text-slate-200">{filteredTools.length}</span>{" "}
+          {T.showingMiddle[locale]} {tools.length} {T.showingSuffix[locale]}
           {searchQuery && (
             <span>
-              {" "}cho từ khóa &ldquo;<span className="font-semibold text-primary dark:text-blue-400">{searchQuery}</span>&rdquo;
+              {" "}{T.forKeyword[locale]} &ldquo;<span className="font-semibold text-primary dark:text-blue-400">{searchQuery}</span>&rdquo;
             </span>
           )}
         </div>
@@ -203,7 +241,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
             onClick={handleResetFilters}
             className="text-xs font-semibold text-primary hover:underline dark:text-blue-400"
           >
-            Đặt lại bộ lọc
+            {T.resetFilters[locale]}
           </button>
         )}
       </div>
@@ -228,17 +266,17 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
             <Sparkles size={26} />
           </div>
           <h3 className="mt-4 text-base font-semibold text-slate-800 dark:text-slate-200">
-            Không tìm thấy công cụ phù hợp
+            {T.emptyTitle[locale]}
           </h3>
           <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Rất tiếc, không có công cụ nào khớp với từ khóa &ldquo;{searchQuery}&rdquo;. Bạn hãy thử tìm kiếm với cụm từ khác nhé!
+            {T.emptyDescPrefix[locale]} &ldquo;{searchQuery}&rdquo;. {T.emptyDescSuffix[locale]}
           </p>
           <button
             type="button"
             onClick={handleResetFilters}
             className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-primary-dark"
           >
-            Xem tất cả công cụ
+            {T.seeAll[locale]}
           </button>
         </div>
       )}

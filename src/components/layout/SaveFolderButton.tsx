@@ -4,6 +4,7 @@ import { FolderCheck, FolderPlus, AlertTriangle, RefreshCw, FolderX } from "luci
 import Tooltip from "@/components/ui/Tooltip";
 import ContextMenu from "@/components/ui/ContextMenu";
 import { useContextMenu } from "@/hooks/useContextMenu";
+import { useLocale } from "@/hooks/useLocale";
 import {
   useSaveFolderStatus,
   connectSaveFolder,
@@ -16,6 +17,7 @@ import {
  * hộp thoại tải xuống của trình duyệt nữa. Tự ẩn ở trình duyệt không hỗ trợ
  * File System Access API (Firefox/Safari). */
 export default function SaveFolderButton() {
+  const locale = useLocale();
   const status = useSaveFolderStatus();
   const menu = useContextMenu();
 
@@ -36,11 +38,17 @@ export default function SaveFolderButton() {
   };
 
   const tooltipLabel =
-    status.kind === "not-connected"
-      ? "Chọn thư mục lưu ảnh — bỏ qua hộp thoại tải xuống"
-      : status.kind === "connected"
-        ? `Đang lưu vào "${status.folderName}" — bấm để đổi/ngắt`
-        : `Quyền truy cập "${status.folderName}" đã hết hạn — bấm để cấp lại`;
+    locale === "en"
+      ? status.kind === "not-connected"
+        ? "Choose a save folder — skip the download dialog"
+        : status.kind === "connected"
+          ? `Saving to "${status.folderName}" — click to change/disconnect`
+          : `Access to "${status.folderName}" has expired — click to reconnect`
+      : status.kind === "not-connected"
+        ? "Chọn thư mục lưu ảnh — bỏ qua hộp thoại tải xuống"
+        : status.kind === "connected"
+          ? `Đang lưu vào "${status.folderName}" — bấm để đổi/ngắt`
+          : `Quyền truy cập "${status.folderName}" đã hết hạn — bấm để cấp lại`;
 
   return (
     <>
@@ -74,8 +82,17 @@ export default function SaveFolderButton() {
           position={menu.position}
           onClose={menu.close}
           items={[
-            { label: "Đổi thư mục khác", icon: RefreshCw, onClick: () => void connectSaveFolder() },
-            { label: "Ngắt kết nối", icon: FolderX, onClick: disconnectSaveFolder, danger: true },
+            {
+              label: locale === "en" ? "Change folder" : "Đổi thư mục khác",
+              icon: RefreshCw,
+              onClick: () => void connectSaveFolder(),
+            },
+            {
+              label: locale === "en" ? "Disconnect" : "Ngắt kết nối",
+              icon: FolderX,
+              onClick: disconnectSaveFolder,
+              danger: true,
+            },
           ]}
         />
       )}

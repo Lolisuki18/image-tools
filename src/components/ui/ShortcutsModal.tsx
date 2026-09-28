@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { X, Keyboard } from "lucide-react";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { useLocale } from "@/hooks/useLocale";
 
 type ShortcutRow = { keys: string[]; description: string };
 
-const SHORTCUTS: ShortcutRow[] = [
+const SHORTCUTS_VI: ShortcutRow[] = [
   { keys: ["Ctrl", "K"], description: "Mở Command Palette — tìm công cụ hoặc kéo-thả ảnh" },
   { keys: ["/"], description: "Focus nhanh vào ô tìm kiếm công cụ (trang chủ)" },
   { keys: ["F"], description: "Bật/tắt chế độ Zen — ẩn header/footer để tập trung" },
@@ -16,10 +17,28 @@ const SHORTCUTS: ShortcutRow[] = [
   { keys: ["?"], description: "Mở bảng phím tắt này" },
 ];
 
+const SHORTCUTS_EN: ShortcutRow[] = [
+  { keys: ["Ctrl", "K"], description: "Open Command Palette — search tools or drag & drop an image" },
+  { keys: ["/"], description: "Quickly focus the tool search box (homepage)" },
+  { keys: ["F"], description: "Toggle Zen mode — hide the header/footer to focus" },
+  { keys: ["Ctrl", "Z"], description: "Undo (Crop & Resize, Blur/Censor)" },
+  { keys: ["Ctrl", "Y"], description: "Redo (Crop & Resize, Blur/Censor)" },
+  { keys: ["Esc"], description: "Close a dialog, menu, or exit Zen mode" },
+  { keys: ["?"], description: "Open this shortcuts panel" },
+];
+
+const T = {
+  ariaLabel: { vi: "Danh sách phím tắt", en: "Keyboard shortcuts list" },
+  title: { vi: "Phím tắt", en: "Keyboard Shortcuts" },
+  close: { vi: "Đóng", en: "Close" },
+} as const;
+
 /** Modal liệt kê toàn bộ phím tắt của hệ thống, mở bằng phím "?" (Shift + /)
  * ở bất kỳ đâu — theo mẫu cheat-sheet của Discord/Figma. */
 export default function ShortcutsModal() {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const SHORTCUTS = locale === "en" ? SHORTCUTS_EN : SHORTCUTS_VI;
 
   useKeyboardShortcut("?", () => setOpen((prev) => !prev));
   useKeyboardShortcut("Escape", () => setOpen(false), { allowInInputs: true });
@@ -36,7 +55,7 @@ export default function ShortcutsModal() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Danh sách phím tắt"
+        aria-label={T.ariaLabel[locale]}
         className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl animate-in zoom-in-95 duration-150 dark:border-slate-800 dark:bg-[#111726]"
       >
         <div className="flex items-center justify-between gap-3">
@@ -44,13 +63,13 @@ export default function ShortcutsModal() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-light text-primary dark:bg-blue-950/60 dark:text-blue-400">
               <Keyboard size={16} />
             </span>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Phím tắt</h2>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">{T.title[locale]}</h2>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            title="Đóng"
-            aria-label="Đóng"
+            title={T.close[locale]}
+            aria-label={T.close[locale]}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X size={16} />

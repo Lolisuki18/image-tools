@@ -3,9 +3,21 @@
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
+import { useLocale } from "@/hooks/useLocale";
 
 const DISMISS_KEY = "installPromptDismissed";
 const SHOW_DELAY_MS = 30000;
+
+const T = {
+  title: { vi: "Cài Hub Xử Lý Ảnh lên máy", en: "Install Hub Xử Lý Ảnh" },
+  desc: {
+    vi: "Dùng nhanh hơn như một ứng dụng, không cần mở trình duyệt mỗi lần.",
+    en: "Use it faster like an app, without opening the browser every time.",
+  },
+  installNow: { vi: "Cài ngay", en: "Install now" },
+  later: { vi: "Để sau", en: "Later" },
+  close: { vi: "Đóng", en: "Close" },
+} as const;
 
 /** Banner "Cài ứng dụng" — chỉ Chrome/Edge/Android bắn ra sự kiện
  * beforeinstallprompt khi trang đạt tiêu chuẩn PWA (manifest + icons hợp lệ).
@@ -14,6 +26,7 @@ const SHOW_DELAY_MS = 30000;
  * chỉ ẩn banner này — nút icon cài đặt trên Header (InstallButton) vẫn còn
  * đó để cài đặt lại bất cứ lúc nào, vì cùng đọc chung useInstallPrompt(). */
 export default function InstallPrompt() {
+  const locale = useLocale();
   const { canInstall, promptInstall } = useInstallPrompt();
   const [visible, setVisible] = useState(false);
 
@@ -44,9 +57,9 @@ export default function InstallPrompt() {
           <Download size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-slate-900 dark:text-white">Cài Hub Xử Lý Ảnh lên máy</p>
+          <p className="text-sm font-bold text-slate-900 dark:text-white">{T.title[locale]}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-            Dùng nhanh hơn như một ứng dụng, không cần mở trình duyệt mỗi lần.
+            {T.desc[locale]}
           </p>
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -54,22 +67,22 @@ export default function InstallPrompt() {
               onClick={install}
               className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
             >
-              Cài ngay
+              {T.installNow[locale]}
             </button>
             <button
               type="button"
               onClick={dismiss}
               className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >
-              Để sau
+              {T.later[locale]}
             </button>
           </div>
         </div>
         <button
           type="button"
           onClick={dismiss}
-          title="Đóng"
-          aria-label="Đóng"
+          title={T.close[locale]}
+          aria-label={T.close[locale]}
           className="shrink-0 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
         >
           <X size={16} />
