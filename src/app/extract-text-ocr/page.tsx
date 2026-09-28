@@ -90,7 +90,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "trich-xuat-chu" && tool.available)
+  .filter((tool) => tool.slug !== "extract-text-ocr" && tool.available)
   .slice(0, 3);
 
 export default function TrichXuatChuPage() {

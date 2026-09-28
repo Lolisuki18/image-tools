@@ -90,7 +90,7 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "bo-goc-anh" && tool.available).slice(0, 3);
+const otherTools = tools.filter((tool) => tool.slug !== "crop-circle-avatar" && tool.available).slice(0, 3);
 
 export default function BoGocAnhPage() {
   return (

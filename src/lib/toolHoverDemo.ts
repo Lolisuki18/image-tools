@@ -1,22 +1,22 @@
 export type HoverDemoKind = "shrink" | "wipe-reveal" | "grid-split" | "transform-cycle" | "sparkle-highlight";
 
 const KIND_BY_SLUG: Record<string, HoverDemoKind> = {
-  "nen-anh": "shrink",
-  "doi-dinh-dang-anh": "transform-cycle",
-  "xoa-nen-anh": "wipe-reveal",
-  "tao-qr-code": "grid-split",
-  "ghep-pdf": "transform-cycle",
-  "cat-thu-nho-anh": "grid-split",
-  "dong-dau-anh": "sparkle-highlight",
-  "anh-sang-pdf": "transform-cycle",
-  "pdf-sang-anh": "transform-cycle",
-  "trich-xuat-chu": "sparkle-highlight",
-  "trich-xuat-mau": "sparkle-highlight",
-  "xoa-metadata": "wipe-reveal",
-  "bo-goc-anh": "grid-split",
-  "che-mo-anh": "wipe-reveal",
-  "dep-anh-chup-man-hinh": "sparkle-highlight",
-  "chia-luoi-anh": "grid-split",
+  "compress-image": "shrink",
+  "convert-image-format": "transform-cycle",
+  "remove-background": "wipe-reveal",
+  "qr-code-generator": "grid-split",
+  "merge-pdf": "transform-cycle",
+  "crop-resize-image": "grid-split",
+  "watermark-image": "sparkle-highlight",
+  "images-to-pdf": "transform-cycle",
+  "pdf-to-images": "transform-cycle",
+  "extract-text-ocr": "sparkle-highlight",
+  "extract-color-palette": "sparkle-highlight",
+  "remove-image-metadata": "wipe-reveal",
+  "crop-circle-avatar": "grid-split",
+  "blur-censor-image": "wipe-reveal",
+  "screenshot-frame": "sparkle-highlight",
+  "image-grid-splitter": "grid-split",
 };
 
 export function getHoverDemoKind(slug: string): HoverDemoKind {

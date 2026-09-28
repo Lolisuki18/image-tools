@@ -76,7 +76,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "doi-dinh-dang-anh" && tool.available)
+  .filter((tool) => tool.slug !== "convert-image-format" && tool.available)
   .slice(0, 3);
 
 export default function DoiDinhDangAnhPage() {

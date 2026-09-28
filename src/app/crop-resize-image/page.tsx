@@ -91,7 +91,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "cat-thu-nho-anh" && tool.available)
+  .filter((tool) => tool.slug !== "crop-resize-image" && tool.available)
   .slice(0, 3);
 
 export default function CatThuNhoAnhPage() {

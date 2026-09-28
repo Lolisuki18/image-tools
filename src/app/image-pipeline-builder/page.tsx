@@ -80,7 +80,7 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "quy-trinh-anh" && tool.available).slice(0, 3);
+const otherTools = tools.filter((tool) => tool.slug !== "image-pipeline-builder" && tool.available).slice(0, 3);
 
 export default function QuyTrinhAnhPage() {
   return (

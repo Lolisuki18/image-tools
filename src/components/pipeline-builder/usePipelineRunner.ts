@@ -49,7 +49,7 @@ export function usePipelineRunner() {
         }
       }
 
-      const filename = `quy-trinh-anh-${Date.now()}.${guessOutputExtension(currentFile)}`;
+      const filename = `image-pipeline-${Date.now()}.${guessOutputExtension(currentFile)}`;
       await saveBlob(currentFile, filename);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Có lỗi xảy ra khi chạy quy trình");

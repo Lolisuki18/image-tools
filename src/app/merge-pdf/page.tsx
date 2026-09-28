@@ -85,7 +85,7 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "ghep-pdf" && tool.available).slice(0, 3);
+const otherTools = tools.filter((tool) => tool.slug !== "merge-pdf" && tool.available).slice(0, 3);
 
 export default function GhepPdfPage() {
   return (

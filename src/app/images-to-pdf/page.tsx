@@ -91,7 +91,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "anh-sang-pdf" && tool.available)
+  .filter((tool) => tool.slug !== "images-to-pdf" && tool.available)
   .slice(0, 3);
 
 export default function AnhSangPdfPage() {

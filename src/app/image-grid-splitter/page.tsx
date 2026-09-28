@@ -85,7 +85,7 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "chia-luoi-anh" && tool.available).slice(0, 3);
+const otherTools = tools.filter((tool) => tool.slug !== "image-grid-splitter" && tool.available).slice(0, 3);
 
 export default function ChiaLuoiAnhPage() {
   return (

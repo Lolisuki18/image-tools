@@ -224,7 +224,7 @@ export function useMetadataStripper() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    await saveBlob(zipBlob, "anh-da-xoa-metadata.zip", { silent: true });
+    await saveBlob(zipBlob, "remove-image-metadata.zip", { silent: true });
   }, [items]);
 
   useEffect(

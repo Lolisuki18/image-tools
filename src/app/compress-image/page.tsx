@@ -76,7 +76,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "nen-anh" && tool.available)
+  .filter((tool) => tool.slug !== "compress-image" && tool.available)
   .slice(0, 3);
 
 export default function NenAnhPage() {

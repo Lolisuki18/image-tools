@@ -91,7 +91,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "dep-anh-chup-man-hinh" && tool.available)
+  .filter((tool) => tool.slug !== "screenshot-frame" && tool.available)
   .slice(0, 3);
 
 export default function DepAnhChupManHinhPage() {

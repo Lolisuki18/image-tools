@@ -86,7 +86,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "xoa-metadata" && tool.available)
+  .filter((tool) => tool.slug !== "remove-image-metadata" && tool.available)
   .slice(0, 3);
 
 export default function XoaMetadataPage() {

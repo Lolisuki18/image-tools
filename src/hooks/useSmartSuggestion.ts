@@ -15,8 +15,8 @@ export type SmartSuggestion = {
   file: File;
 };
 
-const HEAVY_FILE_SUGGESTION = { slug: "nen-anh", reason: "heavy-file" as const };
-const SOLID_BACKGROUND_SUGGESTION = { slug: "xoa-nen-anh", reason: "solid-background" as const };
+const HEAVY_FILE_SUGGESTION = { slug: "compress-image", reason: "heavy-file" as const };
+const SOLID_BACKGROUND_SUGGESTION = { slug: "remove-background", reason: "solid-background" as const };
 
 /** Phân tích ảnh vừa upload (dùng chung bởi mọi tool) và gợi ý 1 tool khác phù
  * hợp hơn, kèm cơ chế điều hướng + bàn giao file để tool đích không cần upload

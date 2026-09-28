@@ -89,7 +89,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "tao-qr-code" && tool.available)
+  .filter((tool) => tool.slug !== "qr-code-generator" && tool.available)
   .slice(0, 3);
 
 export default function TaoQRCodePage() {

@@ -184,7 +184,7 @@ export function usePdfToImages() {
           zip.file(`trang-${String(pageNumber).padStart(3, "0")}.${ext}`, blob);
         });
         const zipBlob = await zip.generateAsync({ type: "blob" });
-        await saveBlob(zipBlob, "pdf-sang-anh.zip");
+        await saveBlob(zipBlob, "pdf-to-images.zip");
       }
       setExportState("idle");
     } catch (error) {

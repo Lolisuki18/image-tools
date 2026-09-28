@@ -12,15 +12,48 @@ import {
   Flame
 } from "lucide-react";
 import { getAvailableTools, getPopularTools, type ToolCategory } from "@/lib/tools";
+import { useLocale } from "@/hooks/useLocale";
 import DonateButton from "@/components/DonateButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import SoundToggle from "@/components/layout/SoundToggle";
 import InstallButton from "@/components/layout/InstallButton";
 import SaveFolderButton from "@/components/layout/SaveFolderButton";
+import LanguageToggle from "@/components/layout/LanguageToggle";
 import { openCommandPalette } from "@/hooks/useCommandPalette";
 
 const allTools = getAvailableTools();
 const popularTools = getPopularTools();
+
+// Chuỗi hiển thị dùng chung cho Header — tra theo locale hiện tại (xem
+// useLocale.ts). Chỉ bọc khung UI cố định của Header, KHÔNG đổi href của bất
+// kỳ link nào (URL giữ nguyên hệt nhau ở cả 2 ngôn ngữ, xem Phần B của plan).
+const T = {
+  searchTitle: { vi: "Tìm công cụ (Ctrl+K)", en: "Search tools (Ctrl+K)" },
+  searchLabel: { vi: "Tìm công cụ...", en: "Search tools..." },
+  home: { vi: "Trang chủ", en: "Home" },
+  toolsMenu: { vi: "Kho công cụ", en: "All Tools" },
+  quickSearchSr: { vi: "Tìm nhanh công cụ", en: "Quick tool search" },
+  quickSearchPlaceholder: { vi: "Tìm nhanh công cụ...", en: "Quick tool search..." },
+  clearSearch: { vi: "Xóa từ khóa tìm kiếm", en: "Clear search" },
+  tabAll: { vi: "Tất cả", en: "All" },
+  tabImage: { vi: "Ảnh", en: "Image" },
+  tabDocument: { vi: "PDF", en: "PDF" },
+  tabAi: { vi: "AI", en: "AI" },
+  tabUtility: { vi: "Tiện ích", en: "Utility" },
+  popularTools: { vi: "Công cụ nổi bật", en: "Popular Tools" },
+  noResults: { vi: "Không tìm thấy công cụ nào khớp từ khóa.", en: "No tools match your search." },
+  safeBrowser: { vi: "100% xử lý an toàn tại trình duyệt", en: "100% safe, processed in your browser" },
+  viewAll: { vi: "Xem toàn bộ", en: "View all" },
+  toolsSuffix: { vi: "công cụ →", en: "tools →" },
+  about: { vi: "Giới thiệu", en: "About" },
+  mobileSearchTitle: { vi: "Tìm công cụ", en: "Search tools" },
+  openToolsMenu: { vi: "Mở danh mục công cụ", en: "Open tools menu" },
+  closeMenu: { vi: "Đóng menu", en: "Close menu" },
+  drawerSearchPlaceholder: { vi: "Tìm công cụ...", en: "Search tools..." },
+  toolsListLabel: { vi: "Danh sách công cụ", en: "Tools list" },
+  aboutAndPrivacy: { vi: "Giới thiệu & Bảo mật", en: "About & Privacy" },
+  privacyPolicy: { vi: "Chính sách bảo mật", en: "Privacy Policy" },
+} as const;
 
 // Mỗi category có màu nhận diện riêng khi active — khớp với ToolDirectory.tsx
 // và categoryStyles trong ToolCard.tsx để nhất quán xuyên suốt trang.
@@ -58,12 +91,13 @@ function normalizeVietnamese(str: string): string {
   return str
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[̀-ͯ]/g, "")
     .replace(/đ/g, "d")
     .trim();
 }
 
 export default function Header() {
+  const locale = useLocale();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<"all" | ToolCategory>("all");
@@ -170,14 +204,14 @@ export default function Header() {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           {/* Logo thương hiệu */}
-          <Link 
-            href="/" 
+          <Link
+            href="/"
             className="group flex items-center gap-2.5 font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-95 dark:text-white"
           >
-            <img 
-              src="/logo.jpg" 
-              alt="Hub Xử Lý Ảnh" 
-              className="h-9 w-9 rounded-xl shadow-md shadow-primary/20 ring-1 ring-slate-900/5 transition-transform duration-200 group-hover:scale-105 dark:ring-white/10" 
+            <img
+              src="/logo.jpg"
+              alt="Hub Xử Lý Ảnh"
+              className="h-9 w-9 rounded-xl shadow-md shadow-primary/20 ring-1 ring-slate-900/5 transition-transform duration-200 group-hover:scale-105 dark:ring-white/10"
             />
             <div className="flex flex-col">
               <span className="text-base font-extrabold leading-none sm:text-lg">
@@ -200,11 +234,11 @@ export default function Header() {
             <button
               type="button"
               onClick={openCommandPalette}
-              title="Tìm công cụ (Ctrl+K)"
+              title={T.searchTitle[locale]}
               className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400 transition-all hover:border-slate-300 hover:bg-white hover:text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-500 dark:hover:border-slate-700 dark:hover:bg-slate-800/60 dark:hover:text-slate-300"
             >
               <Search size={15} />
-              <span className="hidden lg:inline">Tìm công cụ...</span>
+              <span className="hidden lg:inline">{T.searchLabel[locale]}</span>
               <kbd className="ml-0.5 hidden items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 shadow-[0_1px_0_rgba(0,0,0,0.06)] lg:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                 Ctrl K
               </kbd>
@@ -214,7 +248,7 @@ export default function Header() {
               href="/"
               className="rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
             >
-              Trang chủ
+              {T.home[locale]}
             </Link>
 
             {/* Mega Dropdown "Công cụ" */}
@@ -229,7 +263,7 @@ export default function Header() {
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
                 }`}
               >
-                <span>Kho công cụ</span>
+                <span>{T.toolsMenu[locale]}</span>
                 <ChevronDown
                   size={15}
                   className={`transition-transform duration-200 ${toolsOpen ? "rotate-180 text-primary dark:text-blue-400" : "text-slate-400"}`}
@@ -244,7 +278,7 @@ export default function Header() {
                     <div className="flex items-center gap-2">
                       <div className="relative flex-1">
                         <label htmlFor={headerSearchInputId} className="sr-only">
-                          Tìm nhanh công cụ
+                          {T.quickSearchSr[locale]}
                         </label>
                         <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
@@ -252,15 +286,15 @@ export default function Header() {
                           type="text"
                           value={menuSearchQuery}
                           onChange={(e) => setMenuSearchQuery(e.target.value)}
-                          placeholder="Tìm nhanh công cụ..."
+                          placeholder={T.quickSearchPlaceholder[locale]}
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 transition-all focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-blue-500 dark:focus:bg-slate-900"
                         />
                         {menuSearchQuery && (
                           <button
                             type="button"
                             onClick={() => setMenuSearchQuery("")}
-                            title="Xóa từ khóa tìm kiếm"
-                            aria-label="Xóa từ khóa tìm kiếm"
+                            title={T.clearSearch[locale]}
+                            aria-label={T.clearSearch[locale]}
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                           >
                             <X size={13} />
@@ -272,11 +306,11 @@ export default function Header() {
                       <div className="flex items-center gap-1">
                         {(
                           [
-                            { id: "all", label: "Tất cả" },
-                            { id: "image", label: "Ảnh" },
-                            { id: "document", label: "PDF" },
-                            { id: "ai", label: "AI" },
-                            { id: "utility", label: "Tiện ích" },
+                            { id: "all", label: T.tabAll[locale] },
+                            { id: "image", label: T.tabImage[locale] },
+                            { id: "document", label: T.tabDocument[locale] },
+                            { id: "ai", label: T.tabAi[locale] },
+                            { id: "utility", label: T.tabUtility[locale] },
                           ] as const
                         ).map((tab) => (
                           <button
@@ -301,7 +335,7 @@ export default function Header() {
                     <div className="border-b border-slate-100 py-3 dark:border-slate-800">
                       <p className="flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                         <Flame size={12} className="text-amber-500" />
-                        Công cụ nổi bật
+                        {T.popularTools[locale]}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5 px-1">
                         {popularTools.map((tool) => {
@@ -315,7 +349,7 @@ export default function Header() {
                               className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-all hover:border-primary/40 hover:text-primary dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
                             >
                               <Icon size={12} className={accent.icon} />
-                              {tool.name}
+                              {locale === "en" ? tool.nameEn : tool.name}
                             </Link>
                           );
                         })}
@@ -347,7 +381,7 @@ export default function Header() {
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
                                   <span className="truncate text-xs font-bold text-slate-800 group-hover:text-primary dark:text-slate-200 dark:group-hover:text-blue-400">
-                                    {tool.name}
+                                    {locale === "en" ? tool.nameEn : tool.name}
                                   </span>
                                   {tool.category === "ai" && (
                                     <span className="rounded-sm bg-fuchsia-100 px-1 py-0.2 text-[9px] font-extrabold text-fuchsia-700 uppercase dark:bg-fuchsia-950 dark:text-fuchsia-300">
@@ -356,7 +390,7 @@ export default function Header() {
                                   )}
                                 </div>
                                 <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
-                                  {tool.shortDescription}
+                                  {locale === "en" ? tool.shortDescriptionEn : tool.shortDescription}
                                 </p>
                               </div>
                             </Link>
@@ -365,7 +399,7 @@ export default function Header() {
                       </div>
                     ) : (
                       <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                        Không tìm thấy công cụ nào khớp từ khóa.
+                        {T.noResults[locale]}
                       </div>
                     )}
                     {/* Gợi ý còn thêm nội dung bên dưới khi danh sách dài phải cuộn */}
@@ -379,14 +413,14 @@ export default function Header() {
                   <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
                     <span className="flex items-center gap-1.5 text-emerald-600 font-medium dark:text-emerald-400">
                       <ShieldCheck size={14} />
-                      100% xử lý an toàn tại trình duyệt
+                      {T.safeBrowser[locale]}
                     </span>
                     <Link
                       href="/#tools-explorer"
                       onClick={() => setToolsOpen(false)}
                       className="font-semibold text-primary hover:underline dark:text-blue-400"
                     >
-                      Xem toàn bộ {allTools.length} công cụ →
+                      {T.viewAll[locale]} {allTools.length} {T.toolsSuffix[locale]}
                     </Link>
                   </div>
                 </div>
@@ -394,10 +428,10 @@ export default function Header() {
             </div>
 
             <Link
-              href="/gioi-thieu"
+              href="/about"
               className="rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
             >
-              Giới thiệu
+              {T.about[locale]}
             </Link>
 
             {/* Dark Mode Switcher & Donate */}
@@ -405,6 +439,7 @@ export default function Header() {
               <InstallButton />
               <SaveFolderButton />
               <SoundToggle />
+              <LanguageToggle />
               <ThemeToggle />
               <DonateButton />
             </div>
@@ -416,19 +451,20 @@ export default function Header() {
               type="button"
               onClick={openCommandPalette}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-              title="Tìm công cụ"
-              aria-label="Tìm công cụ"
+              title={T.mobileSearchTitle[locale]}
+              aria-label={T.mobileSearchTitle[locale]}
             >
               <Search size={18} />
             </button>
             <InstallButton />
+            <LanguageToggle />
             <ThemeToggle />
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-              title="Mở danh mục công cụ"
-              aria-label="Mở danh mục công cụ"
+              title={T.openToolsMenu[locale]}
+              aria-label={T.openToolsMenu[locale]}
             >
               <Menu size={20} />
             </button>
@@ -451,10 +487,10 @@ export default function Header() {
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <img 
-                  src="/logo.jpg" 
-                  alt="Hub Xử Lý Ảnh" 
-                  className="h-8 w-8 rounded-lg shadow-sm" 
+                <img
+                  src="/logo.jpg"
+                  alt="Hub Xử Lý Ảnh"
+                  className="h-8 w-8 rounded-lg shadow-sm"
                 />
                 <span className="font-bold text-slate-900 dark:text-white">Hub Xử Lý Ảnh</span>
               </div>
@@ -462,8 +498,8 @@ export default function Header() {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                title="Đóng menu"
-                aria-label="Đóng menu"
+                title={T.closeMenu[locale]}
+                aria-label={T.closeMenu[locale]}
               >
                 <X size={20} />
               </button>
@@ -477,7 +513,7 @@ export default function Header() {
                   type="text"
                   value={menuSearchQuery}
                   onChange={(e) => setMenuSearchQuery(e.target.value)}
-                  placeholder="Tìm công cụ..."
+                  placeholder={T.drawerSearchPlaceholder[locale]}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500"
                 />
               </div>
@@ -486,7 +522,7 @@ export default function Header() {
             {/* Drawer Tool List */}
             <div className="flex-1 overflow-y-auto px-3 py-3">
               <p className="px-3 pb-2 text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-                Danh sách công cụ ({filteredDropdownTools.length})
+                {T.toolsListLabel[locale]} ({filteredDropdownTools.length})
               </p>
               <div className="space-y-1">
                 {filteredDropdownTools.map((tool) => {
@@ -507,10 +543,10 @@ export default function Header() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          {tool.name}
+                          {locale === "en" ? tool.nameEn : tool.name}
                         </p>
                         <p className="truncate text-[10px] text-slate-400 dark:text-slate-500">
-                          {tool.shortDescription}
+                          {locale === "en" ? tool.shortDescriptionEn : tool.shortDescription}
                         </p>
                       </div>
                     </Link>
@@ -523,18 +559,18 @@ export default function Header() {
             <div className="border-t border-slate-100 bg-slate-50/80 p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900/80">
               <div className="flex flex-col gap-1 text-xs text-slate-600 dark:text-slate-400">
                 <Link
-                  href="/gioi-thieu"
+                  href="/about"
                   onClick={() => setDrawerOpen(false)}
                   className="rounded-lg px-2 py-1.5 font-medium hover:bg-white dark:hover:bg-slate-800"
                 >
-                  Giới thiệu &amp; Bảo mật
+                  {T.aboutAndPrivacy[locale]}
                 </Link>
                 <Link
-                  href="/chinh-sach-bao-mat"
+                  href="/privacy-policy"
                   onClick={() => setDrawerOpen(false)}
                   className="rounded-lg px-2 py-1.5 font-medium hover:bg-white dark:hover:bg-slate-800"
                 >
-                  Chính sách bảo mật
+                  {T.privacyPolicy[locale]}
                 </Link>
               </div>
 

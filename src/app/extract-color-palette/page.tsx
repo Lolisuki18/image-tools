@@ -86,7 +86,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "trich-xuat-mau" && tool.available)
+  .filter((tool) => tool.slug !== "extract-color-palette" && tool.available)
   .slice(0, 3);
 
 export default function TrichXuatMauPage() {

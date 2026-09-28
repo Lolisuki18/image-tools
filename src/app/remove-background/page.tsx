@@ -86,7 +86,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "xoa-nen-anh" && tool.available)
+  .filter((tool) => tool.slug !== "remove-background" && tool.available)
   .slice(0, 3);
 
 export default function XoaNenAnhPage() {

@@ -76,7 +76,7 @@ export function useGridSplitter() {
           zip.file(`tile-${String(i + 1).padStart(2, "0")}.${ext}`, blob);
         });
         const zipBlob = await zip.generateAsync({ type: "blob" });
-        await saveBlob(zipBlob, "chia-luoi-anh.zip");
+        await saveBlob(zipBlob, "image-grid-splitter.zip");
 
         setExportState("idle");
       } catch (error) {

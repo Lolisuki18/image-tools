@@ -61,7 +61,7 @@ export default function BgRemoveTool() {
   const handoffFileRef = useRef<File | null>(null);
   useEffect(() => {
     if (!handoffFileRef.current) {
-      const handoff = consumePendingHandoff("xoa-nen-anh");
+      const handoff = consumePendingHandoff("remove-background");
       if (handoff && handoff.files.length > 0) handoffFileRef.current = handoff.files[0];
     }
     if (handoffFileRef.current) processFile(handoffFileRef.current);

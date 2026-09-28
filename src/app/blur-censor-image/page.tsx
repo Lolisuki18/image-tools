@@ -85,7 +85,7 @@ const faqs = [
   },
 ];
 
-const otherTools = tools.filter((tool) => tool.slug !== "che-mo-anh" && tool.available).slice(0, 3);
+const otherTools = tools.filter((tool) => tool.slug !== "blur-censor-image" && tool.available).slice(0, 3);
 
 export default function CheMoAnhPage() {
   return (

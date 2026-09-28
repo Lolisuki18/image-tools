@@ -225,7 +225,7 @@ export function usePdfMerger() {
         }));
 
       const blob = await mergePdfPages(mergeSources, pageSpecs);
-      await saveBlob(blob, "ghep-pdf.pdf");
+      await saveBlob(blob, "merge-pdf.pdf");
       setMergeState("idle");
     } catch (error) {
       setMergeState("error");

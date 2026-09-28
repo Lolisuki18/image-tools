@@ -40,7 +40,7 @@ export default function CompressionTool() {
   // tiêu thụ đúng 1 lần, consumePendingHandoff trả về null trong mọi trường
   // hợp bình thường khác (vào thẳng trang, đã reload...).
   useEffect(() => {
-    const handoff = consumePendingHandoff("nen-anh");
+    const handoff = consumePendingHandoff("compress-image");
     if (!handoff) return;
     addFiles(handoff.files, quality, convertToWebP);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,9 +1,33 @@
+"use client";
+
 import Link from "next/link";
 import { ShieldCheck, WifiOff, KeyRound } from "lucide-react";
 import DonateButton from "@/components/DonateButton";
 import { getPopularTools } from "@/lib/tools";
+import { useLocale } from "@/hooks/useLocale";
+
+const T = {
+  tagline: {
+    vi: "Bộ công cụ xử lý ảnh & file chạy thẳng trên trình duyệt của bạn — không upload, không máy chủ, không rủi ro rò rỉ dữ liệu.",
+    en: "A toolkit for images & files that runs right in your browser — no upload, no server, no data-leak risk.",
+  },
+  badgeLocal: { vi: "Ảnh không rời khỏi thiết bị của bạn", en: "Your images never leave your device" },
+  badgeOffline: { vi: "Xử lý hoàn toàn ngoại tuyến (offline-first)", en: "Fully offline processing (offline-first)" },
+  badgeNoAccount: { vi: "Không cần đăng ký tài khoản", en: "No account required" },
+  popularTools: { vi: "Công cụ phổ biến", en: "Popular Tools" },
+  aboutUs: { vi: "Về chúng tôi", en: "About Us" },
+  about: { vi: "Giới thiệu", en: "About" },
+  privacyPolicy: { vi: "Chính sách bảo mật", en: "Privacy Policy" },
+  termsOfUse: { vi: "Điều khoản sử dụng", en: "Terms of Use" },
+  contact: { vi: "Liên hệ & Góp ý", en: "Contact & Feedback" },
+  copyright: {
+    vi: "Mọi thao tác xử lý đều diễn ra cục bộ trên trình duyệt của bạn.",
+    en: "All processing happens locally, right in your browser.",
+  },
+} as const;
 
 export default function Footer() {
+  const locale = useLocale();
   const year = new Date().getFullYear();
   const popularTools = getPopularTools();
 
@@ -18,21 +42,20 @@ export default function Footer() {
           <div className="space-y-3 sm:col-span-1">
             <p className="text-base font-extrabold text-slate-900 dark:text-white">Hub Xử Lý Ảnh</p>
             <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              Bộ công cụ xử lý ảnh &amp; file chạy thẳng trên trình duyệt của bạn — không upload,
-              không máy chủ, không rủi ro rò rỉ dữ liệu.
+              {T.tagline[locale]}
             </p>
             <div className="flex flex-col gap-1.5 pt-1">
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 text-xs font-medium text-primary dark:bg-blue-950/60 dark:text-blue-300">
                 <ShieldCheck size={12} />
-                Ảnh không rời khỏi thiết bị của bạn
+                {T.badgeLocal[locale]}
               </span>
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 <WifiOff size={12} />
-                Xử lý hoàn toàn ngoại tuyến (offline-first)
+                {T.badgeOffline[locale]}
               </span>
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 <KeyRound size={12} />
-                Không cần đăng ký tài khoản
+                {T.badgeNoAccount[locale]}
               </span>
             </div>
           </div>
@@ -40,13 +63,13 @@ export default function Footer() {
           {/* Công cụ phổ biến */}
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Công cụ phổ biến
+              {T.popularTools[locale]}
             </p>
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
               {popularTools.map((tool) => (
                 <li key={tool.slug}>
                   <Link href={`/${tool.slug}`} className="transition-colors hover:text-primary dark:hover:text-blue-400">
-                    {tool.name}
+                    {locale === "en" ? tool.nameEn : tool.name}
                   </Link>
                 </li>
               ))}
@@ -56,36 +79,36 @@ export default function Footer() {
           {/* Về chúng tôi */}
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Về chúng tôi
+              {T.aboutUs[locale]}
             </p>
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <Link href="/gioi-thieu" className="transition-colors hover:text-primary dark:hover:text-blue-400">
-                  Giới thiệu
+                <Link href="/about" className="transition-colors hover:text-primary dark:hover:text-blue-400">
+                  {T.about[locale]}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/chinh-sach-bao-mat"
+                  href="/privacy-policy"
                   className="transition-colors hover:text-primary dark:hover:text-blue-400"
                 >
-                  Chính sách bảo mật
+                  {T.privacyPolicy[locale]}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/dieu-khoan-su-dung"
+                  href="/terms-of-use"
                   className="transition-colors hover:text-primary dark:hover:text-blue-400"
                 >
-                  Điều khoản sử dụng
+                  {T.termsOfUse[locale]}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/lien-he"
+                  href="/contact"
                   className="transition-colors hover:text-primary dark:hover:text-blue-400"
                 >
-                  Liên hệ &amp; Góp ý
+                  {T.contact[locale]}
                 </Link>
               </li>
               <li>
@@ -96,7 +119,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
-          © {year} Hub Xử Lý Ảnh. Mọi thao tác xử lý đều diễn ra cục bộ trên trình duyệt của bạn.
+          © {year} Hub Xử Lý Ảnh. {T.copyright[locale]}
         </div>
       </div>
     </footer>

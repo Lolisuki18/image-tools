@@ -116,7 +116,7 @@ export function useImagesToPdf() {
         setExportProgress({ processed, total })
       );
 
-      await saveBlob(blob, "anh-ghep-pdf.pdf");
+      await saveBlob(blob, "images-to-pdf.pdf");
       setExportState("idle");
     } catch (error) {
       setExportState("error");

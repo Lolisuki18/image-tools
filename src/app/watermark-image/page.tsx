@@ -91,7 +91,7 @@ const faqs = [
 ];
 
 const otherTools = tools
-  .filter((tool) => tool.slug !== "dong-dau-anh" && tool.available)
+  .filter((tool) => tool.slug !== "watermark-image" && tool.available)
   .slice(0, 3);
 
 export default function DongDauAnhPage() {

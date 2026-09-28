@@ -89,7 +89,7 @@ function CommandPaletteDialog() {
       const { isHeavy, hasSolidBackground } = await analyzeUpload(files[0]);
       setAnalyzing(false);
 
-      const guess = isHeavy ? "nen-anh" : hasSolidBackground ? "xoa-nen-anh" : null;
+      const guess = isHeavy ? "compress-image" : hasSolidBackground ? "remove-background" : null;
       if (guess) {
         goToTool(guess, files);
       } else {
