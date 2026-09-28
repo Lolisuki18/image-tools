@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { Link2 } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 type UrlFormProps = {
   url: string;
@@ -9,13 +10,14 @@ type UrlFormProps = {
 };
 
 export default function UrlForm({ url, onChange }: UrlFormProps) {
+  const locale = useLocale();
   const urlInputId = useId();
 
   return (
     <div className="space-y-3 text-sm">
       <label htmlFor={urlInputId} className="flex items-center gap-1.5 font-semibold text-slate-700">
         <Link2 size={15} className="text-primary" />
-        Đường dẫn Website / Link
+        {locale === "en" ? "Website / link" : "Đường dẫn Website / Link"}
       </label>
       <div className="relative">
         <input
@@ -28,7 +30,9 @@ export default function UrlForm({ url, onChange }: UrlFormProps) {
         />
       </div>
       <p className="text-xs text-slate-500">
-        Nhập link trang web, link mạng xã hội (Facebook, TikTok, YouTube) hoặc link sản phẩm.
+        {locale === "en"
+          ? "Enter a website link, social media link (Facebook, TikTok, YouTube), or product link."
+          : "Nhập link trang web, link mạng xã hội (Facebook, TikTok, YouTube) hoặc link sản phẩm."}
       </p>
     </div>
   );

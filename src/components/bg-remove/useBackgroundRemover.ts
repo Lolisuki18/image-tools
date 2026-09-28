@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useLocale } from "@/hooks/useLocale";
 import type { BgRemoveItem, BgRemoveStatus } from "./types";
 
 // Giới hạn an toàn trên mobile — đặc biệt iOS Safari với WASM silent crash
@@ -54,6 +55,7 @@ async function safeScaleFile(file: File): Promise<File> {
 }
 
 export function useBackgroundRemover() {
+  const locale = useLocale();
   const [item, setItem] = useState<BgRemoveItem | null>(null);
   // Tracks whether the current item has been removed — prevents stale async
   // callbacks from setting state after the user clicked "Thử ảnh khác"
@@ -166,15 +168,19 @@ export function useBackgroundRemover() {
               ...prev,
               status: "error",
               errorMessage: isOOM
-                ? "Thiết bị không đủ bộ nhớ để xử lý ảnh này. Vui lòng thử ảnh có độ phân giải nhỏ hơn."
+                ? locale === "en"
+                  ? "The device doesn't have enough memory to process this image. Please try a lower-resolution image."
+                  : "Thiết bị không đủ bộ nhớ để xử lý ảnh này. Vui lòng thử ảnh có độ phân giải nhỏ hơn."
                 : err instanceof Error
                   ? err.message
-                  : "Lỗi không xác định khi xóa nền.",
+                  : locale === "en"
+                    ? "Unknown error while removing the background."
+                    : "Lỗi không xác định khi xóa nền.",
             }
           : prev,
       );
     }
-  }, []);
+  }, [locale]);
 
   /**
    * Reset về trạng thái ban đầu + revoke blob URLs để giải phóng RAM.

@@ -8,6 +8,7 @@ import PipelineCanvas from "./PipelineCanvas";
 import NodePalette from "./NodePalette";
 import NodeConfigPanel from "./NodeConfigPanel";
 import { usePipelineRunner, type AnyPipelineNodeInstance } from "./usePipelineRunner";
+import { useLocale } from "@/hooks/useLocale";
 
 function createInstanceId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -17,6 +18,7 @@ function createInstanceId() {
  * tuyến tính, 1 ảnh nguồn duy nhất tại 1 thời điểm — không hỗ trợ lưu nhiều
  * quy trình đặt tên hay xử lý hàng loạt ảnh, đúng phạm vi MVP đã chốt. */
 export default function PipelineBuilderTool() {
+  const locale = useLocale();
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [order, setOrder] = useState<AnyPipelineNodeInstance[]>([]);
@@ -97,7 +99,7 @@ export default function PipelineBuilderTool() {
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={12} />
-          Đổi ảnh khác
+          {locale === "en" ? "Change image" : "Đổi ảnh khác"}
         </button>
       </div>
 
@@ -118,7 +120,13 @@ export default function PipelineBuilderTool() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Play size={16} />
-            {isRunning ? "Đang chạy quy trình..." : "Chạy quy trình"}
+            {isRunning
+              ? locale === "en"
+                ? "Running pipeline..."
+                : "Đang chạy quy trình..."
+              : locale === "en"
+                ? "Run pipeline"
+                : "Chạy quy trình"}
           </button>
 
           {errorMessage && (

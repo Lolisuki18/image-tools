@@ -13,6 +13,7 @@ import { saveBlob } from "@/lib/saveBlob";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
 import { useContextMenu } from "@/hooks/useContextMenu";
+import { useLocale } from "@/hooks/useLocale";
 import type { MetadataStripItem } from "./types";
 
 type MetadataResultCardProps = {
@@ -21,6 +22,7 @@ type MetadataResultCardProps = {
 };
 
 export default function MetadataResultCard({ item, onRemove }: MetadataResultCardProps) {
+  const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [copied, setCopied] = useState(false);
   const contextMenu = useContextMenu();
@@ -33,7 +35,12 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } else {
-      showToast("error", "Trình duyệt này chưa hỗ trợ sao chép ảnh vào clipboard");
+      showToast(
+        "error",
+        locale === "en"
+          ? "This browser doesn't support copying images to the clipboard"
+          : "Trình duyệt này chưa hỗ trợ sao chép ảnh vào clipboard"
+      );
     }
   };
 
@@ -80,21 +87,21 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
               <span className="text-xs font-medium text-slate-700">
                 {formatBytes(item.resultSize)}
               </span>
-              <Badge variant="success">Đã xóa metadata</Badge>
+              <Badge variant="success">{locale === "en" ? "Metadata removed" : "Đã xóa metadata"}</Badge>
             </>
           )}
 
           {item.status === "processing" && (
             <span className="flex items-center gap-1 text-xs text-primary">
               <Loader2 size={11} className="animate-spin" />
-              Đang xử lý...
+              {locale === "en" ? "Processing..." : "Đang xử lý..."}
             </span>
           )}
 
           {item.status === "error" && (
             <span className="flex items-center gap-1 text-xs text-red-500">
               <TriangleAlert size={11} />
-              {item.errorMessage ?? "Lỗi khi xử lý"}
+              {item.errorMessage ?? (locale === "en" ? "Processing error" : "Lỗi khi xử lý")}
             </span>
           )}
         </div>
@@ -104,13 +111,19 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
       <div className="flex shrink-0 items-center gap-1.5">
         {item.status === "done" && item.resultUrl && (
           <>
-            <Tooltip label={copied ? "Đã sao chép" : "Sao chép ảnh"}>
+            <Tooltip
+              label={
+                copied
+                  ? locale === "en" ? "Copied" : "Đã sao chép"
+                  : locale === "en" ? "Copy image" : "Sao chép ảnh"
+              }
+            >
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={handleCopy}
-                aria-label="Sao chép ảnh vào clipboard"
+                aria-label={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào clipboard"}
               >
                 {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
               </Button>
@@ -121,7 +134,7 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
-              Tải về
+              {locale === "en" ? "Download" : "Tải về"}
             </button>
           </>
         )}
@@ -130,8 +143,8 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
           size="sm"
           onClick={requestRemove}
           className="p-1.5 text-slate-400 hover:text-red-500"
-          title="Xóa ảnh"
-          aria-label="Xóa ảnh"
+          title={locale === "en" ? "Remove image" : "Xóa ảnh"}
+          aria-label={locale === "en" ? "Remove image" : "Xóa ảnh"}
         >
           <Trash2 size={15} />
         </Button>
@@ -143,17 +156,17 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
           onClose={contextMenu.close}
           items={[
             {
-              label: "Tải về",
+              label: locale === "en" ? "Download" : "Tải về",
               icon: Download,
               onClick: () => saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name),
             },
-            { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            { label: locale === "en" ? "Copy image" : "Sao chép ảnh", icon: Copy, onClick: handleCopy },
             {
-              label: "Mở trong tab mới",
+              label: locale === "en" ? "Open in new tab" : "Mở trong tab mới",
               icon: ExternalLink,
               onClick: () => window.open(item.resultUrl, "_blank", "noopener,noreferrer"),
             },
-            { label: "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+            { label: locale === "en" ? "Remove" : "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
           ]}
         />
       )}

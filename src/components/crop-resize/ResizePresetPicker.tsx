@@ -1,13 +1,15 @@
 "use client";
 
-type PresetOption = { label: string; value: number | null };
+import { useLocale } from "@/hooks/useLocale";
+
+type PresetOption = { labelVi: string; labelEn: string; value: number | null };
 
 const OPTIONS: PresetOption[] = [
-  { label: "Giữ nguyên", value: null },
-  { label: "1920px", value: 1920 },
-  { label: "1280px", value: 1280 },
-  { label: "1080px", value: 1080 },
-  { label: "720px", value: 720 },
+  { labelVi: "Giữ nguyên", labelEn: "Original", value: null },
+  { labelVi: "1920px", labelEn: "1920px", value: 1920 },
+  { labelVi: "1280px", labelEn: "1280px", value: 1280 },
+  { labelVi: "1080px", labelEn: "1080px", value: 1080 },
+  { labelVi: "720px", labelEn: "720px", value: 720 },
 ];
 
 type ResizePresetPickerProps = {
@@ -17,13 +19,14 @@ type ResizePresetPickerProps = {
 };
 
 export default function ResizePresetPicker({ value, onChange, disabled }: ResizePresetPickerProps) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">
       {OPTIONS.map((opt) => {
         const active = opt.value === value;
         return (
           <button
-            key={opt.label}
+            key={opt.labelVi}
             type="button"
             disabled={disabled}
             onClick={() => onChange(opt.value)}
@@ -33,7 +36,7 @@ export default function ResizePresetPicker({ value, onChange, disabled }: Resize
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
-            {opt.label}
+            {locale === "en" ? opt.labelEn : opt.labelVi}
           </button>
         );
       })}

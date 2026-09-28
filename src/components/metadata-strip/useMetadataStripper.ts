@@ -5,6 +5,7 @@ import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { resolveImageFormat } from "@/lib/imageCanvas";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { MetadataStripItem } from "./types";
 
 // Helpers dưới đây cố ý copy từ useImageConverter.ts/useImageCompressor.ts
@@ -70,6 +71,7 @@ async function runWithConcurrency<T>(
 }
 
 export function useMetadataStripper() {
+  const locale = useLocale();
   const [items, setItems] = useState<MetadataStripItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
   const activeTasksRef = useRef<Set<Promise<void>>>(new Set());
@@ -91,7 +93,9 @@ export function useMetadataStripper() {
       const resultBlob = await withTimeout(
         convertImageToFormat(file, targetFormat, STRIP_QUALITY, controller.signal),
         STRIP_TIMEOUT_MS,
-        "Xử lý ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
+        locale === "en"
+          ? "Processing the image is taking too long, please try another image"
+          : "Xử lý ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
         () => controller.abort()
       );
 
@@ -105,7 +109,7 @@ export function useMetadataStripper() {
       // bị xóa sạch, đây là hành vi đúng chứ không phải thiếu sót.
       const outputFileName = withSuffix(
         file.name,
-        "-sach-metadata",
+        "-no-metadata",
         FORMAT_EXTENSION[targetFormat]
       );
 
@@ -132,13 +136,18 @@ export function useMetadataStripper() {
             ? {
                 ...item,
                 status: "error",
-                errorMessage: error instanceof Error ? error.message : "Lỗi không xác định",
+                errorMessage:
+                  error instanceof Error
+                    ? error.message
+                    : locale === "en"
+                      ? "Unknown error"
+                      : "Lỗi không xác định",
               }
             : item
         )
       );
     }
-  }, []);
+  }, [locale]);
 
   const stripIds = useCallback(
     async (targets: { id: string; file: File }[]) => {

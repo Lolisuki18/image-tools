@@ -19,10 +19,12 @@ import type { CropRectPx } from "@/lib/imageCanvas";
 import GridPresetPicker from "./GridPresetPicker";
 import { useGridSplitter } from "./useGridSplitter";
 import { GRID_LAYOUTS, type GridPresetId } from "./types";
+import { useLocale } from "@/hooks/useLocale";
 
 const GRID_ASPECT = 1;
 
 export default function GridSplitterTool() {
+  const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
@@ -132,12 +134,14 @@ export default function GridSplitterTool() {
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <Button variant="ghost" size="sm" onClick={reset}>
           <RefreshCw size={14} />
-          Chọn ảnh khác
+          {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
         </Button>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-slate-700">Bước 1: Chọn vùng vuông</p>
+        <p className="mb-2 text-sm font-semibold text-slate-700">
+          {locale === "en" ? "Step 1: Select a square area" : "Bước 1: Chọn vùng vuông"}
+        </p>
         <div className="relative inline-block touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
           <ReactCrop
             crop={crop}
@@ -178,7 +182,9 @@ export default function GridSplitterTool() {
       </div>
 
       <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p className="text-sm font-semibold text-slate-700">Bước 2: Chọn mẫu lưới</p>
+        <p className="text-sm font-semibold text-slate-700">
+          {locale === "en" ? "Step 2: Choose a grid pattern" : "Bước 2: Chọn mẫu lưới"}
+        </p>
         <GridPresetPicker value={preset} onChange={setPreset} disabled={exportState === "exporting"} />
       </div>
 
@@ -186,7 +192,8 @@ export default function GridSplitterTool() {
         <div className="space-y-2">
           <ProgressBar value={(exportProgress.processed / exportProgress.total) * 100} />
           <p className="text-xs text-slate-500">
-            Đang xử lý {exportProgress.processed}/{exportProgress.total} mảnh...
+            {locale === "en" ? "Processing" : "Đang xử lý"} {exportProgress.processed}/{exportProgress.total}{" "}
+            {locale === "en" ? "pieces..." : "mảnh..."}
           </p>
         </div>
       )}
@@ -202,12 +209,12 @@ export default function GridSplitterTool() {
         {exportState === "exporting" ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Đang xử lý...
+            {locale === "en" ? "Processing..." : "Đang xử lý..."}
           </>
         ) : (
           <>
             <PackageOpen size={16} />
-            Chia ảnh &amp; Tải .zip
+            {locale === "en" ? "Split image & download .zip" : "Chia ảnh & Tải .zip"}
           </>
         )}
       </Button>

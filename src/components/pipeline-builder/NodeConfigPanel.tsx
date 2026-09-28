@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { getPipelineNodeDef } from "@/lib/pipelineNodes";
 import NodeConfigForm from "@/lib/pipelineNodeConfigs";
+import { useLocale } from "@/hooks/useLocale";
 import type { AnyPipelineNodeInstance } from "./usePipelineRunner";
 
 type NodeConfigPanelProps = {
@@ -14,10 +15,11 @@ type NodeConfigPanelProps = {
 /** Panel cấu hình cho node đang chọn trên PipelineCanvas — rỗng khi chưa chọn
  * node nào. */
 export default function NodeConfigPanel({ instance, onChange, onRemove }: NodeConfigPanelProps) {
+  const locale = useLocale();
   if (!instance) {
     return (
       <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400 dark:border-slate-700">
-        Chọn 1 bước trong quy trình để chỉnh cấu hình.
+        {locale === "en" ? "Select a step in the pipeline to edit its settings." : "Chọn 1 bước trong quy trình để chỉnh cấu hình."}
       </div>
     );
   }
@@ -29,13 +31,15 @@ export default function NodeConfigPanel({ instance, onChange, onRemove }: NodeCo
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <def.icon size={16} className="shrink-0 text-primary" />
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{def.label}</p>
+          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+            {locale === "en" ? def.labelEn : def.label}
+          </p>
         </div>
         <button
           type="button"
           onClick={() => onRemove(instance.instanceId)}
-          title="Xóa bước này"
-          aria-label="Xóa bước này"
+          title={locale === "en" ? "Remove this step" : "Xóa bước này"}
+          aria-label={locale === "en" ? "Remove this step" : "Xóa bước này"}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40"
         >
           <Trash2 size={14} />

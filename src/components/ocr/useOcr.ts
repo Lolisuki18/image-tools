@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { closeDrawable, getDrawableSize, loadDrawable } from "@/lib/imageLoader";
+import { useLocale } from "@/hooks/useLocale";
 import type { OcrLang, OcrStatus } from "./types";
 
 // Type tối giản, tự khai báo — cố tình KHÔNG import type từ "tesseract.js"
@@ -15,11 +16,18 @@ type OcrWorker = {
 
 type ProgressLog = { status: string; progress: number };
 
-const STATUS_LABEL: Record<string, string> = {
+const STATUS_LABEL_VI: Record<string, string> = {
   "loading tesseract core": "Đang tải engine nhận diện...",
   "loading language traineddata": "Đang tải dữ liệu ngôn ngữ...",
   "initializing tesseract": "Đang khởi tạo...",
   "recognizing text": "Đang nhận diện chữ...",
+};
+
+const STATUS_LABEL_EN: Record<string, string> = {
+  "loading tesseract core": "Loading recognition engine...",
+  "loading language traineddata": "Loading language data...",
+  "initializing tesseract": "Initializing...",
+  "recognizing text": "Recognizing text...",
 };
 
 // URL tuyệt đối (không phải relative path) — tránh Next.js resolve sai
@@ -29,6 +37,7 @@ function tesseractAssetUrl(path: string) {
 }
 
 export function useOcr() {
+  const locale = useLocale();
   const [status, setStatus] = useState<OcrStatus>("idle");
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
@@ -61,13 +70,14 @@ export function useOcr() {
       langPath: tesseractAssetUrl("lang-data"),
       logger: (log: ProgressLog) => {
         setProgress(Math.round(log.progress * 100));
-        setProgressLabel(STATUS_LABEL[log.status] ?? log.status);
+        const statusLabel = locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL_VI;
+        setProgressLabel(statusLabel[log.status] ?? log.status);
       },
     })) as unknown as OcrWorker;
 
     workerRef.current = { worker, lang };
     return worker;
-  }, []);
+  }, [locale]);
 
   const recognize = useCallback(
     async (file: File, lang: OcrLang) => {
@@ -76,7 +86,7 @@ export function useOcr() {
       setErrorMessage(null);
       setResultText("");
       setProgress(0);
-      setProgressLabel("Đang chuẩn bị...");
+      setProgressLabel(locale === "en" ? "Preparing..." : "Đang chuẩn bị...");
 
       let drawable: Awaited<ReturnType<typeof loadDrawable>> | null = null;
       try {
@@ -89,7 +99,11 @@ export function useOcr() {
         canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (!ctx) {
-          throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+          throw new Error(
+            locale === "en"
+              ? "The browser doesn't support processing this image (it may be too large)"
+              : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+          );
         }
         // Chuyển xám + tăng tương phản trước khi OCR — tesseract.js khá nhạy
         // với chất lượng ảnh đầu vào, bước này cải thiện độ chính xác với
@@ -112,13 +126,17 @@ export function useOcr() {
         if (token !== tokenRef.current) return;
         setStatus("error");
         setErrorMessage(
-          error instanceof Error ? error.message : "Không thể nhận diện chữ trong ảnh này"
+          error instanceof Error
+            ? error.message
+            : locale === "en"
+              ? "Couldn't recognize any text in this image"
+              : "Không thể nhận diện chữ trong ảnh này"
         );
       } finally {
         if (drawable) closeDrawable(drawable);
       }
     },
-    [getWorker]
+    [getWorker, locale]
   );
 
   const reset = useCallback(() => {

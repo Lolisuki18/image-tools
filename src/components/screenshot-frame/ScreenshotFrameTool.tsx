@@ -19,6 +19,7 @@ import {
 import { saveBlob } from "@/lib/saveBlob";
 import BackgroundPresetPicker, { AUTO_PRESET_ID, BG_PRESETS } from "./BackgroundPresetPicker";
 import FrameStylePicker from "./FrameStylePicker";
+import { useLocale } from "@/hooks/useLocale";
 
 // Canvas hiển thị không cần khớp độ phân giải xuất file thật vì đây chỉ để
 // xem trước — giới hạn cạnh dài để redraw luôn mượt khi đổi preset.
@@ -41,6 +42,7 @@ function rangeProgressStyle(value: number, min: number, max: number): CSSPropert
 }
 
 export default function ScreenshotFrameTool() {
+  const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
@@ -191,10 +193,16 @@ export default function ScreenshotFrameTool() {
     } catch (error) {
       if (token !== exportTokenRef.current) return;
       setStatus("error");
-      setErrorMessage(error instanceof Error ? error.message : "Không thể xử lý ảnh này");
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? "Couldn't process this image"
+            : "Không thể xử lý ảnh này"
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- frameOptions là object mới mỗi render, các giá trị nguyên thủy tạo ra nó đã có trong deps qua background
-  }, [file, background, paddingPercent, shadowPercent, frameStyle, browserUrl]);
+  }, [file, background, paddingPercent, shadowPercent, frameStyle, browserUrl, locale]);
 
   if (!file || !imgSrc) {
     return <UploadZone onFilesSelected={handleFilesSelected} />;
@@ -208,7 +216,7 @@ export default function ScreenshotFrameTool() {
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <Button variant="ghost" size="sm" onClick={reset}>
           <RefreshCw size={14} />
-          Chọn ảnh khác
+          {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
         </Button>
       </div>
 
@@ -219,9 +227,11 @@ export default function ScreenshotFrameTool() {
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="space-y-2">
           <p className="text-sm font-semibold text-slate-700">
-            Màu nền{" "}
+            {locale === "en" ? "Background color" : "Màu nền"}{" "}
             {presetId === AUTO_PRESET_ID && (
-              <span className="font-normal text-slate-400">(tự động theo màu ảnh)</span>
+              <span className="font-normal text-slate-400">
+                {locale === "en" ? "(auto-matched to the image)" : "(tự động theo màu ảnh)"}
+              </span>
             )}
           </p>
           <BackgroundPresetPicker
@@ -233,14 +243,16 @@ export default function ScreenshotFrameTool() {
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-slate-700">Kiểu khung</p>
+          <p className="text-sm font-semibold text-slate-700">
+            {locale === "en" ? "Frame style" : "Kiểu khung"}
+          </p>
           <FrameStylePicker value={frameStyle} onChange={setFrameStyle} disabled={status === "exporting"} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label htmlFor="padding-slider" className="flex justify-between text-sm font-medium text-slate-700">
-              <span>Khoảng đệm</span>
+              <span>{locale === "en" ? "Padding" : "Khoảng đệm"}</span>
               <span className="text-slate-400">{paddingPercent}%</span>
             </label>
             <input
@@ -258,7 +270,7 @@ export default function ScreenshotFrameTool() {
           </div>
           <div className="space-y-1.5">
             <label htmlFor="shadow-slider" className="flex justify-between text-sm font-medium text-slate-700">
-              <span>Độ đổ bóng</span>
+              <span>{locale === "en" ? "Shadow intensity" : "Độ đổ bóng"}</span>
               <span className="text-slate-400">{shadowPercent}%</span>
             </label>
             <input
@@ -279,7 +291,9 @@ export default function ScreenshotFrameTool() {
         {frameStyle === "browser" && (
           <div className="space-y-1.5">
             <label htmlFor="browser-url" className="text-sm font-medium text-slate-700">
-              Địa chỉ hiển thị trên thanh URL (tùy chọn)
+              {locale === "en"
+                ? "Address shown in the URL bar (optional)"
+                : "Địa chỉ hiển thị trên thanh URL (tùy chọn)"}
             </label>
             <input
               id="browser-url"
@@ -287,7 +301,7 @@ export default function ScreenshotFrameTool() {
               value={browserUrl}
               onChange={(e) => setBrowserUrl(e.target.value)}
               disabled={status === "exporting"}
-              placeholder="vd: example.com"
+              placeholder={locale === "en" ? "e.g. example.com" : "vd: example.com"}
               className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
@@ -305,8 +319,10 @@ export default function ScreenshotFrameTool() {
         {status === "exporting" ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Đang xử lý...
+            {locale === "en" ? "Processing..." : "Đang xử lý..."}
           </>
+        ) : locale === "en" ? (
+          "Download framed image"
         ) : (
           "Tải ảnh đã đóng khung"
         )}
@@ -317,11 +333,15 @@ export default function ScreenshotFrameTool() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
               {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
-              <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+              <img
+                src={resultUrl}
+                alt={locale === "en" ? "Result" : "Kết quả"}
+                className="h-full w-full object-contain"
+              />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm text-slate-500">
-                Dung lượng:{" "}
+                {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
                 <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
               </p>
             </div>
@@ -331,7 +351,7 @@ export default function ScreenshotFrameTool() {
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
-              Tải về
+              {locale === "en" ? "Download" : "Tải về"}
             </button>
           </div>
         </div>

@@ -19,6 +19,7 @@ import { computeOutputDimensions, encodeCanvas, type CropRectPx } from "@/lib/im
 import { saveBlob } from "@/lib/saveBlob";
 import { loadDrawable, closeDrawable, type Drawable } from "@/lib/imageLoader";
 import AvatarBackgroundPicker from "./AvatarBackgroundPicker";
+import { useLocale } from "@/hooks/useLocale";
 import type { AvatarConfig, AvatarOutputSize } from "./types";
 
 const AVATAR_ASPECT = 1;
@@ -87,6 +88,7 @@ function paintCircularAvatar(
 }
 
 export default function AvatarCropTool() {
+  const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
@@ -246,7 +248,12 @@ export default function AvatarCropTool() {
       canvas.width = D;
       canvas.height = D;
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+      if (!ctx)
+        throw new Error(
+          locale === "en"
+            ? "The browser doesn't support processing this image (it may be too large)"
+            : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+        );
 
       paintCircularAvatar(ctx, D, drawable, cropRect, {
         bgColor,
@@ -268,11 +275,17 @@ export default function AvatarCropTool() {
     } catch (error) {
       if (token !== exportTokenRef.current) return;
       setStatus("error");
-      setErrorMessage(error instanceof Error ? error.message : "Không thể xử lý ảnh này");
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? "Couldn't process this image"
+            : "Không thể xử lý ảnh này"
+      );
     } finally {
       if (drawable) closeDrawable(drawable);
     }
-  }, [file, completedCrop, naturalSize, outputSize, bgColor, borderEnabled]);
+  }, [file, completedCrop, naturalSize, outputSize, bgColor, borderEnabled, locale]);
 
   if (!file || !imgSrc) {
     return <UploadZone onFilesSelected={handleFilesSelected} />;
@@ -292,12 +305,14 @@ export default function AvatarCropTool() {
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <Button variant="ghost" size="sm" onClick={reset}>
           <RefreshCw size={14} />
-          Chọn ảnh khác
+          {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
         </Button>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-slate-700">Bước 1: Chọn vùng vuông</p>
+        <p className="mb-2 text-sm font-semibold text-slate-700">
+          {locale === "en" ? "Step 1: Select a square area" : "Bước 1: Chọn vùng vuông"}
+        </p>
         <div className="inline-block touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
           <ReactCrop
             crop={crop}
@@ -318,7 +333,9 @@ export default function AvatarCropTool() {
       </div>
 
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p className="text-sm font-semibold text-slate-700">Bước 2: Tùy chỉnh vòng tròn</p>
+        <p className="text-sm font-semibold text-slate-700">
+          {locale === "en" ? "Step 2: Customize the circle" : "Bước 2: Tùy chỉnh vòng tròn"}
+        </p>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <div className="h-40 w-40 shrink-0 overflow-hidden rounded-full bg-checkerboard">
             <canvas ref={previewCanvasRef} className="h-full w-full" />
@@ -332,7 +349,9 @@ export default function AvatarCropTool() {
               disabled={status === "exporting"}
             />
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-700">Kích thước xuất ra</p>
+              <p className="text-sm font-semibold text-slate-700">
+                {locale === "en" ? "Output size" : "Kích thước xuất ra"}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {SIZE_OPTIONS.map((size) => (
                   <button
@@ -366,8 +385,10 @@ export default function AvatarCropTool() {
         {status === "exporting" ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Đang xử lý...
+            {locale === "en" ? "Processing..." : "Đang xử lý..."}
           </>
+        ) : locale === "en" ? (
+          "Create circular avatar"
         ) : (
           "Tạo ảnh đại diện tròn"
         )}
@@ -378,17 +399,21 @@ export default function AvatarCropTool() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="h-32 w-32 shrink-0 overflow-hidden rounded-full bg-checkerboard">
               {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
-              <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+              <img
+                src={resultUrl}
+                alt={locale === "en" ? "Result" : "Kết quả"}
+                className="h-full w-full object-contain"
+              />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm text-slate-500">
-                Kích thước:{" "}
+                {locale === "en" ? "Size:" : "Kích thước:"}{" "}
                 <span className="font-medium text-slate-800">
                   {resultDimension}×{resultDimension}px
                 </span>
               </p>
               <p className="text-sm text-slate-500">
-                Dung lượng:{" "}
+                {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
                 <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
               </p>
             </div>
@@ -398,7 +423,7 @@ export default function AvatarCropTool() {
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
-              Tải về
+              {locale === "en" ? "Download" : "Tải về"}
             </button>
           </div>
         </div>

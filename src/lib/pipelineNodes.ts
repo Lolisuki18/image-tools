@@ -50,7 +50,9 @@ export type PipelineNodeId = keyof PipelineNodeConfigMap;
 export type PipelineNodeDef<Id extends PipelineNodeId = PipelineNodeId> = {
   id: Id;
   label: string;
+  labelEn: string;
   description: string;
+  descriptionEn: string;
   icon: LucideIcon;
   defaultConfig: PipelineNodeConfigMap[Id];
   run: (file: File, config: PipelineNodeConfigMap[Id]) => Promise<Blob>;
@@ -76,7 +78,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "compress",
     label: "Nén ảnh",
+    labelEn: "Compress image",
     description: "Giảm dung lượng ảnh, giữ nguyên định dạng.",
+    descriptionEn: "Reduces image size while keeping the format.",
     icon: ImageDown,
     defaultConfig: { quality: 80 },
     run: async (file, config) => {
@@ -92,7 +96,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "convert",
     label: "Đổi định dạng",
+    labelEn: "Convert format",
     description: "Chuyển ảnh sang JPG, PNG hoặc WebP.",
+    descriptionEn: "Converts the image to JPG, PNG, or WebP.",
     icon: FileImage,
     defaultConfig: { format: "webp", quality: 90 },
     run: (file, config) => convertImageToFormat(file, config.format, config.quality),
@@ -100,7 +106,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "strip-metadata",
     label: "Xóa metadata",
+    labelEn: "Remove metadata",
     description: "Xóa EXIF/GPS ẩn, giữ nguyên định dạng ảnh.",
+    descriptionEn: "Removes hidden EXIF/GPS data while keeping the image format.",
     icon: ShieldOff,
     defaultConfig: {},
     run: (file) => convertImageToFormat(file, resolveImageFormat(file.type), REENCODE_QUALITY),
@@ -108,7 +116,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "watermark",
     label: "Đóng dấu / Watermark",
+    labelEn: "Watermark",
     description: "Thêm chữ hoặc logo mờ lên ảnh.",
+    descriptionEn: "Adds semi-transparent text or a logo to the image.",
     icon: Stamp,
     defaultConfig: {
       mode: "text",
@@ -139,7 +149,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "censor-blur",
     label: "Làm mờ / Che",
+    labelEn: "Blur / Censor",
     description: "Che 1 vùng ảnh theo preset vị trí (không kéo-chọn tự do).",
+    descriptionEn: "Censors an area of the image using a position preset (no free-form selection).",
     icon: EyeOff,
     defaultConfig: { preset: "center", effect: { kind: "blur", intensity: "medium" } },
     run: async (file, config) => {
@@ -153,7 +165,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "screenshot-frame",
     label: "Khung ảnh chụp màn hình",
+    labelEn: "Screenshot frame",
     description: "Thêm khung cửa sổ + nền cho ảnh chụp màn hình.",
+    descriptionEn: "Adds a window frame and background to a screenshot.",
     icon: AppWindowMac,
     defaultConfig: {
       background: { type: "gradient", colors: ["#4f46e5", "#9333ea"], angleDeg: 135 },
@@ -164,7 +178,9 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
   {
     id: "bg-remove",
     label: "Xóa nền ảnh",
+    labelEn: "Remove background",
     description: "Tự động xóa phông nền bằng AI — lần đầu chạy cần tải model (~10-30s).",
+    descriptionEn: "Automatically removes the background using AI — the first run needs to load the model (~10-30s).",
     icon: Eraser,
     defaultConfig: {},
     run: async (file) => {

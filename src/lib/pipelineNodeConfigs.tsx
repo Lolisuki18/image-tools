@@ -7,6 +7,7 @@
 
 import type { ReactNode } from "react";
 import BubbleRangeSlider from "@/components/ui/BubbleRangeSlider";
+import { useLocale } from "@/hooks/useLocale";
 import type {
   PipelineNodeConfigMap,
   PipelineNodeId,
@@ -19,23 +20,23 @@ const SELECT_CLASS =
 
 const LABEL_CLASS = "text-xs font-semibold text-slate-600 dark:text-slate-300";
 
-const POSITION_OPTIONS: { value: GridPosition; label: string }[] = [
-  { value: "top-left", label: "Trên-Trái" },
-  { value: "top-center", label: "Trên-Giữa" },
-  { value: "top-right", label: "Trên-Phải" },
-  { value: "middle-left", label: "Giữa-Trái" },
-  { value: "center", label: "Chính giữa" },
-  { value: "middle-right", label: "Giữa-Phải" },
-  { value: "bottom-left", label: "Dưới-Trái" },
-  { value: "bottom-center", label: "Dưới-Giữa" },
-  { value: "bottom-right", label: "Dưới-Phải" },
+const POSITION_OPTIONS: { value: GridPosition; labelVi: string; labelEn: string }[] = [
+  { value: "top-left", labelVi: "Trên-Trái", labelEn: "Top-Left" },
+  { value: "top-center", labelVi: "Trên-Giữa", labelEn: "Top-Center" },
+  { value: "top-right", labelVi: "Trên-Phải", labelEn: "Top-Right" },
+  { value: "middle-left", labelVi: "Giữa-Trái", labelEn: "Middle-Left" },
+  { value: "center", labelVi: "Chính giữa", labelEn: "Center" },
+  { value: "middle-right", labelVi: "Giữa-Phải", labelEn: "Middle-Right" },
+  { value: "bottom-left", labelVi: "Dưới-Trái", labelEn: "Bottom-Left" },
+  { value: "bottom-center", labelVi: "Dưới-Giữa", labelEn: "Bottom-Center" },
+  { value: "bottom-right", labelVi: "Dưới-Phải", labelEn: "Bottom-Right" },
 ];
 
-const CENSOR_PRESET_OPTIONS: { value: CensorAreaPreset; label: string }[] = [
-  { value: "full", label: "Toàn bộ ảnh" },
-  { value: "center", label: "Vùng giữa ảnh" },
-  { value: "top-strip", label: "Dải trên cùng" },
-  { value: "bottom-strip", label: "Dải dưới cùng" },
+const CENSOR_PRESET_OPTIONS: { value: CensorAreaPreset; labelVi: string; labelEn: string }[] = [
+  { value: "full", labelVi: "Toàn bộ ảnh", labelEn: "Entire image" },
+  { value: "center", labelVi: "Vùng giữa ảnh", labelEn: "Center area" },
+  { value: "top-strip", labelVi: "Dải trên cùng", labelEn: "Top strip" },
+  { value: "bottom-strip", labelVi: "Dải dưới cùng", labelEn: "Bottom strip" },
 ];
 
 type AnyConfig = PipelineNodeConfigMap[PipelineNodeId];
@@ -61,12 +62,13 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
  * an toàn theo thiết kế vì nơi gọi (NodeConfigPanel) luôn truyền đúng cặp
  * defId/config lấy từ cùng 1 node instance. */
 export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFormProps) {
+  const locale = useLocale();
   switch (defId) {
     case "compress": {
       const c = config as PipelineNodeConfigMap["compress"];
       const set = onChange as (c: PipelineNodeConfigMap["compress"]) => void;
       return (
-        <Field label={`Chất lượng — ${c.quality}%`}>
+        <Field label={`${locale === "en" ? "Quality" : "Chất lượng"} — ${c.quality}%`}>
           <BubbleRangeSlider min={10} max={100} value={c.quality} onChange={(quality) => set({ quality })} />
         </Field>
       );
@@ -76,7 +78,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
       const set = onChange as (c: PipelineNodeConfigMap["convert"]) => void;
       return (
         <div className="space-y-3">
-          <Field label="Định dạng đích">
+          <Field label={locale === "en" ? "Target format" : "Định dạng đích"}>
             <select
               className={SELECT_CLASS}
               value={c.format}
@@ -88,7 +90,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
             </select>
           </Field>
           {c.format !== "png" && (
-            <Field label={`Chất lượng — ${c.quality}%`}>
+            <Field label={`${locale === "en" ? "Quality" : "Chất lượng"} — ${c.quality}%`}>
               <BubbleRangeSlider min={10} max={100} value={c.quality} onChange={(quality) => set({ ...c, quality })} />
             </Field>
           )}
@@ -98,7 +100,9 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
     case "strip-metadata":
       return (
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Không có tùy chọn — xóa toàn bộ EXIF/GPS ẩn, giữ nguyên định dạng ảnh.
+          {locale === "en"
+            ? "No options — removes all hidden EXIF/GPS data while keeping the image format."
+            : "Không có tùy chọn — xóa toàn bộ EXIF/GPS ẩn, giữ nguyên định dạng ảnh."}
         </p>
       );
     case "watermark": {
@@ -106,7 +110,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
       const set = onChange as (c: PipelineNodeConfigMap["watermark"]) => void;
       return (
         <div className="space-y-3">
-          <Field label="Kiểu đóng dấu">
+          <Field label={locale === "en" ? "Watermark type" : "Kiểu đóng dấu"}>
             <select
               className={SELECT_CLASS}
               value={c.mode}
@@ -125,11 +129,11 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
                 )
               }
             >
-              <option value="text">Chữ</option>
-              <option value="logo">Logo (ảnh)</option>
+              <option value="text">{locale === "en" ? "Text" : "Chữ"}</option>
+              <option value="logo">{locale === "en" ? "Logo (image)" : "Logo (ảnh)"}</option>
             </select>
           </Field>
-          <Field label="Vị trí">
+          <Field label={locale === "en" ? "Position" : "Vị trí"}>
             <select
               className={SELECT_CLASS}
               value={c.position}
@@ -137,17 +141,17 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
             >
               {POSITION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {locale === "en" ? opt.labelEn : opt.labelVi}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label={`Độ mờ — ${c.opacity}%`}>
+          <Field label={`${locale === "en" ? "Opacity" : "Độ mờ"} — ${c.opacity}%`}>
             <BubbleRangeSlider min={10} max={100} value={c.opacity} onChange={(opacity) => set({ ...c, opacity })} />
           </Field>
           {c.mode === "text" ? (
             <>
-              <Field label="Nội dung">
+              <Field label={locale === "en" ? "Content" : "Nội dung"}>
                 <input
                   type="text"
                   value={c.text}
@@ -155,7 +159,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
                   className={SELECT_CLASS}
                 />
               </Field>
-              <Field label="Màu chữ">
+              <Field label={locale === "en" ? "Text color" : "Màu chữ"}>
                 <input
                   type="color"
                   value={c.color}
@@ -163,7 +167,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
                   className="h-9 w-16 rounded-lg border border-slate-200 dark:border-slate-700"
                 />
               </Field>
-              <Field label={`Cỡ chữ — ${c.fontSizePercent}%`}>
+              <Field label={`${locale === "en" ? "Font size" : "Cỡ chữ"} — ${c.fontSizePercent}%`}>
                 <BubbleRangeSlider
                   min={2}
                   max={15}
@@ -174,7 +178,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
             </>
           ) : (
             <>
-              <Field label="File logo">
+              <Field label={locale === "en" ? "Logo file" : "File logo"}>
                 <input
                   type="file"
                   accept="image/*"
@@ -182,7 +186,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
                   className="w-full text-xs text-slate-600 dark:text-slate-300"
                 />
               </Field>
-              <Field label={`Kích thước logo — ${c.scalePercent}%`}>
+              <Field label={`${locale === "en" ? "Logo size" : "Kích thước logo"} — ${c.scalePercent}%`}>
                 <BubbleRangeSlider
                   min={5}
                   max={80}
@@ -200,7 +204,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
       const set = onChange as (c: PipelineNodeConfigMap["censor-blur"]) => void;
       return (
         <div className="space-y-3">
-          <Field label="Vùng che">
+          <Field label={locale === "en" ? "Censored area" : "Vùng che"}>
             <select
               className={SELECT_CLASS}
               value={c.preset}
@@ -208,12 +212,12 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
             >
               {CENSOR_PRESET_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {locale === "en" ? opt.labelEn : opt.labelVi}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Hiệu ứng">
+          <Field label={locale === "en" ? "Effect" : "Hiệu ứng"}>
             <select
               className={SELECT_CLASS}
               value={c.effect.kind}
@@ -221,13 +225,13 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
                 set({ ...c, effect: { ...c.effect, kind: e.target.value as typeof c.effect.kind } })
               }
             >
-              <option value="blur">Làm mờ</option>
-              <option value="pixelate">Vỡ khối (pixelate)</option>
-              <option value="solid">Che kín</option>
+              <option value="blur">{locale === "en" ? "Blur" : "Làm mờ"}</option>
+              <option value="pixelate">{locale === "en" ? "Pixelate" : "Vỡ khối (pixelate)"}</option>
+              <option value="solid">{locale === "en" ? "Solid fill" : "Che kín"}</option>
             </select>
           </Field>
           {c.effect.kind !== "solid" && (
-            <Field label="Cường độ">
+            <Field label={locale === "en" ? "Intensity" : "Cường độ"}>
               <select
                 className={SELECT_CLASS}
                 value={c.effect.intensity}
@@ -235,9 +239,9 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
                   set({ ...c, effect: { ...c.effect, intensity: e.target.value as typeof c.effect.intensity } })
                 }
               >
-                <option value="light">Nhẹ</option>
-                <option value="medium">Vừa</option>
-                <option value="strong">Mạnh</option>
+                <option value="light">{locale === "en" ? "Light" : "Nhẹ"}</option>
+                <option value="medium">{locale === "en" ? "Medium" : "Vừa"}</option>
+                <option value="strong">{locale === "en" ? "Strong" : "Mạnh"}</option>
               </select>
             </Field>
           )}
@@ -249,18 +253,18 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
       const set = onChange as (c: PipelineNodeConfigMap["screenshot-frame"]) => void;
       return (
         <div className="space-y-3">
-          <Field label="Kiểu khung">
+          <Field label={locale === "en" ? "Frame style" : "Kiểu khung"}>
             <select
               className={SELECT_CLASS}
               value={c.frameStyle}
               onChange={(e) => set({ ...c, frameStyle: e.target.value as typeof c.frameStyle })}
             >
               <option value="macos">macOS</option>
-              <option value="browser">Trình duyệt</option>
-              <option value="plain">Không khung</option>
+              <option value="browser">{locale === "en" ? "Browser" : "Trình duyệt"}</option>
+              <option value="plain">{locale === "en" ? "No frame" : "Không khung"}</option>
             </select>
           </Field>
-          <Field label="Màu nền 1">
+          <Field label={locale === "en" ? "Background color 1" : "Màu nền 1"}>
             <input
               type="color"
               value={c.background.colors[0] ?? "#4f46e5"}
@@ -273,7 +277,7 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
               className="h-9 w-16 rounded-lg border border-slate-200 dark:border-slate-700"
             />
           </Field>
-          <Field label="Màu nền 2 (gradient)">
+          <Field label={locale === "en" ? "Background color 2 (gradient)" : "Màu nền 2 (gradient)"}>
             <input
               type="color"
               value={c.background.colors[1] ?? "#9333ea"}
@@ -292,8 +296,9 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
     case "bg-remove":
       return (
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Không có tùy chọn — tự động xóa nền bằng AI. Lần chạy đầu tiên có thể mất 10-30s để tải
-          model, các lần sau nhanh hơn nhiều.
+          {locale === "en"
+            ? "No options — automatically removes the background using AI. The first run can take 10-30s to load the model, later runs are much faster."
+            : "Không có tùy chọn — tự động xóa nền bằng AI. Lần chạy đầu tiên có thể mất 10-30s để tải model, các lần sau nhanh hơn nhiều."}
         </p>
       );
     default:

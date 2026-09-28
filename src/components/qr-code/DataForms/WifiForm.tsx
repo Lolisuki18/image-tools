@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import type { WifiData, WifiEncryption } from "../types";
 import { Wifi, Eye, EyeOff, Lock } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 type WifiFormProps = {
   data: WifiData;
@@ -10,6 +11,7 @@ type WifiFormProps = {
 };
 
 export default function WifiForm({ data, onChange }: WifiFormProps) {
+  const locale = useLocale();
   const [showPassword, setShowPassword] = useState(false);
   const ssidId = useId();
   const passId = useId();
@@ -21,12 +23,12 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
       <div>
         <label htmlFor={ssidId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
           <Wifi size={15} className="text-primary" />
-          Tên mạng Wi-Fi (SSID) <span className="text-red-500">*</span>
+          {locale === "en" ? "Wi-Fi network name (SSID)" : "Tên mạng Wi-Fi (SSID)"} <span className="text-red-500">*</span>
         </label>
         <input
           id={ssidId}
           type="text"
-          placeholder="VD: NhaHang_Coffee_5G"
+          placeholder={locale === "en" ? "e.g. Coffee_Shop_5G" : "VD: NhaHang_Coffee_5G"}
           value={data.ssid}
           onChange={(e) => onChange({ ...data, ssid: e.target.value })}
           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -39,13 +41,13 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
         <div>
           <label htmlFor={passId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
             <Lock size={15} className="text-primary" />
-            Mật khẩu Wi-Fi
+            {locale === "en" ? "Wi-Fi password" : "Mật khẩu Wi-Fi"}
           </label>
           <div className="relative">
             <input
               id={passId}
               type={showPassword ? "text" : "password"}
-              placeholder="Nhập mật khẩu Wi-Fi..."
+              placeholder={locale === "en" ? "Enter the Wi-Fi password..." : "Nhập mật khẩu Wi-Fi..."}
               value={data.password}
               onChange={(e) => onChange({ ...data, password: e.target.value })}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 pr-10"
@@ -54,8 +56,16 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition-colors"
-              title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              title={
+                showPassword
+                  ? locale === "en" ? "Hide password" : "Ẩn mật khẩu"
+                  : locale === "en" ? "Show password" : "Hiện mật khẩu"
+              }
+              aria-label={
+                showPassword
+                  ? locale === "en" ? "Hide password" : "Ẩn mật khẩu"
+                  : locale === "en" ? "Show password" : "Hiện mật khẩu"
+              }
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -66,14 +76,14 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
       {/* Loại mã hóa */}
       <div>
         <label className="mb-1.5 block font-semibold text-slate-700">
-          Loại bảo mật
+          {locale === "en" ? "Security type" : "Loại bảo mật"}
         </label>
         <div className="grid grid-cols-3 gap-2">
           {(
             [
               { id: "WPA", label: "WPA/WPA2/WPA3" },
               { id: "WEP", label: "WEP" },
-              { id: "nopass", label: "Không mật khẩu" },
+              { id: "nopass", label: locale === "en" ? "No password" : "Không mật khẩu" },
             ] as const
           ).map((enc) => (
             <button
@@ -102,12 +112,14 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
           className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
         />
         <label htmlFor={hiddenId} className="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-400">
-          Đây là mạng ẩn (Hidden SSID)
+          {locale === "en" ? "This is a hidden network (Hidden SSID)" : "Đây là mạng ẩn (Hidden SSID)"}
         </label>
       </div>
 
       <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-3.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-        Khách hàng hoặc bạn bè chỉ cần mở camera điện thoại quét mã là máy sẽ tự động kết nối Wi-Fi, không cần hỏi và nhập lại mật khẩu.
+        {locale === "en"
+          ? "Guests or friends just scan the code with their phone camera to connect automatically, no need to ask for or type the password."
+          : "Khách hàng hoặc bạn bè chỉ cần mở camera điện thoại quét mã là máy sẽ tự động kết nối Wi-Fi, không cần hỏi và nhập lại mật khẩu."}
       </div>
     </div>
   );

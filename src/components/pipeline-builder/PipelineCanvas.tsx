@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown, CheckCircle2, CircleAlert, Loader2, GripVertical } from "lucide-react";
 import { getPipelineNodeDef } from "@/lib/pipelineNodes";
+import { useLocale } from "@/hooks/useLocale";
 import type { AnyPipelineNodeInstance, PipelineNodeStatus } from "./usePipelineRunner";
 
 type PipelineCanvasProps = {
@@ -25,12 +26,15 @@ const STATUS_ICON: Record<PipelineNodeStatus, ReactNode> = {
  * bằng 1 mũi tên nối giữa 2 card liên tiếp. Sắp xếp lại bằng kéo-thả HTML5
  * Drag & Drop (đơn giản, không cần tính toán tọa độ port-to-port). */
 export default function PipelineCanvas({ order, selectedId, statuses, onSelect, onReorder }: PipelineCanvasProps) {
+  const locale = useLocale();
   const [draggedId, setDraggedId] = useState<string | null>(null);
 
   if (order.length === 0) {
     return (
       <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400 dark:border-slate-700">
-        Thêm bước xử lý đầu tiên từ danh sách bên cạnh.
+        {locale === "en"
+          ? "Add your first step from the list beside it."
+          : "Thêm bước xử lý đầu tiên từ danh sách bên cạnh."}
       </div>
     );
   }
@@ -85,7 +89,7 @@ export default function PipelineCanvas({ order, selectedId, statuses, onSelect, 
               </span>
               <def.icon size={16} className="shrink-0 text-primary" />
               <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                {def.label}
+                {locale === "en" ? def.labelEn : def.label}
               </p>
               {STATUS_ICON[status]}
             </div>

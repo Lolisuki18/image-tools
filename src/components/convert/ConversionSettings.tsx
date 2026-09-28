@@ -2,11 +2,12 @@
 
 import type { ImageFormat } from "./types";
 import BubbleRangeSlider from "@/components/ui/BubbleRangeSlider";
+import { useLocale } from "@/hooks/useLocale";
 
-const FORMAT_OPTIONS: { value: ImageFormat; label: string; desc: string }[] = [
-  { value: "jpeg", label: "JPG",  desc: "Nhỏ gọn" },
-  { value: "png",  label: "PNG",  desc: "Trong suốt" },
-  { value: "webp", label: "WebP", desc: "Tốt nhất" },
+const FORMAT_OPTIONS: { value: ImageFormat; label: string; descVi: string; descEn: string }[] = [
+  { value: "jpeg", label: "JPG",  descVi: "Nhỏ gọn", descEn: "Compact" },
+  { value: "png",  label: "PNG",  descVi: "Trong suốt", descEn: "Transparent" },
+  { value: "webp", label: "WebP", descVi: "Tốt nhất", descEn: "Best" },
 ];
 
 type ConversionSettingsProps = {
@@ -24,6 +25,7 @@ export default function ConversionSettings({
   onQualityChange,
   disabled,
 }: ConversionSettingsProps) {
+  const locale = useLocale();
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm">
       {/* Gradient accent top */}
@@ -31,7 +33,9 @@ export default function ConversionSettings({
 
       <div className="p-5">
         {/* Format selector — iOS-style segmented control với pill trượt ngầm */}
-        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Định dạng đích</p>
+        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+          {locale === "en" ? "Target format" : "Định dạng đích"}
+        </p>
         <div className="relative mt-3 flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950/60">
           <div
             aria-hidden
@@ -55,7 +59,7 @@ export default function ConversionSettings({
             >
               <span>{option.label}</span>
               <span className="mt-0.5 text-[10px] font-normal opacity-60">
-                {option.desc}
+                {locale === "en" ? option.descEn : option.descVi}
               </span>
             </button>
           ))}
@@ -66,7 +70,7 @@ export default function ConversionSettings({
           <div className="mt-5 border-t border-slate-100 dark:border-slate-800/80 pt-4">
             <div className="flex items-center justify-between">
               <label htmlFor="convert-quality" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Chất lượng ảnh xuất ra
+                {locale === "en" ? "Output quality" : "Chất lượng ảnh xuất ra"}
               </label>
               <span className="text-sm font-bold text-primary">{quality}%</span>
             </div>
@@ -82,8 +86,8 @@ export default function ConversionSettings({
               />
             </div>
             <div className="mt-1.5 flex justify-between text-xs text-slate-400 dark:text-slate-500">
-              <span>Nén nhiều hơn</span>
-              <span>Chất lượng cao hơn</span>
+              <span>{locale === "en" ? "More compression" : "Nén nhiều hơn"}</span>
+              <span>{locale === "en" ? "Higher quality" : "Chất lượng cao hơn"}</span>
             </div>
           </div>
         )}

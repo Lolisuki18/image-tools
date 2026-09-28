@@ -6,6 +6,7 @@ import { encodeCanvas, resolveImageFormat, type CropRectPx } from "@/lib/imageCa
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { loadDrawable, closeDrawable, type Drawable } from "@/lib/imageLoader";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import { GRID_LAYOUTS, type GridPresetId } from "./types";
 
 const OUTPUT_QUALITY = 92;
@@ -18,6 +19,7 @@ function yieldToBrowser() {
 }
 
 export function useGridSplitter() {
+  const locale = useLocale();
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
   const [exportProgress, setExportProgress] = useState<{ processed: number; total: number } | null>(
@@ -49,7 +51,11 @@ export function useGridSplitter() {
             canvas.height = Math.round(tileHeight);
             const ctx = canvas.getContext("2d");
             if (!ctx) {
-              throw new Error("Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)");
+              throw new Error(
+                locale === "en"
+                  ? "The browser doesn't support processing this image (it may be too large)"
+                  : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
+              );
             }
             ctx.drawImage(
               drawable,
@@ -81,13 +87,19 @@ export function useGridSplitter() {
         setExportState("idle");
       } catch (error) {
         setExportState("error");
-        setExportErrorMessage(error instanceof Error ? error.message : "Không thể chia ảnh này");
+        setExportErrorMessage(
+          error instanceof Error
+            ? error.message
+            : locale === "en"
+              ? "Couldn't split this image"
+              : "Không thể chia ảnh này"
+        );
       } finally {
         if (drawable) closeDrawable(drawable);
         setExportProgress(null);
       }
     },
-    []
+    [locale]
   );
 
   return { exportState, exportErrorMessage, exportProgress, exportAndDownload };

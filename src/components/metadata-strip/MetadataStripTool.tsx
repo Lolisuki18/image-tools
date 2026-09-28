@@ -13,8 +13,10 @@ import DownloadAllButton from "@/components/ui/DownloadAllButton";
 import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
 import { recordImpact } from "@/lib/impactStats";
+import { useLocale } from "@/hooks/useLocale";
 
 export default function MetadataStripTool() {
+  const locale = useLocale();
   const { items, stats, addFiles, removeItem, clearAll, downloadAllAsZip } =
     useMetadataStripper();
   const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
@@ -25,11 +27,16 @@ export default function MetadataStripTool() {
   const wasProcessingRef = useRef(false);
   useEffect(() => {
     if (wasProcessingRef.current && !stats.processing && doneCount > 0) {
-      showToast("success", `Đã xóa sạch metadata khỏi ${doneCount}/${stats.total} ảnh!`);
+      showToast(
+        "success",
+        locale === "en"
+          ? `Cleared metadata from ${doneCount}/${stats.total} images!`
+          : `Đã xóa sạch metadata khỏi ${doneCount}/${stats.total} ảnh!`
+      );
       recordImpact(doneCount);
     }
     wasProcessingRef.current = stats.processing;
-  }, [stats.processing, doneCount, stats.total]);
+  }, [stats.processing, doneCount, stats.total, locale]);
 
   return (
     <div className="space-y-5">
@@ -43,7 +50,7 @@ export default function MetadataStripTool() {
             {stats.processing && (
               <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
                 <Loader2 size={15} className="animate-spin" />
-                Đang xử lý ({doneCount}/{stats.total})...
+                {locale === "en" ? "Processing" : "Đang xử lý"} ({doneCount}/{stats.total})...
               </span>
             )}
 
@@ -57,7 +64,7 @@ export default function MetadataStripTool() {
               className="ml-auto text-slate-400 hover:text-red-500"
             >
               <Trash2 size={15} />
-              Xóa tất cả
+              {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
           </div>
 
@@ -69,11 +76,13 @@ export default function MetadataStripTool() {
             <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
               <ShieldCheck size={18} className="shrink-0 text-success" />
               <p className="text-sm text-slate-700">
-                Đã xóa sạch metadata ẩn (GPS, model máy, ngày giờ chụp...) khỏi{" "}
+                {locale === "en"
+                  ? "Cleared hidden metadata (GPS, camera model, capture date/time...) from"
+                  : "Đã xóa sạch metadata ẩn (GPS, model máy, ngày giờ chụp...) khỏi"}{" "}
                 <span className="font-semibold text-slate-900">
                   {doneCount}/{stats.total}
                 </span>{" "}
-                ảnh.
+                {locale === "en" ? "images." : "ảnh."}
               </p>
             </div>
           )}
@@ -85,7 +94,12 @@ export default function MetadataStripTool() {
             ))}
           </div>
 
-          <FloatingQueuePanel total={stats.total} done={doneCount} processing={stats.processing} itemLabel="ảnh" />
+          <FloatingQueuePanel
+            total={stats.total}
+            done={doneCount}
+            processing={stats.processing}
+            itemLabel={locale === "en" ? "images" : "ảnh"}
+          />
         </>
       )}
     </div>

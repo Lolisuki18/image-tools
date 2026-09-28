@@ -6,6 +6,7 @@ import { compositeWatermarkToBlob, resolveImageFormat, type WatermarkConfig } fr
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import type { Drawable } from "@/lib/imageLoader";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { WatermarkItem } from "./types";
 
 function createId() {
@@ -43,6 +44,7 @@ async function runWithConcurrency<T>(
 }
 
 export function useWatermarker() {
+  const locale = useLocale();
   const [items, setItems] = useState<WatermarkItem[]>([]);
   const itemsRef = useRef<WatermarkItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
@@ -106,14 +108,19 @@ export function useWatermarker() {
               ? {
                   ...item,
                   status: "error",
-                  errorMessage: error instanceof Error ? error.message : "Lỗi không xác định",
+                  errorMessage:
+                    error instanceof Error
+                      ? error.message
+                      : locale === "en"
+                        ? "Unknown error"
+                        : "Lỗi không xác định",
                 }
               : item
           )
         );
       }
     },
-    []
+    [locale]
   );
 
   const addFiles = useCallback((files: File[]) => {
@@ -197,7 +204,7 @@ export function useWatermarker() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    await saveBlob(zipBlob, "anh-da-dong-dau.zip", { silent: true });
+    await saveBlob(zipBlob, "watermarked-images.zip", { silent: true });
   }, [items]);
 
   const stats = useMemo(() => {

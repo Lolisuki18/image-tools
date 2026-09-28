@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { CompressImageItem } from "./types";
 
 function createId() {
@@ -72,6 +73,7 @@ async function runWithConcurrency<T>(
 }
 
 export function useImageCompressor() {
+  const locale = useLocale();
   const [items, setItems] = useState<CompressImageItem[]>([]);
   const itemsRef = useRef<CompressImageItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
@@ -115,7 +117,9 @@ export function useImageCompressor() {
               signal: controller.signal,
             }),
             COMPRESSION_TIMEOUT_MS,
-            "Nén ảnh mất quá nhiều thời gian (worker bị treo)",
+            locale === "en"
+              ? "Compressing the image is taking too long (worker stalled)"
+              : "Nén ảnh mất quá nhiều thời gian (worker bị treo)",
             () => controller.abort()
           );
         } catch {
@@ -130,7 +134,9 @@ export function useImageCompressor() {
               signal: controller.signal,
             }),
             COMPRESSION_TIMEOUT_MS,
-            "Không thể nén ảnh này, vui lòng thử ảnh khác",
+            locale === "en"
+              ? "Couldn't compress this image, please try another one"
+              : "Không thể nén ảnh này, vui lòng thử ảnh khác",
             () => controller.abort()
           );
         }
@@ -169,14 +175,18 @@ export function useImageCompressor() {
                   ...item,
                   status: "error",
                   errorMessage:
-                    error instanceof Error ? error.message : "Lỗi không xác định",
+                    error instanceof Error
+                      ? error.message
+                      : locale === "en"
+                        ? "Unknown error"
+                        : "Lỗi không xác định",
                 }
               : item
           )
         );
       }
     },
-    []
+    [locale]
   );
 
   const compressIds = useCallback(
@@ -282,7 +292,7 @@ export function useImageCompressor() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    await saveBlob(zipBlob, "anh-da-nen.zip", { silent: true });
+    await saveBlob(zipBlob, "compressed-images.zip", { silent: true });
   }, [items]);
 
   const stats = useMemo(() => {

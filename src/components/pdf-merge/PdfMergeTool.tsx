@@ -8,11 +8,13 @@ import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { formatBytes } from "@/lib/format";
 import { usePdfMerger } from "./usePdfMerger";
 import PdfPageThumbnail from "./PdfPageThumbnail";
+import { useLocale } from "@/hooks/useLocale";
 
 const PDF_ACCEPTED_TYPES = ["application/pdf"];
 const PDF_ACCEPTED_LABEL = "PDF";
 
 export default function PdfMergeTool() {
+  const locale = useLocale();
   const {
     pages,
     stats,
@@ -48,7 +50,7 @@ export default function PdfMergeTool() {
             onClick={dismissRejectionError}
             className="text-xs font-medium text-amber-700 underline underline-offset-2"
           >
-            Đóng
+            {locale === "en" ? "Close" : "Đóng"}
           </button>
         </div>
       )}
@@ -64,14 +66,26 @@ export default function PdfMergeTool() {
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <span className="text-sm text-slate-600">
-              <span className="font-semibold text-slate-800">{stats.totalPages}</span> trang
-              từ <span className="font-semibold text-slate-800">{sourceFileCount}</span> file
-              ({formatBytes(stats.totalSizeBytes)})
+              {locale === "en" ? (
+                <>
+                  <span className="font-semibold text-slate-800">{stats.totalPages}</span> pages from{" "}
+                  <span className="font-semibold text-slate-800">{sourceFileCount}</span> file
+                  {sourceFileCount === 1 ? "" : "s"} ({formatBytes(stats.totalSizeBytes)})
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-slate-800">{stats.totalPages}</span> trang từ{" "}
+                  <span className="font-semibold text-slate-800">{sourceFileCount}</span> file (
+                  {formatBytes(stats.totalSizeBytes)})
+                </>
+              )}
             </span>
 
             {stats.erroredPages > 0 && (
               <span className="text-xs text-red-600">
-                {stats.erroredPages} trang lỗi sẽ bị bỏ qua khi ghép
+                {locale === "en"
+                  ? `${stats.erroredPages} errored page${stats.erroredPages === 1 ? "" : "s"} will be skipped when merging`
+                  : `${stats.erroredPages} trang lỗi sẽ bị bỏ qua khi ghép`}
               </span>
             )}
 
@@ -83,7 +97,7 @@ export default function PdfMergeTool() {
               onClick={clearAll}
             >
               <Trash2 size={14} />
-              Xóa tất cả
+              {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
 
             <Button
@@ -97,7 +111,7 @@ export default function PdfMergeTool() {
               ) : (
                 <Download size={16} />
               )}
-              Tải PDF đã ghép
+              {locale === "en" ? "Download merged PDF" : "Tải PDF đã ghép"}
             </Button>
           </div>
 
@@ -124,7 +138,7 @@ export default function PdfMergeTool() {
             total={stats.totalPages}
             done={stats.readyPages}
             processing={stats.processing}
-            itemLabel="trang"
+            itemLabel={locale === "en" ? "pages" : "trang"}
           />
         </>
       )}

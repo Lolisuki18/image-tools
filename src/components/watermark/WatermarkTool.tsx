@@ -17,6 +17,7 @@ import { useWatermarker } from "./useWatermarker";
 import WatermarkConfigPanel from "./WatermarkConfigPanel";
 import WatermarkLivePreview from "./WatermarkLivePreview";
 import WatermarkResultCard from "./WatermarkResultCard";
+import { useLocale } from "@/hooks/useLocale";
 
 const DEFAULT_CONFIG: WatermarkConfig = {
   mode: "logo",
@@ -26,6 +27,7 @@ const DEFAULT_CONFIG: WatermarkConfig = {
 };
 
 export default function WatermarkTool() {
+  const locale = useLocale();
   const [config, setConfig] = useState<WatermarkConfig>(DEFAULT_CONFIG);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   // Lưu kèm file đã decode để suy ra logoDrawable hợp lệ — tránh setState(null)
@@ -59,11 +61,16 @@ export default function WatermarkTool() {
   const wasProcessingRef = useRef(false);
   useEffect(() => {
     if (wasProcessingRef.current && !stats.processing && stats.done > 0) {
-      showToast("success", `Đã đóng dấu xong ${stats.done}/${stats.total} ảnh!`);
+      showToast(
+        "success",
+        locale === "en"
+          ? `Watermarked ${stats.done}/${stats.total} images!`
+          : `Đã đóng dấu xong ${stats.done}/${stats.total} ảnh!`
+      );
       recordImpact(stats.done);
     }
     wasProcessingRef.current = stats.processing;
-  }, [stats.processing, stats.done, stats.total]);
+  }, [stats.processing, stats.done, stats.total, locale]);
 
   return (
     <div className="space-y-5">
@@ -93,12 +100,12 @@ export default function WatermarkTool() {
                 {stats.processing ? (
                   <>
                     <Loader2 size={15} className="animate-spin" />
-                    Đang áp dụng ({stats.done}/{stats.total})...
+                    {locale === "en" ? "Applying" : "Đang áp dụng"} ({stats.done}/{stats.total})...
                   </>
                 ) : (
                   <>
                     <Wand2 size={15} />
-                    Áp dụng cho tất cả
+                    {locale === "en" ? "Apply to all" : "Áp dụng cho tất cả"}
                   </>
                 )}
               </Button>
@@ -113,7 +120,7 @@ export default function WatermarkTool() {
                 className="ml-auto text-slate-400 hover:text-red-500"
               >
                 <Trash2 size={15} />
-                Xóa tất cả
+                {locale === "en" ? "Clear all" : "Xóa tất cả"}
               </Button>
             </div>
 
@@ -128,14 +135,21 @@ export default function WatermarkTool() {
 
             {/* Xem trước — đặt ngay dưới danh sách ảnh sẽ tải về cho dễ đối chiếu */}
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-700">Xem trước</p>
+              <p className="text-sm font-semibold text-slate-700">
+                {locale === "en" ? "Preview" : "Xem trước"}
+              </p>
               <WatermarkLivePreview item={items[0]} config={config} logoDrawable={logoDrawable} />
             </div>
           </div>
         </div>
       )}
 
-      <FloatingQueuePanel total={stats.total} done={stats.done} processing={stats.processing} itemLabel="ảnh" />
+      <FloatingQueuePanel
+        total={stats.total}
+        done={stats.done}
+        processing={stats.processing}
+        itemLabel={locale === "en" ? "images" : "ảnh"}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { QRStyleOptions } from "../types";
 import { Palette, Sparkles } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 type ColorPickerProps = {
   options: QRStyleOptions;
@@ -10,17 +11,18 @@ type ColorPickerProps = {
 };
 
 const COLOR_PRESETS = [
-  { name: "Cổ điển", fg: "#000000", bg: "#ffffff" },
-  { name: "Xanh công nghệ", fg: "#0284c7", bg: "#f0f9ff" },
-  { name: "Xanh navy", fg: "#1e3a8a", bg: "#ffffff" },
-  { name: "Tím hoàng gia", fg: "#7c3aed", bg: "#f5f3ff" },
-  { name: "Xanh lục bảo", fg: "#059669", bg: "#ecfdf5" },
-  { name: "Đỏ Ruby", fg: "#dc2626", bg: "#fef2f2" },
-  { name: "Cam Sunset", fg: "#ea580c", bg: "#fff7ed" },
-  { name: "Than chì", fg: "#334155", bg: "#f8fafc" },
+  { nameVi: "Cổ điển", nameEn: "Classic", fg: "#000000", bg: "#ffffff" },
+  { nameVi: "Xanh công nghệ", nameEn: "Tech blue", fg: "#0284c7", bg: "#f0f9ff" },
+  { nameVi: "Xanh navy", nameEn: "Navy blue", fg: "#1e3a8a", bg: "#ffffff" },
+  { nameVi: "Tím hoàng gia", nameEn: "Royal purple", fg: "#7c3aed", bg: "#f5f3ff" },
+  { nameVi: "Xanh lục bảo", nameEn: "Emerald green", fg: "#059669", bg: "#ecfdf5" },
+  { nameVi: "Đỏ Ruby", nameEn: "Ruby red", fg: "#dc2626", bg: "#fef2f2" },
+  { nameVi: "Cam Sunset", nameEn: "Sunset orange", fg: "#ea580c", bg: "#fff7ed" },
+  { nameVi: "Than chì", nameEn: "Charcoal", fg: "#334155", bg: "#f8fafc" },
 ];
 
 export default function ColorPicker({ options, onChange }: ColorPickerProps) {
+  const locale = useLocale();
   const fgColorId = useId();
   const bgColorId = useId();
   const transId = useId();
@@ -29,19 +31,21 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
     <div className="space-y-4">
       <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
         <Palette size={14} className="text-primary" />
-        Màu sắc & Phối màu
+        {locale === "en" ? "Colors & palette" : "Màu sắc & Phối màu"}
       </div>
 
       {/* Preset Palettes */}
       <div>
         <div className="mb-2 flex items-center gap-1 text-xs font-medium text-slate-600">
           <Sparkles size={13} className="text-amber-500" />
-          Phối màu gợi ý
+          {locale === "en" ? "Suggested palettes" : "Phối màu gợi ý"}
         </div>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {COLOR_PRESETS.map((preset) => (
+          {COLOR_PRESETS.map((preset) => {
+            const name = locale === "en" ? preset.nameEn : preset.nameVi;
+            return (
             <button
-              key={preset.name}
+              key={preset.nameVi}
               type="button"
               onClick={() =>
                 onChange({
@@ -51,8 +55,8 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                   transparentBackground: false,
                 })
               }
-              title={preset.name}
-              aria-label={`Áp dụng phối màu ${preset.name}`}
+              title={name}
+              aria-label={locale === "en" ? `Apply the ${name} palette` : `Áp dụng phối màu ${name}`}
               className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all hover:scale-105 active:scale-95 ${
                 options.foregroundColor === preset.fg &&
                 options.backgroundColor === preset.bg &&
@@ -71,10 +75,11 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                 />
               </div>
               <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 truncate max-w-full">
-                {preset.name}
+                {name}
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -83,7 +88,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
         {/* Màu chấm QR */}
         <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-3">
           <label htmlFor={fgColorId} className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
-            Màu chấm QR (Mã)
+            {locale === "en" ? "QR dot color (code)" : "Màu chấm QR (Mã)"}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -106,7 +111,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
         <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-3">
           <div className="mb-1.5 flex items-center justify-between">
             <label htmlFor={bgColorId} className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Màu nền
+              {locale === "en" ? "Background color" : "Màu nền"}
             </label>
             <div className="flex items-center gap-1.5">
               <input
@@ -119,7 +124,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                 className="h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
               />
               <label htmlFor={transId} className="cursor-pointer text-xs text-slate-600 dark:text-slate-400 font-medium">
-                Trong suốt
+                {locale === "en" ? "Transparent" : "Trong suốt"}
               </label>
             </div>
           </div>
@@ -135,7 +140,13 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
             <input
               type="text"
               disabled={options.transparentBackground}
-              value={options.transparentBackground ? "Trong suốt (None)" : options.backgroundColor}
+              value={
+                options.transparentBackground
+                  ? locale === "en"
+                    ? "Transparent (None)"
+                    : "Trong suốt (None)"
+                  : options.backgroundColor
+              }
               onChange={(e) => onChange({ ...options, backgroundColor: e.target.value })}
               className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-700 dark:text-slate-200 shadow-sm disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-900/50 dark:disabled:text-slate-500"
             />

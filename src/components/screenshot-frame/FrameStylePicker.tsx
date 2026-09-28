@@ -1,11 +1,12 @@
 "use client";
 
 import type { FrameStyle } from "@/lib/imageFrame";
+import { useLocale } from "@/hooks/useLocale";
 
-const OPTIONS: { value: FrameStyle; label: string }[] = [
-  { value: "macos", label: "macOS" },
-  { value: "browser", label: "Trình duyệt" },
-  { value: "plain", label: "Không khung" },
+const OPTIONS: { value: FrameStyle; labelVi: string; labelEn: string }[] = [
+  { value: "macos", labelVi: "macOS", labelEn: "macOS" },
+  { value: "browser", labelVi: "Trình duyệt", labelEn: "Browser" },
+  { value: "plain", labelVi: "Không khung", labelEn: "No frame" },
 ];
 
 type FrameStylePickerProps = {
@@ -15,6 +16,7 @@ type FrameStylePickerProps = {
 };
 
 export default function FrameStylePicker({ value, onChange, disabled }: FrameStylePickerProps) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">
       {OPTIONS.map((opt) => {
@@ -31,7 +33,7 @@ export default function FrameStylePicker({ value, onChange, disabled }: FrameSty
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
-            {opt.label}
+            {locale === "en" ? opt.labelEn : opt.labelVi}
           </button>
         );
       })}

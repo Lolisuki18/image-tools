@@ -1,6 +1,7 @@
 "use client";
 
 import { GRID_LAYOUTS, type GridPresetId } from "./types";
+import { useLocale } from "@/hooks/useLocale";
 
 const PRESET_ORDER: GridPresetId[] = ["1x3", "3x1", "2x2", "3x3"];
 
@@ -11,6 +12,7 @@ type GridPresetPickerProps = {
 };
 
 export default function GridPresetPicker({ value, onChange, disabled }: GridPresetPickerProps) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">
       {PRESET_ORDER.map((id) => {
@@ -27,7 +29,7 @@ export default function GridPresetPicker({ value, onChange, disabled }: GridPres
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
-            {GRID_LAYOUTS[id].label}
+            {locale === "en" ? GRID_LAYOUTS[id].labelEn : GRID_LAYOUTS[id].labelVi}
           </button>
         );
       })}

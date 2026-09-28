@@ -1,12 +1,14 @@
 "use client";
 
-type AspectOption = { label: string; value: number | undefined };
+import { useLocale } from "@/hooks/useLocale";
+
+type AspectOption = { labelVi: string; labelEn: string; value: number | undefined };
 
 const OPTIONS: AspectOption[] = [
-  { label: "16:9", value: 16 / 9 },
-  { label: "1:1", value: 1 },
-  { label: "4:3", value: 4 / 3 },
-  { label: "Tự do", value: undefined },
+  { labelVi: "16:9", labelEn: "16:9", value: 16 / 9 },
+  { labelVi: "1:1", labelEn: "1:1", value: 1 },
+  { labelVi: "4:3", labelEn: "4:3", value: 4 / 3 },
+  { labelVi: "Tự do", labelEn: "Free", value: undefined },
 ];
 
 type AspectRatioPickerProps = {
@@ -16,13 +18,14 @@ type AspectRatioPickerProps = {
 };
 
 export default function AspectRatioPicker({ value, onChange, disabled }: AspectRatioPickerProps) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">
       {OPTIONS.map((opt) => {
         const active = opt.value === value;
         return (
           <button
-            key={opt.label}
+            key={opt.labelVi}
             type="button"
             disabled={disabled}
             onClick={() => onChange(opt.value)}
@@ -32,7 +35,7 @@ export default function AspectRatioPicker({ value, onChange, disabled }: AspectR
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
-            {opt.label}
+            {locale === "en" ? opt.labelEn : opt.labelVi}
           </button>
         );
       })}

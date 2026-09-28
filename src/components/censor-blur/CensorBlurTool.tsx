@@ -21,6 +21,7 @@ import {
   type CensorRectPx,
 } from "@/lib/imageEffects";
 import RectSelectOverlay from "./RectSelectOverlay";
+import { useLocale } from "@/hooks/useLocale";
 import type { RectPx } from "./types";
 
 const MAX_PREVIEW_WIDTH = 640;
@@ -33,13 +34,14 @@ function withSuffix(name: string, suffix: string, ext: string) {
   return `${base}${suffix}.${ext}`;
 }
 
-const INTENSITY_OPTIONS: { value: CensorIntensity; label: string }[] = [
-  { value: "light", label: "Nhẹ" },
-  { value: "medium", label: "Vừa" },
-  { value: "strong", label: "Mạnh" },
+const INTENSITY_OPTIONS: { value: CensorIntensity; labelVi: string; labelEn: string }[] = [
+  { value: "light", labelVi: "Nhẹ", labelEn: "Light" },
+  { value: "medium", labelVi: "Vừa", labelEn: "Medium" },
+  { value: "strong", labelVi: "Mạnh", labelEn: "Strong" },
 ];
 
 export default function CensorBlurTool() {
+  const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
@@ -182,9 +184,15 @@ export default function CensorBlurTool() {
     } catch (error) {
       if (token !== exportTokenRef.current) return;
       setStatus("error");
-      setErrorMessage(error instanceof Error ? error.message : "Không thể xử lý ảnh này");
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? "Couldn't process this image"
+            : "Không thể xử lý ảnh này"
+      );
     }
-  }, [file, baseImg, previewSize, rects, effect]);
+  }, [file, baseImg, previewSize, rects, effect, locale]);
 
   useKeyboardShortcut(
     "z",
@@ -216,39 +224,41 @@ export default function CensorBlurTool() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <div className="flex items-center gap-1.5">
-          <Tooltip label="Hoàn tác (Ctrl+Z)">
+          <Tooltip label={locale === "en" ? "Undo (Ctrl+Z)" : "Hoàn tác (Ctrl+Z)"}>
             <Button
               variant="ghost"
               size="sm"
               className="!px-1.5"
               onClick={rectsHistory.undo}
               disabled={!rectsHistory.canUndo}
-              aria-label="Hoàn tác"
+              aria-label={locale === "en" ? "Undo" : "Hoàn tác"}
             >
               <Undo2 size={14} />
             </Button>
           </Tooltip>
-          <Tooltip label="Làm lại (Ctrl+Y)">
+          <Tooltip label={locale === "en" ? "Redo (Ctrl+Y)" : "Làm lại (Ctrl+Y)"}>
             <Button
               variant="ghost"
               size="sm"
               className="!px-1.5"
               onClick={rectsHistory.redo}
               disabled={!rectsHistory.canRedo}
-              aria-label="Làm lại"
+              aria-label={locale === "en" ? "Redo" : "Làm lại"}
             >
               <Redo2 size={14} />
             </Button>
           </Tooltip>
           <Button variant="ghost" size="sm" onClick={reset}>
             <RefreshCw size={14} />
-            Chọn ảnh khác
+            {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
           </Button>
         </div>
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-slate-700">Kéo khung chữ nhật lên vùng cần che</p>
+        <p className="text-sm font-semibold text-slate-700">
+          {locale === "en" ? "Drag a rectangle over the area to censor" : "Kéo khung chữ nhật lên vùng cần che"}
+        </p>
         <div className="relative inline-block overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
           <canvas ref={canvasRef} className="block h-auto max-h-[70vh] w-auto max-w-full" />
           {previewSize && (
@@ -265,7 +275,7 @@ export default function CensorBlurTool() {
 
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-slate-700">Hiệu ứng:</p>
+          <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Effect:" : "Hiệu ứng:"}</p>
           <div className="flex gap-1.5">
             {(["blur", "pixelate", "solid"] as const).map((kind) => (
               <button
@@ -279,7 +289,15 @@ export default function CensorBlurTool() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                {kind === "blur" ? "Làm mờ" : kind === "pixelate" ? "Pixelate" : "Che đặc"}
+                {kind === "blur"
+                  ? locale === "en"
+                    ? "Blur"
+                    : "Làm mờ"
+                  : kind === "pixelate"
+                    ? "Pixelate"
+                    : locale === "en"
+                      ? "Solid fill"
+                      : "Che đặc"}
               </button>
             ))}
           </div>
@@ -287,7 +305,7 @@ export default function CensorBlurTool() {
 
         {effect.kind !== "solid" && (
           <div className="flex items-center gap-2">
-            <p className="text-sm font-semibold text-slate-700">Mức độ:</p>
+            <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Intensity:" : "Mức độ:"}</p>
             <div className="flex gap-1.5">
               {INTENSITY_OPTIONS.map((opt) => (
                 <button
@@ -301,7 +319,7 @@ export default function CensorBlurTool() {
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
-                  {opt.label}
+                  {locale === "en" ? opt.labelEn : opt.labelVi}
                 </button>
               ))}
             </div>
@@ -316,7 +334,7 @@ export default function CensorBlurTool() {
           className="ml-auto text-slate-400 hover:text-red-500"
         >
           <Eraser size={14} />
-          Xóa tất cả khung
+          {locale === "en" ? "Clear all boxes" : "Xóa tất cả khung"}
         </Button>
       </div>
 
@@ -331,8 +349,10 @@ export default function CensorBlurTool() {
         {status === "exporting" ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Đang xử lý...
+            {locale === "en" ? "Processing..." : "Đang xử lý..."}
           </>
+        ) : locale === "en" ? (
+          "Apply & export image"
         ) : (
           "Áp dụng & Xuất ảnh"
         )}
@@ -343,21 +363,25 @@ export default function CensorBlurTool() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
               {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
-              <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+              <img
+                src={resultUrl}
+                alt={locale === "en" ? "Result" : "Kết quả"}
+                className="h-full w-full object-contain"
+              />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm text-slate-500">
-                Dung lượng:{" "}
+                {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
                 <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
               </p>
             </div>
             <button
               type="button"
-              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-che-mo", outputExt))}
+              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-censored", outputExt))}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
-              Tải về
+              {locale === "en" ? "Download" : "Tải về"}
             </button>
           </div>
         </div>

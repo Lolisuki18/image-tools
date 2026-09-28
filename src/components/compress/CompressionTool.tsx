@@ -16,10 +16,12 @@ import DownloadAllButton from "@/components/ui/DownloadAllButton";
 import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
 import { recordImpact } from "@/lib/impactStats";
+import { useLocale } from "@/hooks/useLocale";
 
 const RECOMPRESS_DEBOUNCE_MS = 450;
 
 export default function CompressionTool() {
+  const locale = useLocale();
   const [quality, setQuality] = useState(70);
   const [convertToWebP, setConvertToWebP] = useState(false);
   const {
@@ -70,12 +72,14 @@ export default function CompressionTool() {
     if (wasProcessingRef.current && !stats.processing && overallReduction !== null) {
       showToast(
         "success",
-        `Giảm được ${formatBytes(stats.originalTotal - stats.compressedTotal)} (${overallReduction}%)!`
+        locale === "en"
+          ? `Saved ${formatBytes(stats.originalTotal - stats.compressedTotal)} (${overallReduction}%)!`
+          : `Giảm được ${formatBytes(stats.originalTotal - stats.compressedTotal)} (${overallReduction}%)!`
       );
       recordImpact(stats.done, Math.max(0, stats.originalTotal - stats.compressedTotal));
     }
     wasProcessingRef.current = stats.processing;
-  }, [stats.processing, stats.done, overallReduction, stats.originalTotal, stats.compressedTotal]);
+  }, [stats.processing, stats.done, overallReduction, stats.originalTotal, stats.compressedTotal, locale]);
 
   return (
     <div className="space-y-5">
@@ -97,7 +101,7 @@ export default function CompressionTool() {
             {stats.processing && (
               <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
                 <Loader2 size={15} className="animate-spin" />
-                Đang nén ({doneCount}/{stats.total})...
+                {locale === "en" ? "Compressing" : "Đang nén"} ({doneCount}/{stats.total})...
               </span>
             )}
 
@@ -111,7 +115,7 @@ export default function CompressionTool() {
               className="ml-auto text-slate-400 hover:text-red-500"
             >
               <Trash2 size={15} />
-              Xóa tất cả
+              {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
           </div>
 
@@ -125,14 +129,14 @@ export default function CompressionTool() {
             <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
               <TrendingDown size={18} className="shrink-0 text-success" />
               <p className="text-sm text-slate-700">
-                Tổng dung lượng:{" "}
+                {locale === "en" ? "Total size:" : "Tổng dung lượng:"}{" "}
                 <span className="font-medium">{formatBytes(stats.originalTotal)}</span>
                 {" → "}
                 <span className="font-semibold text-slate-900">
                   {formatBytes(stats.compressedTotal)}
                 </span>{" "}
                 <span className="font-bold text-success">
-                  (giảm {overallReduction}%)
+                  ({locale === "en" ? "down" : "giảm"} {overallReduction}%)
                 </span>
               </p>
             </div>
@@ -145,7 +149,12 @@ export default function CompressionTool() {
             ))}
           </div>
 
-          <FloatingQueuePanel total={stats.total} done={doneCount} processing={stats.processing} itemLabel="ảnh" />
+          <FloatingQueuePanel
+            total={stats.total}
+            done={doneCount}
+            processing={stats.processing}
+            itemLabel={locale === "en" ? "images" : "ảnh"}
+          />
         </>
       )}
     </div>

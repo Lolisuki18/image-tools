@@ -2,6 +2,7 @@
 
 import type { GridPosition } from "@/lib/imageCanvas";
 import Tooltip from "@/components/ui/Tooltip";
+import { useLocale } from "@/hooks/useLocale";
 
 const GRID: GridPosition[] = [
   "top-left",
@@ -15,7 +16,7 @@ const GRID: GridPosition[] = [
   "bottom-right",
 ];
 
-const LABEL: Record<GridPosition, string> = {
+const LABEL_VI: Record<GridPosition, string> = {
   "top-left": "Trên trái",
   "top-center": "Trên giữa",
   "top-right": "Trên phải",
@@ -27,6 +28,18 @@ const LABEL: Record<GridPosition, string> = {
   "bottom-right": "Dưới phải",
 };
 
+const LABEL_EN: Record<GridPosition, string> = {
+  "top-left": "Top left",
+  "top-center": "Top center",
+  "top-right": "Top right",
+  "middle-left": "Middle left",
+  center: "Center",
+  "middle-right": "Middle right",
+  "bottom-left": "Bottom left",
+  "bottom-center": "Bottom center",
+  "bottom-right": "Bottom right",
+};
+
 type PositionGridPickerProps = {
   value: GridPosition;
   onChange: (position: GridPosition) => void;
@@ -34,6 +47,8 @@ type PositionGridPickerProps = {
 };
 
 export default function PositionGridPicker({ value, onChange, disabled }: PositionGridPickerProps) {
+  const locale = useLocale();
+  const LABEL = locale === "en" ? LABEL_EN : LABEL_VI;
   return (
     <div className="grid w-fit grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
       {GRID.map((position) => {

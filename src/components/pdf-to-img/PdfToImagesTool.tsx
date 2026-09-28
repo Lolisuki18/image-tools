@@ -7,11 +7,13 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { usePdfToImages } from "./usePdfToImages";
 import PdfToImagePageThumbnail from "./PdfToImagePageThumbnail";
+import { useLocale } from "@/hooks/useLocale";
 
 const PDF_ACCEPTED_TYPES = ["application/pdf"];
 const PDF_ACCEPTED_LABEL = "PDF";
 
 export default function PdfToImagesTool() {
+  const locale = useLocale();
   const {
     pages,
     stats,
@@ -47,7 +49,7 @@ export default function PdfToImagesTool() {
             onClick={dismissRejectionError}
             className="text-xs font-medium text-amber-700 underline underline-offset-2"
           >
-            Đóng
+            {locale === "en" ? "Close" : "Đóng"}
           </button>
         </div>
       )}
@@ -63,12 +65,15 @@ export default function PdfToImagesTool() {
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <span className="text-sm text-slate-600">
-              <span className="font-semibold text-slate-800">{stats.totalPages}</span> trang
+              <span className="font-semibold text-slate-800">{stats.totalPages}</span>{" "}
+              {locale === "en" ? "pages" : "trang"}
             </span>
 
             {stats.erroredPages > 0 && (
               <span className="text-xs text-red-600">
-                {stats.erroredPages} trang lỗi sẽ bị bỏ qua khi xuất
+                {locale === "en"
+                  ? `${stats.erroredPages} errored page${stats.erroredPages === 1 ? "" : "s"} will be skipped when exporting`
+                  : `${stats.erroredPages} trang lỗi sẽ bị bỏ qua khi xuất`}
               </span>
             )}
 
@@ -103,7 +108,7 @@ export default function PdfToImagesTool() {
               onClick={clearAll}
             >
               <Trash2 size={14} />
-              Xóa tất cả
+              {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
 
             <Button variant="primary" size="md" disabled={!canExport} onClick={exportAndDownload}>
@@ -112,7 +117,7 @@ export default function PdfToImagesTool() {
               ) : (
                 <Download size={16} />
               )}
-              Xuất ảnh
+              {locale === "en" ? "Export images" : "Xuất ảnh"}
             </Button>
           </div>
 
@@ -138,7 +143,7 @@ export default function PdfToImagesTool() {
             total={exportProgress ? exportProgress.total : stats.processing ? stats.totalPages : 0}
             done={exportProgress ? exportProgress.processed : stats.readyPages}
             processing={exportProgress ? exportState === "exporting" : stats.processing}
-            itemLabel="trang"
+            itemLabel={locale === "en" ? "pages" : "trang"}
           />
         </>
       )}

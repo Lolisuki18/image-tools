@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useLocale } from "@/hooks/useLocale";
 import type { RectPx } from "./types";
 
 function createId() {
@@ -33,6 +34,7 @@ export default function RectSelectOverlay({
   containerHeight,
   disabled,
 }: RectSelectOverlayProps) {
+  const locale = useLocale();
   const overlayRef = useRef<HTMLDivElement>(null);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [draftRect, setDraftRect] = useState<DraftRect | null>(null);
@@ -141,8 +143,8 @@ export default function RectSelectOverlay({
             type="button"
             onClick={(e) => handleRemove(r.id, e)}
             className="absolute -right-2.5 -top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold leading-none text-white shadow-sm hover:bg-red-600"
-            title="Xóa khung này"
-            aria-label="Xóa khung này"
+            title={locale === "en" ? "Remove this box" : "Xóa khung này"}
+            aria-label={locale === "en" ? "Remove this box" : "Xóa khung này"}
           >
             ×
           </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import BubbleRangeSlider from "@/components/ui/BubbleRangeSlider";
+import { useLocale } from "@/hooks/useLocale";
 
 type CompressionSettingsProps = {
   quality: number;
@@ -24,6 +25,7 @@ export default function CompressionSettings({
   onConvertToWebPChange,
   disabled,
 }: CompressionSettingsProps) {
+  const locale = useLocale();
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm">
       {/* Gradient accent top */}
@@ -33,7 +35,7 @@ export default function CompressionSettings({
         {/* Quality slider */}
         <div className="flex items-center justify-between">
           <label htmlFor="quality" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Mức chất lượng nén
+            {locale === "en" ? "Compression quality" : "Mức chất lượng nén"}
           </label>
           <span className={`text-sm font-bold transition-colors duration-300 ${qualityColor(quality)}`}>
             {quality}%
@@ -53,17 +55,19 @@ export default function CompressionSettings({
         </div>
 
         <div className="mt-1.5 flex justify-between text-xs text-slate-400 dark:text-slate-500">
-          <span>Nén nhiều hơn</span>
-          <span>Chất lượng cao hơn</span>
+          <span>{locale === "en" ? "More compression" : "Nén nhiều hơn"}</span>
+          <span>{locale === "en" ? "Higher quality" : "Chất lượng cao hơn"}</span>
         </div>
 
         {/* WebP toggle */}
         <div className="mt-5 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 pt-4">
           <div>
             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              Chuyển sang WebP
+              {locale === "en" ? "Convert to WebP" : "Chuyển sang WebP"}
             </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">Khuyến nghị cho PNG</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              {locale === "en" ? "Recommended for PNG" : "Khuyến nghị cho PNG"}
+            </p>
           </div>
 
           {/* Custom toggle switch */}

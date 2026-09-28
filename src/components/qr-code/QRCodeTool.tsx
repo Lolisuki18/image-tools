@@ -34,6 +34,7 @@ import {
   MessageSquare,
   SlidersHorizontal,
 } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 /**
  * Hook Debounce để làm mượt mà thao tác gõ phím của người dùng
@@ -48,6 +49,7 @@ function useDebounce<T>(value: T, delayMs: number = 250): T {
 }
 
 export default function QRCodeTool() {
+  const locale = useLocale();
   const [activeTab, setActiveTab] = useState<QRTab>("vietqr");
 
   // Dữ liệu từng tab
@@ -190,10 +192,10 @@ export default function QRCodeTool() {
     { id: "vietqr", label: "VietQR", icon: CreditCard, highlight: true },
     { id: "url", label: "URL", icon: Link2 },
     { id: "wifi", label: "Wi-Fi", icon: Wifi },
-    { id: "contact", label: "Danh thiếp", icon: User },
-    { id: "text", label: "Văn bản", icon: AlignLeft },
+    { id: "contact", label: locale === "en" ? "Business card" : "Danh thiếp", icon: User },
+    { id: "text", label: locale === "en" ? "Text" : "Văn bản", icon: AlignLeft },
     { id: "email", label: "Email", icon: Mail },
-    { id: "phone", label: "Số ĐT", icon: Phone },
+    { id: "phone", label: locale === "en" ? "Phone" : "Số ĐT", icon: Phone },
     { id: "sms", label: "SMS", icon: MessageSquare },
   ];
 
@@ -254,7 +256,7 @@ export default function QRCodeTool() {
           <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
             <SlidersHorizontal size={17} className="text-primary" />
             <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              Tùy biến thẩm mỹ & Thiết kế
+              {locale === "en" ? "Style & design customization" : "Tùy biến thẩm mỹ & Thiết kế"}
             </h2>
           </div>
 
@@ -271,7 +273,9 @@ export default function QRCodeTool() {
           options={styleOptions}
           titleHint={
             activeTab === "vietqr" && vietQrData.accountNumber
-              ? `Chuyển khoản: ${vietQrData.accountNumber}`
+              ? locale === "en"
+                ? `Transfer: ${vietQrData.accountNumber}`
+                : `Chuyển khoản: ${vietQrData.accountNumber}`
               : activeTab === "url" && urlData !== "https://"
                 ? urlData
                 : undefined

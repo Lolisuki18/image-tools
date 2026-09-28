@@ -31,8 +31,26 @@ import {
 import { saveBlob } from "@/lib/saveBlob";
 import AspectRatioPicker from "./AspectRatioPicker";
 import ResizePresetPicker from "./ResizePresetPicker";
+import { useLocale } from "@/hooks/useLocale";
 
 const OUTPUT_QUALITY = 92;
+
+const T = {
+  cannotProcess: { vi: "Không thể xử lý ảnh này", en: "Couldn't process this image" },
+  undoTooltip: { vi: "Hoàn tác (Ctrl+Z)", en: "Undo (Ctrl+Z)" },
+  undoAria: { vi: "Hoàn tác", en: "Undo" },
+  redoTooltip: { vi: "Làm lại (Ctrl+Y)", en: "Redo (Ctrl+Y)" },
+  redoAria: { vi: "Làm lại", en: "Redo" },
+  chooseAnother: { vi: "Chọn ảnh khác", en: "Choose another image" },
+  cropRatio: { vi: "Tỷ lệ cắt", en: "Crop ratio" },
+  resizeOptional: { vi: "Thu nhỏ (tùy chọn)", en: "Resize (optional)" },
+  processing: { vi: "Đang xử lý...", en: "Processing..." },
+  cropAndProcess: { vi: "Cắt & Xử lý ảnh", en: "Crop & process image" },
+  result: { vi: "Kết quả", en: "Result" },
+  size: { vi: "Kích thước:", en: "Size:" },
+  fileSize: { vi: "Dung lượng:", en: "File size:" },
+  download: { vi: "Tải về", en: "Download" },
+} as const;
 
 function withSuffix(name: string, suffix: string, ext: string) {
   const dotIndex = name.lastIndexOf(".");
@@ -41,6 +59,7 @@ function withSuffix(name: string, suffix: string, ext: string) {
 }
 
 export default function CropResizeTool() {
+  const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
@@ -243,9 +262,9 @@ export default function CropResizeTool() {
     } catch (error) {
       if (token !== exportTokenRef.current) return;
       setStatus("error");
-      setErrorMessage(error instanceof Error ? error.message : "Không thể xử lý ảnh này");
+      setErrorMessage(error instanceof Error ? error.message : T.cannotProcess[locale]);
     }
-  }, [file, completedCrop, naturalSize, maxDimension]);
+  }, [file, completedCrop, naturalSize, maxDimension, locale]);
 
   if (!file || !imgSrc) {
     return <UploadZone onFilesSelected={handleFilesSelected} />;
@@ -275,33 +294,33 @@ export default function CropResizeTool() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
         <div className="flex items-center gap-1.5">
-          <Tooltip label="Hoàn tác (Ctrl+Z)">
+          <Tooltip label={T.undoTooltip[locale]}>
             <Button
               variant="ghost"
               size="sm"
               className="!px-1.5"
               onClick={cropStepHistory.undo}
               disabled={!cropStepHistory.canUndo}
-              aria-label="Hoàn tác"
+              aria-label={T.undoAria[locale]}
             >
               <Undo2 size={14} />
             </Button>
           </Tooltip>
-          <Tooltip label="Làm lại (Ctrl+Y)">
+          <Tooltip label={T.redoTooltip[locale]}>
             <Button
               variant="ghost"
               size="sm"
               className="!px-1.5"
               onClick={cropStepHistory.redo}
               disabled={!cropStepHistory.canRedo}
-              aria-label="Làm lại"
+              aria-label={T.redoAria[locale]}
             >
               <Redo2 size={14} />
             </Button>
           </Tooltip>
           <Button variant="ghost" size="sm" onClick={reset}>
             <RefreshCw size={14} />
-            Chọn ảnh khác
+            {T.chooseAnother[locale]}
           </Button>
         </div>
       </div>
@@ -310,7 +329,7 @@ export default function CropResizeTool() {
         sidebar={
           <div className="space-y-5">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-700">Tỷ lệ cắt</p>
+              <p className="text-sm font-semibold text-slate-700">{T.cropRatio[locale]}</p>
               <AspectRatioPicker
                 value={aspect}
                 onChange={handleAspectChange}
@@ -319,7 +338,7 @@ export default function CropResizeTool() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-700">Thu nhỏ (tùy chọn)</p>
+              <p className="text-sm font-semibold text-slate-700">{T.resizeOptional[locale]}</p>
               <ResizePresetPicker
                 value={maxDimension}
                 onChange={setMaxDimension}
@@ -338,10 +357,10 @@ export default function CropResizeTool() {
               {status === "exporting" ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  Đang xử lý...
+                  {T.processing[locale]}
                 </>
               ) : (
-                "Cắt & Xử lý ảnh"
+                T.cropAndProcess[locale]
               )}
             </Button>
 
@@ -350,17 +369,17 @@ export default function CropResizeTool() {
                 <div className="flex flex-col gap-4">
                   <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
                     {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
-                    <img src={resultUrl} alt="Kết quả" className="h-full w-full object-contain" />
+                    <img src={resultUrl} alt={T.result[locale]} className="h-full w-full object-contain" />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="text-sm text-slate-500">
-                      Kích thước:{" "}
+                      {T.size[locale]}{" "}
                       <span className="font-medium text-slate-800">
                         {outputDimensions?.width}×{outputDimensions?.height}px
                       </span>
                     </p>
                     <p className="text-sm text-slate-500">
-                      Dung lượng:{" "}
+                      {T.fileSize[locale]}{" "}
                       <span className="font-medium text-slate-800">
                         {formatBytes(resultBlob.size)}
                       </span>
@@ -372,7 +391,7 @@ export default function CropResizeTool() {
                     className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
                   >
                     <Download size={15} />
-                    Tải về
+                    {T.download[locale]}
                   </button>
                 </div>
               </div>

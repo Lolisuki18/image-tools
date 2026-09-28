@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 
 type QRCodePreviewProps = {
   qrData: string;
@@ -23,6 +24,7 @@ type QRCodePreviewProps = {
 };
 
 export default function QRCodePreview({ qrData, options, titleHint }: QRCodePreviewProps) {
+  const locale = useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [resolution, setResolution] = useState<number>(1024);
   const [isCopied, setIsCopied] = useState(false);
@@ -128,9 +130,13 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
                 <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-500 dark:text-blue-400 ring-1 ring-blue-200/50 dark:ring-blue-800/40">
                   <Sparkles size={26} className="animate-pulse" />
                 </div>
-                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Chưa có dữ liệu</p>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  {locale === "en" ? "No data yet" : "Chưa có dữ liệu"}
+                </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] leading-relaxed">
-                  Nhập thông tin bên trái để xem trước mã QR trực tiếp tại đây.
+                  {locale === "en"
+                    ? "Enter information on the left to preview the QR code live here."
+                    : "Nhập thông tin bên trái để xem trước mã QR trực tiếp tại đây."}
                 </p>
               </div>
             )}
@@ -154,12 +160,14 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
         {/* Khung Tùy chọn Xuất File */}
         <div className="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-            <span className="font-semibold">Độ phân giải tải ảnh (PNG):</span>
+            <span className="font-semibold">
+              {locale === "en" ? "Download resolution (PNG):" : "Độ phân giải tải ảnh (PNG):"}
+            </span>
             <div className="flex items-center gap-1.5">
               {[
                 { size: 512, label: "512px" },
-                { size: 1024, label: "1024px (HD)" },
-                { size: 2048, label: "2048px (In)" },
+                { size: 1024, label: locale === "en" ? "1024px (HD)" : "1024px (HD)" },
+                { size: 2048, label: locale === "en" ? "2048px (Print)" : "2048px (In)" },
               ].map((res) => (
                 <button
                   key={res.size}
@@ -187,7 +195,7 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
               className="flex-1 justify-center gap-1.5"
             >
               <Download size={15} />
-              Tải ảnh PNG
+              {locale === "en" ? "Download PNG" : "Tải ảnh PNG"}
             </Button>
 
             {/* Tải SVG */}
@@ -197,10 +205,14 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
               disabled={!hasData}
               onClick={handleDownloadSVG}
               className="justify-center gap-1.5"
-              title="File vector SVG không bị vỡ nét khi phóng to in ấn"
+              title={
+                locale === "en"
+                  ? "SVG vector file — stays crisp at any print size"
+                  : "File vector SVG không bị vỡ nét khi phóng to in ấn"
+              }
             >
               <FileCode2 size={15} />
-              Tải SVG
+              {locale === "en" ? "Download SVG" : "Tải SVG"}
             </Button>
 
             {/* Sao chép Clipboard */}
@@ -210,17 +222,19 @@ export default function QRCodePreview({ qrData, options, titleHint }: QRCodePrev
               disabled={!hasData}
               onClick={handleCopyToClipboard}
               className="justify-center gap-1.5"
-              title="Sao chép ảnh vào bộ nhớ tạm"
+              title={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào bộ nhớ tạm"}
             >
               {isCopied ? (
                 <>
                   <Check size={15} className="text-emerald-600" />
-                  <span className="text-emerald-600 font-semibold">Đã chép!</span>
+                  <span className="text-emerald-600 font-semibold">
+                    {locale === "en" ? "Copied!" : "Đã chép!"}
+                  </span>
                 </>
               ) : (
                 <>
                   <Copy size={15} />
-                  <span>Chép</span>
+                  <span>{locale === "en" ? "Copy" : "Chép"}</span>
                 </>
               )}
             </Button>

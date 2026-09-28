@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { getPipelineNodeDef, guessOutputExtension, type PipelineNodeId, type PipelineNodeConfigMap } from "@/lib/pipelineNodes";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 
 export type PipelineNodeInstance<Id extends PipelineNodeId = PipelineNodeId> = {
   instanceId: string;
@@ -18,6 +19,7 @@ export type PipelineNodeStatus = "idle" | "running" | "done" | "error";
  * ra của bước trước làm File đầu vào, cuối cùng lưu qua saveBlob() (Phase
  * 14.1: tự chọn ghi thẳng thư mục đã kết nối hoặc fallback tải xuống). */
 export function usePipelineRunner() {
+  const locale = useLocale();
   const [statuses, setStatuses] = useState<Record<string, PipelineNodeStatus>>({});
   const [isRunning, setIsRunning] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -52,11 +54,17 @@ export function usePipelineRunner() {
       const filename = `image-pipeline-${Date.now()}.${guessOutputExtension(currentFile)}`;
       await saveBlob(currentFile, filename);
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Có lỗi xảy ra khi chạy quy trình");
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : locale === "en"
+            ? "An error occurred while running the pipeline"
+            : "Có lỗi xảy ra khi chạy quy trình"
+      );
     } finally {
       setIsRunning(false);
     }
-  }, []);
+  }, [locale]);
 
   return { run, statuses, isRunning, errorMessage };
 }

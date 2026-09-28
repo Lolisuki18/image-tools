@@ -4,6 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import { Image as ImageIcon, X } from "lucide-react";
 import type { WatermarkConfig, GridPosition } from "@/lib/imageCanvas";
 import PositionGridPicker from "./PositionGridPicker";
+import { useLocale } from "@/hooks/useLocale";
 
 // Track CSS của input[type="range"] đọc biến --range-progress để tô phần đã
 // trượt qua — không truyền thì mặc định tô hết (xem globals.css), nên phải
@@ -28,6 +29,7 @@ export default function WatermarkConfigPanel({
   onLogoFileChange,
   disabled,
 }: WatermarkConfigPanelProps) {
+  const locale = useLocale();
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   const switchMode = (mode: WatermarkConfig["mode"]) => {
@@ -65,7 +67,7 @@ export default function WatermarkConfigPanel({
               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
           }`}
         >
-          Logo ảnh
+          {locale === "en" ? "Image logo" : "Logo ảnh"}
         </button>
         <button
           type="button"
@@ -77,14 +79,14 @@ export default function WatermarkConfigPanel({
               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
           }`}
         >
-          Văn bản
+          {locale === "en" ? "Text" : "Văn bản"}
         </button>
       </div>
 
       {config.mode === "logo" ? (
         <div className="space-y-3">
           <p className="text-sm font-semibold text-slate-700">
-            Logo (nên dùng PNG nền trong suốt)
+            {locale === "en" ? "Logo (a transparent PNG is recommended)" : "Logo (nên dùng PNG nền trong suốt)"}
           </p>
           {logoFile ? (
             <div className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600">
@@ -93,8 +95,8 @@ export default function WatermarkConfigPanel({
               <button
                 type="button"
                 onClick={() => onLogoFileChange(null)}
-                aria-label="Xóa logo"
-                title="Xóa logo"
+                aria-label={locale === "en" ? "Remove logo" : "Xóa logo"}
+                title={locale === "en" ? "Remove logo" : "Xóa logo"}
                 className="ml-auto shrink-0 text-slate-400 hover:text-red-500"
               >
                 <X size={15} />
@@ -107,7 +109,7 @@ export default function WatermarkConfigPanel({
               onClick={() => logoInputRef.current?.click()}
               className="w-full rounded-lg border-2 border-dashed border-slate-300 px-3 py-3 text-sm text-slate-500 transition-colors hover:border-primary/50 hover:bg-primary-light/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Chọn ảnh logo
+              {locale === "en" ? "Choose logo image" : "Chọn ảnh logo"}
             </button>
           )}
           <input
@@ -124,7 +126,9 @@ export default function WatermarkConfigPanel({
 
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-slate-700">
-              Kích thước: {config.scalePercent}% chiều rộng ảnh
+              {locale === "en"
+                ? `Size: ${config.scalePercent}% of image width`
+                : `Kích thước: ${config.scalePercent}% chiều rộng ảnh`}
             </label>
             <input
               type="range"
@@ -141,19 +145,23 @@ export default function WatermarkConfigPanel({
       ) : (
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700">Nội dung</label>
+            <label className="text-sm font-semibold text-slate-700">
+              {locale === "en" ? "Content" : "Nội dung"}
+            </label>
             <input
               type="text"
               value={config.text}
               disabled={disabled}
               onChange={(e) => onConfigChange({ ...config, text: e.target.value })}
-              placeholder="© Tên thương hiệu"
+              placeholder={locale === "en" ? "© Brand name" : "© Tên thương hiệu"}
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           <div className="flex items-center gap-3">
-            <label className="text-sm font-semibold text-slate-700">Màu chữ</label>
+            <label className="text-sm font-semibold text-slate-700">
+              {locale === "en" ? "Text color" : "Màu chữ"}
+            </label>
             <input
               type="color"
               value={config.color}
@@ -165,7 +173,9 @@ export default function WatermarkConfigPanel({
 
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-slate-700">
-              Cỡ chữ: {config.fontSizePercent}% chiều cao ảnh
+              {locale === "en"
+                ? `Font size: ${config.fontSizePercent}% of image height`
+                : `Cỡ chữ: ${config.fontSizePercent}% chiều cao ảnh`}
             </label>
             <input
               type="range"
@@ -182,7 +192,9 @@ export default function WatermarkConfigPanel({
       )}
 
       <div className="space-y-1.5">
-        <label className="text-sm font-semibold text-slate-700">Độ mờ: {config.opacity}%</label>
+        <label className="text-sm font-semibold text-slate-700">
+          {locale === "en" ? `Opacity: ${config.opacity}%` : `Độ mờ: ${config.opacity}%`}
+        </label>
         <input
           type="range"
           min={10}
@@ -196,7 +208,7 @@ export default function WatermarkConfigPanel({
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-sm font-semibold text-slate-700">Vị trí</p>
+        <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Position" : "Vị trí"}</p>
         <PositionGridPicker
           value={config.position}
           onChange={(position: GridPosition) => onConfigChange({ ...config, position })}

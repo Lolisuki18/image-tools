@@ -14,6 +14,7 @@ import { saveBlob } from "@/lib/saveBlob";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
 import { useContextMenu } from "@/hooks/useContextMenu";
+import { useLocale } from "@/hooks/useLocale";
 import type { ConvertImageItem } from "./types";
 
 type ConvertPreviewCardProps = {
@@ -22,6 +23,7 @@ type ConvertPreviewCardProps = {
 };
 
 export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCardProps) {
+  const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [showCompare, setShowCompare] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -41,7 +43,12 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } else {
-      showToast("error", "Trình duyệt này chưa hỗ trợ sao chép ảnh vào clipboard");
+      showToast(
+        "error",
+        locale === "en"
+          ? "This browser doesn't support copying images to the clipboard"
+          : "Trình duyệt này chưa hỗ trợ sao chép ảnh vào clipboard"
+      );
     }
   };
 
@@ -98,14 +105,14 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
           {item.status === "processing" && (
             <span className="flex items-center gap-1 text-xs text-primary">
               <Loader2 size={11} className="animate-spin" />
-              Đang chuyển đổi...
+              {locale === "en" ? "Converting..." : "Đang chuyển đổi..."}
             </span>
           )}
 
           {item.status === "error" && (
             <span className="flex items-center gap-1 text-xs text-red-500">
               <TriangleAlert size={11} />
-              {item.errorMessage ?? "Lỗi khi chuyển đổi"}
+              {item.errorMessage ?? (locale === "en" ? "Conversion error" : "Lỗi khi chuyển đổi")}
             </span>
           )}
         </div>
@@ -115,24 +122,30 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
       <div className="flex shrink-0 items-center gap-1.5">
         {item.status === "done" && item.convertedUrl && (
           <>
-            <Tooltip label="So sánh trước/sau">
+            <Tooltip label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}>
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={() => setShowCompare(true)}
-                aria-label="So sánh trước/sau"
+                aria-label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}
               >
                 <Columns2 size={14} />
               </Button>
             </Tooltip>
-            <Tooltip label={copied ? "Đã sao chép" : "Sao chép ảnh"}>
+            <Tooltip
+              label={
+                copied
+                  ? locale === "en" ? "Copied" : "Đã sao chép"
+                  : locale === "en" ? "Copy image" : "Sao chép ảnh"
+              }
+            >
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={handleCopy}
-                aria-label="Sao chép ảnh vào clipboard"
+                aria-label={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào clipboard"}
               >
                 {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
               </Button>
@@ -143,7 +156,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
-              Tải về
+              {locale === "en" ? "Download" : "Tải về"}
             </button>
           </>
         )}
@@ -152,8 +165,8 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
           size="sm"
           onClick={requestRemove}
           className="p-1.5 text-slate-400 hover:text-red-500"
-          title="Xóa ảnh"
-          aria-label="Xóa ảnh"
+          title={locale === "en" ? "Remove image" : "Xóa ảnh"}
+          aria-label={locale === "en" ? "Remove image" : "Xóa ảnh"}
         >
           <Trash2 size={15} />
         </Button>
@@ -173,17 +186,17 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
           onClose={contextMenu.close}
           items={[
             {
-              label: "Tải về",
+              label: locale === "en" ? "Download" : "Tải về",
               icon: Download,
               onClick: () => saveBlob(item.convertedBlob!, item.outputFileName ?? item.file.name),
             },
-            { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            { label: locale === "en" ? "Copy image" : "Sao chép ảnh", icon: Copy, onClick: handleCopy },
             {
-              label: "Mở trong tab mới",
+              label: locale === "en" ? "Open in new tab" : "Mở trong tab mới",
               icon: ExternalLink,
               onClick: () => window.open(item.convertedUrl, "_blank", "noopener,noreferrer"),
             },
-            { label: "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+            { label: locale === "en" ? "Remove" : "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
           ]}
         />
       )}

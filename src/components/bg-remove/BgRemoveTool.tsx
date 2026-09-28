@@ -15,12 +15,33 @@ import { useZoomPan } from "@/hooks/useZoomPan";
 import { useBackgroundRemover } from "./useBackgroundRemover";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { consumePendingHandoff } from "@/lib/pendingHandoff";
+import { useLocale } from "@/hooks/useLocale";
 import BgRemoveResultCard from "./BgRemoveResultCard";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ACCEPTED_LABEL = "JPG, PNG, WebP";
 
+const T = {
+  loadingModel: { vi: "Đang tải AI model lần đầu…", en: "Loading the AI model for the first time…" },
+  loadingModelHint: {
+    vi: "Chỉ cần tải một lần (~12 MB). Từ lần sau sẽ xử lý ngay lập tức nhờ cache.",
+    en: "Only needs to load once (~12 MB). It'll be instant next time thanks to caching.",
+  },
+  processing: { vi: "Đang phân tích và xóa nền…", en: "Analyzing and removing the background…" },
+  processingHint: { vi: "Thời gian tuỳ thuộc vào độ phức tạp của ảnh.", en: "Time depends on how complex the image is." },
+  failed: { vi: "Xóa nền thất bại", en: "Background removal failed" },
+  unknownError: { vi: "Lỗi không xác định.", en: "Unknown error." },
+  retry: { vi: "Thử lại", en: "Retry" },
+  chooseAnother: { vi: "Chọn ảnh khác", en: "Choose another image" },
+  losslessNote: { vi: "(PNG lossless + alpha channel)", en: "(PNG lossless + alpha channel)" },
+  downloadPng: { vi: "Tải về PNG", en: "Download PNG" },
+  tryAnother: { vi: "Thử ảnh khác", en: "Try another image" },
+  processingLabel: { vi: "Ảnh đang xử lý:", en: "Processing image:" },
+  originalAlt: { vi: "Preview ảnh gốc", en: "Original image preview" },
+} as const;
+
 export default function BgRemoveTool() {
+  const locale = useLocale();
   const { item, processFile, reset } = useBackgroundRemover();
   const {
     containerRef: zoomContainerRef,
@@ -91,10 +112,10 @@ export default function BgRemoveTool() {
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="h-0.5 -mx-6 -mt-6 mb-5 bg-gradient-to-r from-primary to-sky-400" />
           <p className="text-sm font-semibold text-slate-700">
-            Đang tải AI model lần đầu…
+            {T.loadingModel[locale]}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Chỉ cần tải một lần (~12 MB). Từ lần sau sẽ xử lý ngay lập tức nhờ cache.
+            {T.loadingModelHint[locale]}
           </p>
           <ProgressBar
             value={item.modelProgress ?? 0}
@@ -113,8 +134,8 @@ export default function BgRemoveTool() {
             <Loader2 size={20} className="animate-spin text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-700">Đang phân tích và xóa nền…</p>
-            <p className="text-xs text-slate-400">Thời gian tuỳ thuộc vào độ phức tạp của ảnh.</p>
+            <p className="text-sm font-semibold text-slate-700">{T.processing[locale]}</p>
+            <p className="text-xs text-slate-400">{T.processingHint[locale]}</p>
           </div>
         </div>
       )}
@@ -125,18 +146,18 @@ export default function BgRemoveTool() {
           <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4">
             <TriangleAlert size={18} className="mt-0.5 shrink-0 text-red-500" />
             <div>
-              <p className="text-sm font-semibold text-red-700">Xóa nền thất bại</p>
+              <p className="text-sm font-semibold text-red-700">{T.failed[locale]}</p>
               <p className="mt-0.5 text-sm text-red-600">
-                {item.errorMessage ?? "Lỗi không xác định."}
+                {item.errorMessage ?? T.unknownError[locale]}
               </p>
             </div>
           </div>
           <div className="flex gap-3">
             <Button variant="primary" size="sm" onClick={() => processFile(item.file)}>
-              Thử lại
+              {T.retry[locale]}
             </Button>
             <Button variant="ghost" size="sm" onClick={reset}>
-              Chọn ảnh khác
+              {T.chooseAnother[locale]}
             </Button>
           </div>
         </div>
@@ -168,7 +189,7 @@ export default function BgRemoveTool() {
                     </Badge>
                   </div>
                   {isPNGBigger && (
-                    <p className="text-xs italic text-slate-400">(PNG lossless + alpha channel)</p>
+                    <p className="text-xs italic text-slate-400">{T.losslessNote[locale]}</p>
                   )}
                   <div className="flex flex-col gap-2">
                     <button
@@ -177,11 +198,11 @@ export default function BgRemoveTool() {
                       className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
                     >
                       <Download size={14} />
-                      Tải về PNG
+                      {T.downloadPng[locale]}
                     </button>
                     <Button variant="ghost" size="sm" onClick={reset}>
                       <RefreshCw size={14} />
-                      Thử ảnh khác
+                      {T.tryAnother[locale]}
                     </Button>
                   </div>
                 </div>
@@ -218,13 +239,13 @@ export default function BgRemoveTool() {
           <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
             <ImageOff size={15} className="shrink-0 text-slate-400" />
             <p className="text-sm font-medium text-slate-600">
-              Ảnh đang xử lý: <span className="font-semibold text-slate-800">{item.file.name}</span>
+              {T.processingLabel[locale]} <span className="font-semibold text-slate-800">{item.file.name}</span>
             </p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
           <img
             src={item.originalUrl}
-            alt="Preview ảnh gốc"
+            alt={T.originalAlt[locale]}
             className="block max-h-64 w-full object-contain"
           />
         </div>

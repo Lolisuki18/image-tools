@@ -7,8 +7,10 @@ import ColorSwatchCard from "./ColorSwatchCard";
 import { usePalette } from "./usePalette";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { Button } from "@/components/ui/Button";
+import { useLocale } from "@/hooks/useLocale";
 
 export default function PaletteTool() {
+  const locale = useLocale();
   const { previewUrl, fileName, status, swatches, errorMessage, extractFromFile, reset } =
     usePalette();
 
@@ -33,7 +35,7 @@ export default function PaletteTool() {
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
           <img
             src={previewUrl}
-            alt={fileName ?? "Ảnh đã tải lên"}
+            alt={fileName ?? (locale === "en" ? "Uploaded image" : "Ảnh đã tải lên")}
             className="h-full w-full object-cover"
           />
         </div>
@@ -42,13 +44,13 @@ export default function PaletteTool() {
           {status === "processing" && (
             <span className="mt-1 flex items-center gap-1.5 text-xs text-primary">
               <Loader2 size={12} className="animate-spin" />
-              Đang lấy màu...
+              {locale === "en" ? "Extracting colors..." : "Đang lấy màu..."}
             </span>
           )}
           {status === "error" && (
             <span className="mt-1 flex items-center gap-1.5 text-xs text-red-500">
               <TriangleAlert size={12} />
-              {errorMessage ?? "Không thể xử lý ảnh này"}
+              {errorMessage ?? (locale === "en" ? "Couldn't process this image" : "Không thể xử lý ảnh này")}
             </span>
           )}
         </div>
@@ -58,7 +60,7 @@ export default function PaletteTool() {
           onClick={reset}
           className="shrink-0 text-slate-500 hover:text-primary"
         >
-          Chọn ảnh khác
+          {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
         </Button>
       </div>
 

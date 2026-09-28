@@ -6,6 +6,7 @@ import { getPdfPageCount } from "@/lib/pdf/getPageCount";
 import { loadPdfDocument, renderPageThumbnail } from "@/lib/pdf/thumbnail";
 import { mergePdfPages } from "@/lib/pdf/merge";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { PdfPageItem, PdfRotation, PdfSourceFile } from "./types";
 
 function createId() {
@@ -18,6 +19,7 @@ const MAX_TOTAL_PAGES = 200; // tổng số trang trên toàn bộ lưới
 const THUMBNAIL_MAX_DIMENSION = 400;
 
 export function usePdfMerger() {
+  const locale = useLocale();
   const [sources, setSources] = useState<PdfSourceFile[]>([]);
   const [pages, setPages] = useState<PdfPageItem[]>([]);
   const [rejectionError, setRejectionError] = useState<string | null>(null);
@@ -65,7 +67,11 @@ export function usePdfMerger() {
                         ...p,
                         status: "error",
                         errorMessage:
-                          error instanceof Error ? error.message : "Lỗi khi hiển thị trang",
+                          error instanceof Error
+                            ? error.message
+                            : locale === "en"
+                              ? "Error rendering the page"
+                              : "Lỗi khi hiển thị trang",
                       }
                     : p
                 )
@@ -78,7 +84,12 @@ export function usePdfMerger() {
       } catch (error) {
         // Toàn bộ file lỗi (hiếm gặp vì đã validate ở addFiles) — đánh dấu
         // lỗi cho mọi trang thuộc file này thay vì để kẹt ở "loading".
-        const message = error instanceof Error ? error.message : "Không thể đọc file PDF này";
+        const message =
+          error instanceof Error
+            ? error.message
+            : locale === "en"
+              ? "Couldn't read this PDF file"
+              : "Không thể đọc file PDF này";
         const failedIds = new Set(pageItems.map((item) => item.id));
         setPages((prev) =>
           prev.map((p) =>
@@ -89,7 +100,7 @@ export function usePdfMerger() {
         );
       }
     },
-    []
+    [locale]
   );
 
   const addFiles = useCallback(
@@ -100,7 +111,9 @@ export function usePdfMerger() {
       for (const file of files) {
         if (file.size > MAX_FILE_SIZE_BYTES) {
           setRejectionError(
-            `File "${file.name}" vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`
+            locale === "en"
+              ? `File "${file.name}" exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
+              : `File "${file.name}" vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`
           );
           continue;
         }
@@ -109,7 +122,9 @@ export function usePdfMerger() {
         try {
           fileBytes = await file.arrayBuffer();
         } catch {
-          setRejectionError(`Không thể đọc file "${file.name}".`);
+          setRejectionError(
+            locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          );
           continue;
         }
 
@@ -118,14 +133,20 @@ export function usePdfMerger() {
           pageCount = await getPdfPageCount(fileBytes, file.name);
         } catch (error) {
           setRejectionError(
-            error instanceof Error ? error.message : `Không thể đọc file "${file.name}".`
+            error instanceof Error
+              ? error.message
+              : locale === "en"
+                ? `Couldn't read file "${file.name}".`
+                : `Không thể đọc file "${file.name}".`
           );
           continue;
         }
 
         if (pagesRef.current.length + pageCount > MAX_TOTAL_PAGES) {
           setRejectionError(
-            `Thêm file "${file.name}" (${pageCount} trang) sẽ vượt quá giới hạn ${MAX_TOTAL_PAGES} trang tổng cộng.`
+            locale === "en"
+              ? `Adding file "${file.name}" (${pageCount} pages) would exceed the ${MAX_TOTAL_PAGES}-page total limit.`
+              : `Thêm file "${file.name}" (${pageCount} trang) sẽ vượt quá giới hạn ${MAX_TOTAL_PAGES} trang tổng cộng.`
           );
           continue;
         }
@@ -154,7 +175,7 @@ export function usePdfMerger() {
         await renderThumbnailsForSource(source, pageItems);
       }
     },
-    [renderThumbnailsForSource]
+    [renderThumbnailsForSource, locale]
   );
 
   const removePage = useCallback((id: string) => {
@@ -230,10 +251,14 @@ export function usePdfMerger() {
     } catch (error) {
       setMergeState("error");
       setMergeErrorMessage(
-        error instanceof Error ? error.message : "Không thể ghép các file PDF này"
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? "Couldn't merge these PDF files"
+            : "Không thể ghép các file PDF này"
       );
     }
-  }, [pages, sources, stats.processing]);
+  }, [pages, sources, stats.processing, locale]);
 
   return {
     pages,

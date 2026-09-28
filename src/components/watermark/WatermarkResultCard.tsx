@@ -13,6 +13,7 @@ import { saveBlob } from "@/lib/saveBlob";
 import { showToast } from "@/lib/toast";
 import { useExitTransition } from "@/hooks/useExitTransition";
 import { useContextMenu } from "@/hooks/useContextMenu";
+import { useLocale } from "@/hooks/useLocale";
 import type { WatermarkItem } from "./types";
 
 type WatermarkResultCardProps = {
@@ -21,6 +22,7 @@ type WatermarkResultCardProps = {
 };
 
 export default function WatermarkResultCard({ item, onRemove }: WatermarkResultCardProps) {
+  const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [showCompare, setShowCompare] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -34,7 +36,12 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } else {
-      showToast("error", "Trình duyệt này chưa hỗ trợ sao chép ảnh vào clipboard");
+      showToast(
+        "error",
+        locale === "en"
+          ? "This browser doesn't support copying images to the clipboard"
+          : "Trình duyệt này chưa hỗ trợ sao chép ảnh vào clipboard"
+      );
     }
   };
 
@@ -74,18 +81,18 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           <span className="text-xs text-slate-400">{formatBytes(item.originalSize)}</span>
 
           {item.status === "pending" && (
-            <span className="text-xs text-slate-400">Chờ áp dụng</span>
+            <span className="text-xs text-slate-400">{locale === "en" ? "Waiting to apply" : "Chờ áp dụng"}</span>
           )}
           {item.status === "processing" && (
             <span className="flex items-center gap-1 text-xs text-primary">
               <Loader2 size={11} className="animate-spin" />
-              Đang xử lý...
+              {locale === "en" ? "Processing..." : "Đang xử lý..."}
             </span>
           )}
           {item.status === "error" && (
             <span className="flex items-center gap-1 text-xs text-red-500">
               <TriangleAlert size={11} />
-              {item.errorMessage ?? "Lỗi khi xử lý"}
+              {item.errorMessage ?? (locale === "en" ? "Processing error" : "Lỗi khi xử lý")}
             </span>
           )}
         </div>

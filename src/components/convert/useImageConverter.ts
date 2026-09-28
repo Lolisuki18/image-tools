@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { ConvertImageItem, ImageFormat } from "./types";
 
 // These small helpers are intentionally duplicated from
@@ -71,6 +72,7 @@ async function runWithConcurrency<T>(
 }
 
 export function useImageConverter() {
+  const locale = useLocale();
   const [items, setItems] = useState<ConvertImageItem[]>([]);
   const itemsRef = useRef<ConvertImageItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
@@ -104,7 +106,9 @@ export function useImageConverter() {
         const convertedBlob = await withTimeout(
           convertImageToFormat(fileToConvert, targetFormat, quality, controller.signal),
           CONVERSION_TIMEOUT_MS,
-          "Chuyển đổi ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
+          locale === "en"
+            ? "Converting the image is taking too long, please try another image"
+            : "Chuyển đổi ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
           () => controller.abort()
         );
 
@@ -143,14 +147,18 @@ export function useImageConverter() {
                   ...item,
                   status: "error",
                   errorMessage:
-                    error instanceof Error ? error.message : "Lỗi không xác định",
+                    error instanceof Error
+                      ? error.message
+                      : locale === "en"
+                        ? "Unknown error"
+                        : "Lỗi không xác định",
                 }
               : item
           )
         );
       }
     },
-    []
+    [locale]
   );
 
   const convertIds = useCallback(
@@ -263,7 +271,7 @@ export function useImageConverter() {
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
-    await saveBlob(zipBlob, "anh-da-doi-dinh-dang.zip", { silent: true });
+    await saveBlob(zipBlob, "converted-images.zip", { silent: true });
   }, [items]);
 
   const stats = useMemo(() => {

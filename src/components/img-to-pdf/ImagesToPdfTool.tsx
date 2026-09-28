@@ -9,9 +9,11 @@ import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { formatBytes } from "@/lib/format";
 import { useImagesToPdf } from "./useImagesToPdf";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
+import { useLocale } from "@/hooks/useLocale";
 import ImagePageThumbnail from "./ImagePageThumbnail";
 
 export default function ImagesToPdfTool() {
+  const locale = useLocale();
   const {
     items,
     stats,
@@ -45,7 +47,7 @@ export default function ImagesToPdfTool() {
             onClick={dismissRejectionError}
             className="text-xs font-medium text-amber-700 underline underline-offset-2"
           >
-            Đóng
+            {locale === "en" ? "Close" : "Đóng"}
           </button>
         </div>
       )}
@@ -61,7 +63,8 @@ export default function ImagesToPdfTool() {
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <span className="text-sm text-slate-600">
-              <span className="font-semibold text-slate-800">{stats.totalImages}</span> ảnh (
+              <span className="font-semibold text-slate-800">{stats.totalImages}</span>{" "}
+              {locale === "en" ? "images" : "ảnh"} (
               {formatBytes(stats.totalSizeBytes)})
             </span>
 
@@ -73,7 +76,7 @@ export default function ImagesToPdfTool() {
               onClick={clearAll}
             >
               <Trash2 size={14} />
-              Xóa tất cả
+              {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
 
             <Button variant="primary" size="md" disabled={!canExport} onClick={exportAndDownload}>
@@ -82,7 +85,7 @@ export default function ImagesToPdfTool() {
               ) : (
                 <Download size={16} />
               )}
-              Xuất PDF
+              {locale === "en" ? "Export PDF" : "Xuất PDF"}
             </Button>
           </div>
 
@@ -109,7 +112,7 @@ export default function ImagesToPdfTool() {
             total={exportProgress ? exportProgress.total : 0}
             done={exportProgress ? exportProgress.processed : 0}
             processing={exportState === "exporting"}
-            itemLabel="ảnh"
+            itemLabel={locale === "en" ? "images" : "ảnh"}
           />
         </>
       )}

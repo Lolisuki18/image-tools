@@ -6,6 +6,7 @@ import { formatBytes } from "@/lib/format";
 import { loadPdfDocument, renderPageThumbnail, type LoadedPdfDocument } from "@/lib/pdf/thumbnail";
 import { renderPageForExport, type PdfExportFormat } from "@/lib/pdf/renderPageForExport";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { PdfToImagePageItem } from "./types";
 
 function createId() {
@@ -28,6 +29,7 @@ function yieldToBrowser() {
 }
 
 export function usePdfToImages() {
+  const locale = useLocale();
   const [fileName, setFileName] = useState<string | null>(null);
   const [pages, setPages] = useState<PdfToImagePageItem[]>([]);
   const [rejectionError, setRejectionError] = useState<string | null>(null);
@@ -56,12 +58,22 @@ export function usePdfToImages() {
   }, []);
 
   const loadFile = useCallback(async (files: File[]) => {
-    setRejectionError(files.length > 1 ? "Chỉ xử lý 1 file PDF mỗi lần — các file khác đã bị bỏ qua." : null);
+    setRejectionError(
+      files.length > 1
+        ? locale === "en"
+          ? "Only 1 PDF file is processed at a time — the other files were skipped."
+          : "Chỉ xử lý 1 file PDF mỗi lần — các file khác đã bị bỏ qua."
+        : null
+    );
     const file = files[0];
     if (!file) return;
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      setRejectionError(`File vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`);
+      setRejectionError(
+        locale === "en"
+          ? `File exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
+          : `File vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`
+      );
       return;
     }
 
@@ -78,7 +90,9 @@ export function usePdfToImages() {
     try {
       bytes = await file.arrayBuffer();
     } catch {
-      setRejectionError(`Không thể đọc file "${file.name}".`);
+      setRejectionError(
+        locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+      );
       return;
     }
 
@@ -86,13 +100,23 @@ export function usePdfToImages() {
     try {
       loaded = await loadPdfDocument(bytes, file.name);
     } catch (error) {
-      setRejectionError(error instanceof Error ? error.message : `Không thể đọc file "${file.name}".`);
+      setRejectionError(
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
+      );
       return;
     }
 
     if (loaded.doc.numPages > MAX_EXPORT_PAGES) {
       await loaded.destroy();
-      setRejectionError(`File có ${loaded.doc.numPages} trang, vượt quá giới hạn ${MAX_EXPORT_PAGES} trang.`);
+      setRejectionError(
+        locale === "en"
+          ? `The file has ${loaded.doc.numPages} pages, exceeding the ${MAX_EXPORT_PAGES}-page limit.`
+          : `File có ${loaded.doc.numPages} trang, vượt quá giới hạn ${MAX_EXPORT_PAGES} trang.`
+      );
       return;
     }
 
@@ -119,13 +143,22 @@ export function usePdfToImages() {
         setPages((prev) =>
           prev.map((p) =>
             p.id === item.id
-              ? { ...p, status: "error", errorMessage: error instanceof Error ? error.message : "Lỗi khi hiển thị trang" }
+              ? {
+                  ...p,
+                  status: "error",
+                  errorMessage:
+                    error instanceof Error
+                      ? error.message
+                      : locale === "en"
+                        ? "Error rendering the page"
+                        : "Lỗi khi hiển thị trang",
+                }
               : p
           )
         );
       }
     }
-  }, []);
+  }, [locale]);
 
   const removePage = useCallback((id: string) => {
     removedIdsRef.current.add(id);
@@ -177,11 +210,11 @@ export function usePdfToImages() {
       }
 
       if (results.length === 1) {
-        await saveBlob(results[0].blob, `${baseName}-trang-${results[0].pageNumber}.${ext}`);
+        await saveBlob(results[0].blob, `${baseName}-page-${results[0].pageNumber}.${ext}`);
       } else {
         const zip = new JSZip();
         results.forEach(({ pageNumber, blob }) => {
-          zip.file(`trang-${String(pageNumber).padStart(3, "0")}.${ext}`, blob);
+          zip.file(`page-${String(pageNumber).padStart(3, "0")}.${ext}`, blob);
         });
         const zipBlob = await zip.generateAsync({ type: "blob" });
         await saveBlob(zipBlob, "pdf-to-images.zip");
@@ -189,11 +222,17 @@ export function usePdfToImages() {
       setExportState("idle");
     } catch (error) {
       setExportState("error");
-      setExportErrorMessage(error instanceof Error ? error.message : "Không thể xuất ảnh từ file PDF này");
+      setExportErrorMessage(
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? "Couldn't export images from this PDF file"
+            : "Không thể xuất ảnh từ file PDF này"
+      );
     } finally {
       setExportProgress(null);
     }
-  }, [pages, exportFormat, fileName, stats.processing]);
+  }, [pages, exportFormat, fileName, stats.processing, locale]);
 
   return {
     fileName,

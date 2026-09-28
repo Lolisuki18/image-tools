@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { imagesToPdfBlob } from "@/lib/pdf/imagesToPdf";
 import { saveBlob } from "@/lib/saveBlob";
+import { useLocale } from "@/hooks/useLocale";
 import type { ImagePageItem, ImageToPdfRotation } from "./types";
 
 function createId() {
@@ -15,6 +16,7 @@ const MAX_IMAGE_COUNT = 100;
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30MB / ảnh
 
 export function useImagesToPdf() {
+  const locale = useLocale();
   const [items, setItems] = useState<ImagePageItem[]>([]);
   const [rejectionError, setRejectionError] = useState<string | null>(null);
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
@@ -34,11 +36,17 @@ export function useImagesToPdf() {
 
       for (const file of files) {
         if (prev.length + accepted.length >= MAX_IMAGE_COUNT) {
-          rejectMessage = `Chỉ hỗ trợ tối đa ${MAX_IMAGE_COUNT} ảnh — các ảnh còn lại đã bị bỏ qua.`;
+          rejectMessage =
+            locale === "en"
+              ? `Only up to ${MAX_IMAGE_COUNT} images are supported — the rest were skipped.`
+              : `Chỉ hỗ trợ tối đa ${MAX_IMAGE_COUNT} ảnh — các ảnh còn lại đã bị bỏ qua.`;
           break;
         }
         if (file.size > MAX_FILE_SIZE_BYTES) {
-          rejectMessage = `File "${file.name}" vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`;
+          rejectMessage =
+            locale === "en"
+              ? `File "${file.name}" exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
+              : `File "${file.name}" vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`;
           continue;
         }
         accepted.push({
@@ -52,7 +60,7 @@ export function useImagesToPdf() {
       if (rejectMessage) setRejectionError(rejectMessage);
       return [...prev, ...accepted];
     });
-  }, []);
+  }, [locale]);
 
   const removeItem = useCallback((id: string) => {
     setItems((prev) => {
@@ -121,12 +129,16 @@ export function useImagesToPdf() {
     } catch (error) {
       setExportState("error");
       setExportErrorMessage(
-        error instanceof Error ? error.message : "Không thể tạo file PDF từ các ảnh này"
+        error instanceof Error
+          ? error.message
+          : locale === "en"
+            ? "Couldn't create a PDF from these images"
+            : "Không thể tạo file PDF từ các ảnh này"
       );
     } finally {
       setExportProgress(null);
     }
-  }, [items, exportState]);
+  }, [items, exportState, locale]);
 
   return {
     items,

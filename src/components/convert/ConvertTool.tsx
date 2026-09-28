@@ -14,6 +14,7 @@ import DownloadAllButton from "@/components/ui/DownloadAllButton";
 import FloatingQueuePanel from "@/components/ui/FloatingQueuePanel";
 import { showToast } from "@/lib/toast";
 import { recordImpact } from "@/lib/impactStats";
+import { useLocale } from "@/hooks/useLocale";
 import type { ImageFormat } from "./types";
 
 const RECONVERT_DEBOUNCE_MS = 450;
@@ -35,6 +36,7 @@ const SOURCE_ACCEPTED_TYPES = [
 const SOURCE_ACCEPTED_LABEL = "JPG, PNG, WebP, AVIF, GIF, BMP";
 
 export default function ConvertTool() {
+  const locale = useLocale();
   const [targetFormat, setTargetFormat] = useState<ImageFormat>("jpeg");
   const [quality, setQuality] = useState(90);
   const {
@@ -69,11 +71,16 @@ export default function ConvertTool() {
   const wasProcessingRef = useRef(false);
   useEffect(() => {
     if (wasProcessingRef.current && !stats.processing && stats.total > 0) {
-      showToast("success", `Đã chuyển đổi xong ${doneCount}/${stats.total} ảnh sang ${targetFormat.toUpperCase()}!`);
+      showToast(
+        "success",
+        locale === "en"
+          ? `Converted ${doneCount}/${stats.total} images to ${targetFormat.toUpperCase()}!`
+          : `Đã chuyển đổi xong ${doneCount}/${stats.total} ảnh sang ${targetFormat.toUpperCase()}!`
+      );
       recordImpact(doneCount);
     }
     wasProcessingRef.current = stats.processing;
-  }, [stats.processing, stats.total, doneCount, targetFormat]);
+  }, [stats.processing, stats.total, doneCount, targetFormat, locale]);
 
   return (
     <div className="space-y-5">
@@ -99,7 +106,7 @@ export default function ConvertTool() {
             {stats.processing && (
               <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
                 <Loader2 size={15} className="animate-spin" />
-                Đang chuyển đổi ({doneCount}/{stats.total})...
+                {locale === "en" ? "Converting" : "Đang chuyển đổi"} ({doneCount}/{stats.total})...
               </span>
             )}
 
@@ -113,7 +120,7 @@ export default function ConvertTool() {
               className="ml-auto text-slate-400 hover:text-red-500"
             >
               <Trash2 size={15} />
-              Xóa tất cả
+              {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
           </div>
 
@@ -126,11 +133,11 @@ export default function ConvertTool() {
           {!stats.processing && stats.total > 0 && (
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <CheckCircle2 size={15} className="shrink-0 text-success" />
-              Đã chuyển đổi xong{" "}
+              {locale === "en" ? "Converted" : "Đã chuyển đổi xong"}{" "}
               <span className="font-semibold text-slate-800">
                 {doneCount}/{stats.total}
               </span>{" "}
-              ảnh.
+              {locale === "en" ? "images." : "ảnh."}
             </div>
           )}
 
@@ -141,7 +148,12 @@ export default function ConvertTool() {
             ))}
           </div>
 
-          <FloatingQueuePanel total={stats.total} done={doneCount} processing={stats.processing} itemLabel="ảnh" />
+          <FloatingQueuePanel
+            total={stats.total}
+            done={doneCount}
+            processing={stats.processing}
+            itemLabel={locale === "en" ? "images" : "ảnh"}
+          />
         </>
       )}
     </div>
