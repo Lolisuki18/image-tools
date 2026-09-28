@@ -51,3 +51,7 @@ docs
 # copied from node_modules/tesseract.js, tesseract.js-core, @tesseract.js-data
 # at predev/prebuild — see scripts/copy-tesseract-assets.mjs
 /public/tesseract
+
+# copied from node_modules/onnxruntime-web at predev/prebuild — see
+# scripts/copy-onnxruntime-assets.mjs
+/public/onnx

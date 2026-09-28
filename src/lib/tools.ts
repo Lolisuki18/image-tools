@@ -24,6 +24,8 @@ import {
   PenTool,
   FileCode,
   FileSearch,
+  Focus,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -330,6 +332,28 @@ export const tools: Tool[] = [
     available: true,
     category: "document",
     accentColor: "rose",
+  },
+  {
+    slug: "blur-background",
+    name: "Làm mờ nền ảnh",
+    shortDescription: "AI tự động nhận diện chủ thể và làm mờ nền như ảnh chụp chân dung.",
+    nameEn: "Blur Background",
+    shortDescriptionEn: "AI automatically detects the subject and blurs the background like a portrait photo.",
+    icon: Focus,
+    available: true,
+    category: "ai",
+    accentColor: "sky",
+  },
+  {
+    slug: "remove-logo",
+    name: "Xóa Logo / Vật thể (AI)",
+    shortDescription: "Kéo khung lên logo/vật thể cần xóa, AI inpainting tự vẽ lại nền hòa hợp.",
+    nameEn: "Remove Logo / Object (AI)",
+    shortDescriptionEn: "Drag a box over a logo or object to remove — AI inpainting redraws the background.",
+    icon: Wand2,
+    available: true,
+    category: "ai",
+    accentColor: "fuchsia",
   },
 ];
 
