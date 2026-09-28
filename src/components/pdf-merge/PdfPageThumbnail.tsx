@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Loader2, RotateCw, Trash2, TriangleAlert } f
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { useLocale } from "@/hooks/useLocale";
 import type { PdfPageItem } from "./types";
 
 type PdfPageThumbnailProps = {
@@ -25,6 +26,7 @@ export default function PdfPageThumbnail({
   onDelete,
   onMove,
 }: PdfPageThumbnailProps) {
+  const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onDelete(page.id));
 
   return (
@@ -46,7 +48,7 @@ export default function PdfPageThumbnail({
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center">
             <TriangleAlert size={20} className="text-red-500" />
             <span className="text-[10px] text-red-600">
-              {page.errorMessage ?? "Lỗi khi hiển thị"}
+              {page.errorMessage ?? (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
             </span>
           </div>
         )}
@@ -55,7 +57,7 @@ export default function PdfPageThumbnail({
           /* eslint-disable-next-line @next/next/no-img-element -- data URL thumbnail, no benefit from next/image optimization */
           <img
             src={page.thumbnailUrl}
-            alt={`Trang ${pageNumberInGrid}`}
+            alt={locale === "en" ? `Page ${pageNumberInGrid}` : `Trang ${pageNumberInGrid}`}
             className="h-full w-full object-contain transition-transform duration-200"
             style={{ transform: `rotate(${page.rotation}deg)` }}
           />
@@ -67,48 +69,48 @@ export default function PdfPageThumbnail({
       </p>
 
       <div className="mt-1 flex items-center justify-between gap-0.5">
-        <Tooltip label="Chuyển trang sang trái">
+        <Tooltip label={locale === "en" ? "Move page left" : "Chuyển trang sang trái"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5"
             disabled={isFirst}
             onClick={() => onMove(page.id, "left")}
-            aria-label="Chuyển trang sang trái"
+            aria-label={locale === "en" ? "Move page left" : "Chuyển trang sang trái"}
           >
             <ChevronLeft size={14} />
           </Button>
         </Tooltip>
-        <Tooltip label="Xoay 90 độ">
+        <Tooltip label={locale === "en" ? "Rotate 90 degrees" : "Xoay 90 độ"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5"
             onClick={() => onRotate(page.id)}
-            aria-label="Xoay 90 độ"
+            aria-label={locale === "en" ? "Rotate 90 degrees" : "Xoay 90 độ"}
           >
             <RotateCw size={14} />
           </Button>
         </Tooltip>
-        <Tooltip label="Chuyển trang sang phải">
+        <Tooltip label={locale === "en" ? "Move page right" : "Chuyển trang sang phải"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5"
             disabled={isLast}
             onClick={() => onMove(page.id, "right")}
-            aria-label="Chuyển trang sang phải"
+            aria-label={locale === "en" ? "Move page right" : "Chuyển trang sang phải"}
           >
             <ChevronRight size={14} />
           </Button>
         </Tooltip>
-        <Tooltip label="Xóa trang này">
+        <Tooltip label={locale === "en" ? "Remove this page" : "Xóa trang này"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5 hover:text-red-500"
             onClick={requestRemove}
-            aria-label="Xóa trang này"
+            aria-label={locale === "en" ? "Remove this page" : "Xóa trang này"}
           >
             <Trash2 size={14} />
           </Button>

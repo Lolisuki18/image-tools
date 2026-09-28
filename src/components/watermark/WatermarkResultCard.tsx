@@ -102,24 +102,30 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
       <div className="flex shrink-0 items-center gap-1.5">
         {item.status === "done" && item.resultUrl && (
           <>
-            <Tooltip label="So sánh trước/sau">
+            <Tooltip label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}>
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={() => setShowCompare(true)}
-                aria-label="So sánh trước/sau"
+                aria-label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}
               >
                 <Columns2 size={14} />
               </Button>
             </Tooltip>
-            <Tooltip label={copied ? "Đã sao chép" : "Sao chép ảnh"}>
+            <Tooltip
+              label={
+                copied
+                  ? locale === "en" ? "Copied" : "Đã sao chép"
+                  : locale === "en" ? "Copy image" : "Sao chép ảnh"
+              }
+            >
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={handleCopy}
-                aria-label="Sao chép ảnh vào clipboard"
+                aria-label={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào clipboard"}
               >
                 {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
               </Button>
@@ -130,7 +136,7 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
-              Tải về
+              {locale === "en" ? "Download" : "Tải về"}
             </button>
           </>
         )}
@@ -139,8 +145,8 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           size="sm"
           onClick={requestRemove}
           className="p-1.5 text-slate-400 hover:text-red-500"
-          title="Xóa ảnh"
-          aria-label="Xóa ảnh"
+          title={locale === "en" ? "Remove image" : "Xóa ảnh"}
+          aria-label={locale === "en" ? "Remove image" : "Xóa ảnh"}
         >
           <Trash2 size={15} />
         </Button>
@@ -160,17 +166,17 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           onClose={contextMenu.close}
           items={[
             {
-              label: "Tải về",
+              label: locale === "en" ? "Download" : "Tải về",
               icon: Download,
               onClick: () => saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name),
             },
-            { label: "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            { label: locale === "en" ? "Copy image" : "Sao chép ảnh", icon: Copy, onClick: handleCopy },
             {
-              label: "Mở trong tab mới",
+              label: locale === "en" ? "Open in new tab" : "Mở trong tab mới",
               icon: ExternalLink,
               onClick: () => window.open(item.resultUrl, "_blank", "noopener,noreferrer"),
             },
-            { label: "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+            { label: locale === "en" ? "Remove" : "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
           ]}
         />
       )}

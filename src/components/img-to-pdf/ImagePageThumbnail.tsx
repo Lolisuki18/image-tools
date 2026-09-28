@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { useLocale } from "@/hooks/useLocale";
 import type { ImagePageItem } from "./types";
 
 type ImagePageThumbnailProps = {
@@ -25,6 +26,7 @@ export default function ImagePageThumbnail({
   onDelete,
   onMove,
 }: ImagePageThumbnailProps) {
+  const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onDelete(item.id));
 
   return (
@@ -39,7 +41,7 @@ export default function ImagePageThumbnail({
         {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
         <img
           src={item.previewUrl}
-          alt={`Ảnh ${numberInGrid}`}
+          alt={locale === "en" ? `Image ${numberInGrid}` : `Ảnh ${numberInGrid}`}
           className="h-full w-full object-contain transition-transform duration-200"
           style={{ transform: `rotate(${item.rotation}deg)` }}
         />
@@ -50,48 +52,48 @@ export default function ImagePageThumbnail({
       </p>
 
       <div className="mt-1 flex items-center justify-between gap-0.5">
-        <Tooltip label="Chuyển ảnh sang trái">
+        <Tooltip label={locale === "en" ? "Move image left" : "Chuyển ảnh sang trái"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5"
             disabled={isFirst}
             onClick={() => onMove(item.id, "left")}
-            aria-label="Chuyển ảnh sang trái"
+            aria-label={locale === "en" ? "Move image left" : "Chuyển ảnh sang trái"}
           >
             <ChevronLeft size={14} />
           </Button>
         </Tooltip>
-        <Tooltip label="Xoay 90 độ">
+        <Tooltip label={locale === "en" ? "Rotate 90 degrees" : "Xoay 90 độ"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5"
             onClick={() => onRotate(item.id)}
-            aria-label="Xoay 90 độ"
+            aria-label={locale === "en" ? "Rotate 90 degrees" : "Xoay 90 độ"}
           >
             <RotateCw size={14} />
           </Button>
         </Tooltip>
-        <Tooltip label="Chuyển ảnh sang phải">
+        <Tooltip label={locale === "en" ? "Move image right" : "Chuyển ảnh sang phải"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5"
             disabled={isLast}
             onClick={() => onMove(item.id, "right")}
-            aria-label="Chuyển ảnh sang phải"
+            aria-label={locale === "en" ? "Move image right" : "Chuyển ảnh sang phải"}
           >
             <ChevronRight size={14} />
           </Button>
         </Tooltip>
-        <Tooltip label="Xóa ảnh này">
+        <Tooltip label={locale === "en" ? "Remove this image" : "Xóa ảnh này"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5 hover:text-red-500"
             onClick={requestRemove}
-            aria-label="Xóa ảnh này"
+            aria-label={locale === "en" ? "Remove this image" : "Xóa ảnh này"}
           >
             <Trash2 size={14} />
           </Button>

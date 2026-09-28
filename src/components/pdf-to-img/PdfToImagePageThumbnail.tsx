@@ -4,6 +4,7 @@ import { Loader2, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { useLocale } from "@/hooks/useLocale";
 import type { PdfToImagePageItem } from "./types";
 
 type PdfToImagePageThumbnailProps = {
@@ -17,6 +18,7 @@ export default function PdfToImagePageThumbnail({
   pageNumberInGrid,
   onDelete,
 }: PdfToImagePageThumbnailProps) {
+  const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onDelete(page.id));
 
   return (
@@ -37,7 +39,9 @@ export default function PdfToImagePageThumbnail({
         {page.status === "error" && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center">
             <TriangleAlert size={20} className="text-red-500" />
-            <span className="text-[10px] text-red-600">{page.errorMessage ?? "Lỗi khi hiển thị"}</span>
+            <span className="text-[10px] text-red-600">
+              {page.errorMessage ?? (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
+            </span>
           </div>
         )}
 
@@ -45,21 +49,23 @@ export default function PdfToImagePageThumbnail({
           /* eslint-disable-next-line @next/next/no-img-element -- data URL thumbnail */
           <img
             src={page.thumbnailUrl}
-            alt={`Trang ${page.pageNumber}`}
+            alt={locale === "en" ? `Page ${page.pageNumber}` : `Trang ${page.pageNumber}`}
             className="h-full w-full object-contain"
           />
         )}
       </div>
 
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-[10px] text-slate-400">Trang {page.pageNumber}</span>
-        <Tooltip label="Xóa trang này">
+        <span className="text-[10px] text-slate-400">
+          {locale === "en" ? "Page" : "Trang"} {page.pageNumber}
+        </span>
+        <Tooltip label={locale === "en" ? "Remove this page" : "Xóa trang này"}>
           <Button
             variant="ghost"
             size="sm"
             className="!px-1.5 hover:text-red-500"
             onClick={requestRemove}
-            aria-label="Xóa trang này"
+            aria-label={locale === "en" ? "Remove this page" : "Xóa trang này"}
           >
             <Trash2 size={14} />
           </Button>
