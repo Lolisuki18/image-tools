@@ -1,6 +1,9 @@
+"use client";
+
 import type { Tool } from "@/lib/tools";
 import { Badge } from "@/components/ui/Badge";
 import { getHoverDemoKind } from "@/lib/toolHoverDemo";
+import { useLocale } from "@/hooks/useLocale";
 import TiltCardShell from "./TiltCardShell";
 import ToolCardHoverDemo from "./ToolCardHoverDemo";
 
@@ -31,6 +34,13 @@ const categoryLabel: Record<string, string> = {
   utility:  "Tiện ích",
 };
 
+const categoryLabelEn: Record<string, string> = {
+  image:    "Image",
+  document: "PDF",
+  ai:       "AI",
+  utility:  "Utility",
+};
+
 const categoryStyles: Record<string, string> = {
   image:    "bg-indigo-50 text-indigo-600 border-indigo-200/60 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60",
   document: "bg-rose-50 text-rose-600 border-rose-200/60 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60",
@@ -55,8 +65,10 @@ const categoryAccentBar: Record<string, string> = {
 };
 
 export default function ToolCard({ tool }: { tool: Tool }) {
+  const locale = useLocale();
   const Icon = tool.icon;
   const accent = accentMap[tool.accentColor] ?? accentMap.indigo;
+  const label = locale === "en" ? categoryLabelEn : categoryLabel;
 
   const inner = (
     <>
@@ -64,7 +76,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
       <span
         className={`absolute right-4 top-4 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${categoryStyles[tool.category] ?? "bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"}`}
       >
-        {categoryLabel[tool.category] ?? tool.category}
+        {label[tool.category] ?? tool.category}
       </span>
 
       {/* ── Icon (có hiệu ứng ánh sáng lướt qua khi hover) ── */}
@@ -81,10 +93,10 @@ export default function ToolCard({ tool }: { tool: Tool }) {
       {/* ── Text ── */}
       <div className="flex-1">
         <h3 className="pr-14 font-semibold text-slate-900 transition-colors duration-200 group-hover:text-primary dark:text-white dark:group-hover:text-blue-400">
-          {tool.name}
+          {locale === "en" ? tool.nameEn : tool.name}
         </h3>
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-          {tool.shortDescription}
+          {locale === "en" ? tool.shortDescriptionEn : tool.shortDescription}
         </p>
       </div>
 
@@ -92,14 +104,14 @@ export default function ToolCard({ tool }: { tool: Tool }) {
       {!tool.available && (
         <div className="mt-4">
           <Badge variant="default" className="animate-pulse">
-            🕐 Sắp ra mắt
+            🕐 {locale === "en" ? "Coming soon" : "Sắp ra mắt"}
           </Badge>
         </div>
       )}
 
       {tool.available && (
         <p className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 dark:text-blue-400">
-          Dùng ngay →
+          {locale === "en" ? "Use now →" : "Dùng ngay →"}
         </p>
       )}
     </>
