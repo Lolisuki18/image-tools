@@ -69,9 +69,17 @@ export default function BeforeAfterSlider({
         step={0.5}
         value={sliderValue}
         onChange={(e) => setSliderValue(Number(e.target.value))}
-        className={`absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0 ${
+        className={`absolute inset-0 z-10 w-full cursor-ew-resize opacity-0 ${
           interactive ? "" : "pointer-events-none"
         }`}
+        // globals.css đặt `height: 6px` trực tiếp trên selector
+        // `input[type="range"]` (dùng cho mọi slider trang trí khác) —
+        // selector thẻ+attribute đó có độ đặc hiệu CAO HƠN class Tailwind
+        // `h-full` (1 class), nên luôn thắng và ép input này chỉ cao 6px dù
+        // đã set h-full — khiến vùng kéo-so-sánh thực tế chỉ còn 1 dải
+        // ngang 6px thay vì phủ hết chiều cao ảnh. Style inline có độ đặc
+        // hiệu cao nhất, đảm bảo thắng chắc chắn bất kể rule toàn cục nào.
+        style={{ height: "100%" }}
         aria-label={`So sánh ${beforeLabel} và ${afterLabel}`}
       />
 

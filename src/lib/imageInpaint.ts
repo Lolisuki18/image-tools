@@ -114,10 +114,14 @@ export async function removeLogoFromImage(
 
   const imageChw = imageDataToChw(procImageCtx.getImageData(0, 0, procWidth, procHeight));
   const procMaskData = procMaskCanvas.getContext("2d")!.getImageData(0, 0, procWidth, procHeight).data;
-  // fillRect luôn vẽ alpha=255 trong vùng tô, canvas nền trong suốt (alpha=0)
-  // ngoài vùng đó — lấy kênh alpha làm mask 1-kênh cho model.
+  // fillRect vẽ alpha=255 trong vùng tô (vùng người dùng chọn để xóa), 0 ở
+  // nơi khác. Đã XÁC MINH BẰNG THỰC NGHIỆM (không theo tài liệu, HF không mô
+  // tả) rằng quy ước mask thật của model NGƯỢC với giả định ban đầu: 255 =
+  // GIỮ NGUYÊN, 0 = vùng cần vẽ lại — nên phải đảo bit trước khi đưa vào
+  // model, dù featheredMaskFull (dùng để ghép kết quả ở dưới) vẫn giữ đúng
+  // chiều 255=vùng đã chọn như bình thường.
   const maskData = new Uint8Array(procWidth * procHeight);
-  for (let i = 0; i < maskData.length; i++) maskData[i] = procMaskData[i * 4 + 3];
+  for (let i = 0; i < maskData.length; i++) maskData[i] = 255 - procMaskData[i * 4 + 3];
 
   const result = await runMiganInpaint(imageChw, maskData, procWidth, procHeight);
   const resultImageData = chwToImageData(result.data, result.width, result.height);

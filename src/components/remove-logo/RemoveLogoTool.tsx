@@ -209,6 +209,16 @@ export default function RemoveLogoTool() {
             <RefreshCw size={14} />
             {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setRects([])}
+            disabled={rects.length === 0 || status === "exporting"}
+            className="text-slate-400 hover:text-red-500"
+          >
+            <Eraser size={14} />
+            {locale === "en" ? "Clear all boxes" : "Xóa tất cả khung"}
+          </Button>
         </div>
       </div>
 
@@ -237,19 +247,6 @@ export default function RemoveLogoTool() {
         </div>
       </div>
 
-      <div className="flex items-center justify-end rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setRects([])}
-          disabled={rects.length === 0 || status === "exporting"}
-          className="text-slate-400 hover:text-red-500"
-        >
-          <Eraser size={14} />
-          {locale === "en" ? "Clear all boxes" : "Xóa tất cả khung"}
-        </Button>
-      </div>
-
       {errorMessage && (
         <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
           <TriangleAlert size={15} className="shrink-0" />
@@ -257,30 +254,30 @@ export default function RemoveLogoTool() {
         </div>
       )}
 
-      <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport}>
-        {status === "exporting" ? (
-          <>
-            <Loader2 size={16} className="animate-spin" />
-            {locale === "en" ? "Removing with AI..." : "Đang xóa bằng AI..."}
-          </>
-        ) : (
-          <>
-            <Wand2 size={16} />
-            {locale === "en" ? "Remove with AI" : "Xóa bằng AI"}
-          </>
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport} className="w-full justify-center">
+          {status === "exporting" ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              {locale === "en" ? "Removing with AI..." : "Đang xóa bằng AI..."}
+            </>
+          ) : (
+            <>
+              <Wand2 size={16} />
+              {locale === "en" ? "Remove with AI" : "Xóa bằng AI"}
+            </>
+          )}
+        </Button>
+        {status === "exporting" && (
+          <p className="mt-2 text-center text-xs text-slate-500">
+            {locale === "en"
+              ? "This can take a few seconds — please don't close this tab."
+              : "Quá trình này có thể mất vài giây — vui lòng không đóng tab trình duyệt."}
+          </p>
         )}
-      </Button>
-      {status === "exporting" && (
-        <p className="text-center text-xs text-slate-500">
-          {locale === "en"
-            ? "This can take a few seconds — please don't close this tab."
-            : "Quá trình này có thể mất vài giây — vui lòng không đóng tab trình duyệt."}
-        </p>
-      )}
 
-      {resultUrl && resultBlob && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        {resultUrl && resultBlob && (
+          <div className="mt-4 flex flex-col gap-4 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
             <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
               {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
               <img
@@ -304,8 +301,8 @@ export default function RemoveLogoTool() {
               {locale === "en" ? "Download" : "Tải về"}
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

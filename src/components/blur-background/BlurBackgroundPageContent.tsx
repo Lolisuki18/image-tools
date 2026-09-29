@@ -40,6 +40,7 @@ const faqsVi = [
   { question: "Vì sao lần đầu dùng lại chậm hơn các lần sau?", answer: "Lần đầu tiên, trình duyệt cần tải model AI (~12MB) về máy. Từ lần thứ 2 trở đi, model được lưu cache nên xử lý gần như ngay lập tức." },
   { question: "Tôi có thể chỉnh lại cường độ mờ sau khi xử lý xong không?", answer: "Có, kéo thanh trượt \"Cường độ mờ\" sau khi ảnh đã xử lý xong — công cụ chỉ ghép lại hiệu ứng, không cần chạy lại AI nên rất nhanh." },
   { question: "Vì sao đôi khi thấy 1 viền mờ nhẹ quanh chủ thể?", answer: "Đây là đánh đổi kỹ thuật để giữ tốc độ xử lý nhanh: ảnh nền được làm mờ trước khi ghép chủ thể sắc nét lên trên, nên có thể để lại 1 viền nhòe rất nhẹ ở rìa chủ thể — thường khó nhận ra ở kích thước xem bình thường." },
+  { question: "AI chỉ giữ nét 1 chủ thể, tôi muốn giữ nét thêm vùng khác (vd bó hoa) thì sao?", answer: "Sau khi ảnh xử lý xong, tìm khung nhỏ \"Giữ nét thêm 1 vùng khác?\" trong bảng điều khiển bên trái — kéo khung lên đúng vùng bạn muốn giữ nét, công cụ sẽ ghép lại ngay mà không cần chạy lại AI." },
 ];
 
 const faqsEn = [
@@ -47,6 +48,7 @@ const faqsEn = [
   { question: "Why is the first use slower than later ones?", answer: "The first time, your browser needs to download the AI model (~12MB). From the second time on, the model is cached, so processing is nearly instant." },
   { question: "Can I adjust the blur amount after processing?", answer: "Yes, drag the \"Blur amount\" slider after the image is processed — the tool only recomposites the effect, no need to rerun the AI, so it's very fast." },
   { question: "Why do I sometimes see a faint halo around the subject?", answer: "This is a technical tradeoff to keep processing fast: the background is blurred before the sharp subject is composited on top, which can leave a very faint blur ring at the subject's edge — usually hard to notice at normal viewing size." },
+  { question: "The AI only keeps one subject sharp — what if I want to keep another area sharp too (e.g. flowers)?", answer: "Once the image is processed, look for the small \"Keep another area sharp?\" box in the left-side panel — drag a box over the area you want, and the tool recomposites instantly without rerunning the AI." },
 ];
 
 const T = {

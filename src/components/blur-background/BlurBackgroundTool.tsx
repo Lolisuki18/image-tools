@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
-import { Loader2, TriangleAlert, ImageOff, Download, RefreshCw, ChevronsLeftRight } from "lucide-react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { Loader2, TriangleAlert, ImageOff, Download, RefreshCw, ChevronsLeftRight, Info } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import SplitPane from "@/components/ui/SplitPane";
 import ZoomToolbar from "@/components/ui/ZoomToolbar";
 import BeforeAfterSlider from "@/components/ui/BeforeAfterSlider";
+import RectSelectOverlay from "@/components/censor-blur/RectSelectOverlay";
 import { saveBlob } from "@/lib/saveBlob";
 import { useZoomPan } from "@/hooks/useZoomPan";
 import { useBlurBackground } from "./useBlurBackground";
@@ -39,11 +40,18 @@ const T = {
   processingLabel: { vi: "Ảnh đang xử lý:", en: "Processing image:" },
   originalAlt: { vi: "Preview ảnh gốc", en: "Original image preview" },
   blurAmount: { vi: "Cường độ mờ", en: "Blur amount" },
+  protectHeading: { vi: "Giữ nét thêm 1 vùng khác?", en: "Keep another area sharp?" },
+  protectNote: {
+    vi: "AI chỉ tự nhận diện 1 chủ thể chính. Nếu còn vùng khác bạn muốn giữ nét (ví dụ bó hoa, biển hiệu...), kéo khung lên đúng vùng đó bên dưới.",
+    en: "The AI only auto-detects one main subject. If there's another area you want to keep sharp (e.g. flowers, a sign...), drag a box over it below.",
+  },
+  protectClear: { vi: "Xóa các khung đã chọn", en: "Clear selected boxes" },
 } as const;
 
 export default function BlurBackgroundTool() {
   const locale = useLocale();
-  const { item, blurAmount, setBlurAmount, processFile, reset } = useBlurBackground();
+  const { item, blurAmount, setBlurAmount, protectRects, setProtectRects, previewSize, processFile, reset } =
+    useBlurBackground();
   const {
     containerRef: zoomContainerRef,
     contentRef: zoomContentRef,
@@ -54,6 +62,7 @@ export default function BlurBackgroundTool() {
     panMode,
     togglePanMode,
   } = useZoomPan();
+  const protectCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     return () => {
@@ -61,6 +70,27 @@ export default function BlurBackgroundTool() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Vẽ ảnh gốc lên canvas nhỏ để chọn vùng "giữ nét" — chỉ dùng làm nền cho
+  // RectSelectOverlay, không liên quan tới canvas xử lý thật (nằm trong
+  // imageBackgroundBlur.ts).
+  useEffect(() => {
+    const canvas = protectCanvasRef.current;
+    if (!canvas || !item?.originalUrl || !previewSize) return;
+    canvas.width = previewSize.width;
+    canvas.height = previewSize.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, previewSize.width, previewSize.height);
+    img.src = item.originalUrl;
+    // `item.status` nằm trong deps dù không dùng trực tiếp trong thân effect
+    // — canvas này chỉ mount vào DOM khi status === "done" (render có điều
+    // kiện), nên nếu originalUrl/previewSize đã ổn định TỪ TRƯỚC lúc đó
+    // (thường vậy, vì được tính ngay khi ảnh vừa tải lên), effect sẽ không
+    // tự chạy lại khi canvas mount muộn hơn — ref vẫn null ở lần chạy trước
+    // đó. Thêm status buộc effect chạy lại đúng lúc canvas đã có trong DOM.
+  }, [item?.originalUrl, item?.status, previewSize]);
 
   return (
     <div className="space-y-5">
@@ -121,7 +151,7 @@ export default function BlurBackgroundTool() {
           {item.status === "done" && item.resultUrl && item.resultBlob && (
             <SplitPane
               sidebar={
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-slate-700">
                       {T.blurAmount[locale]}: {blurAmount}%
@@ -136,6 +166,36 @@ export default function BlurBackgroundTool() {
                       className="w-full"
                     />
                   </div>
+
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-sm font-semibold text-slate-700">{T.protectHeading[locale]}</p>
+                    <div className="flex items-start gap-1.5 text-xs text-slate-500">
+                      <Info size={13} className="mt-0.5 shrink-0" />
+                      <span>{T.protectNote[locale]}</span>
+                    </div>
+                    {previewSize && (
+                      <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-lg border border-slate-200 bg-checkerboard">
+                        <canvas ref={protectCanvasRef} className="block h-auto w-full" />
+                        <RectSelectOverlay
+                          rects={protectRects}
+                          onRectsChange={setProtectRects}
+                          containerWidth={previewSize.width}
+                          containerHeight={previewSize.height}
+                        />
+                      </div>
+                    )}
+                    {protectRects.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setProtectRects([])}
+                        className="text-slate-400 hover:text-red-500"
+                      >
+                        {T.protectClear[locale]}
+                      </Button>
+                    )}
+                  </div>
+
                   <div className="flex flex-col gap-2">
                     <button
                       type="button"

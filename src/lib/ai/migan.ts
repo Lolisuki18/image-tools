@@ -5,7 +5,9 @@ import type { InferenceSession } from "onnxruntime-web";
 // - input "image": uint8, layout CHW [1,3,H,W], RGB, H/W bất kỳ (không cần
 //   chia hết cho 8/16 như nhiều model inpainting khác — model "pipeline" này
 //   tự lo phần pad/resize nội bộ).
-// - input "mask": uint8, [1,1,H,W] — 255 = vùng cần inpaint, 0 = giữ nguyên.
+// - input "mask": uint8, [1,1,H,W] — 255 = GIỮ NGUYÊN, 0 = vùng cần vẽ lại
+//   (đảo chiều so với quy ước "255=vùng chọn" quen thuộc — xem imageInpaint.ts
+//   nơi mask từ rects người dùng chọn được đảo bit trước khi truyền vào đây).
 // - output "result": uint8, CHW [1,3,H,W], RGB — cùng kích thước ảnh vào.
 const MODEL_URL = "/models/migan.onnx";
 const WASM_BASE_URL = "/onnx/";
