@@ -40,7 +40,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
           {/* Brand + tagline + trust badges */}
           <div className="space-y-3 sm:col-span-1">
-            <p className="text-base font-extrabold text-slate-900 dark:text-white">Hub Xử Lý Ảnh</p>
+            <p className="text-base font-extrabold text-slate-900 dark:text-white">Hub Xử Lý Ảnh & File</p>
             <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               {T.tagline[locale]}
             </p>
@@ -119,7 +119,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
-          © {year} Hub Xử Lý Ảnh. {T.copyright[locale]}
+          © {year} Hub Xử Lý Ảnh & File. {T.copyright[locale]}
         </div>
       </div>
     </footer>

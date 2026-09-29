@@ -218,6 +218,10 @@ export default function Header() {
                 Hub Xử Lý{" "}
                 <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-500">
                   Ảnh
+                </span>{" "}
+                &{" "}
+                <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-500">
+                  File
                 </span>
               </span>
               <span className="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
@@ -492,7 +496,7 @@ export default function Header() {
                   alt="Hub Xử Lý Ảnh"
                   className="h-8 w-8 rounded-lg shadow-sm"
                 />
-                <span className="font-bold text-slate-900 dark:text-white">Hub Xử Lý Ảnh</span>
+                <span className="font-bold text-slate-900 dark:text-white">Hub Xử Lý Ảnh & File</span>
               </div>
               <button
                 type="button"
