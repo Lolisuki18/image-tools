@@ -38,14 +38,14 @@ const featuresEn = [
 const faqsVi = [
   { question: "File PDF của tôi có được tải lên máy chủ nào không?", answer: "Không. Toàn bộ quá trình ký diễn ra ngay trên trình duyệt của bạn (client-side). File không được gửi lên bất kỳ máy chủ nào." },
   { question: "Chữ ký này có giá trị pháp lý như chữ ký số không?", answer: "Không. Đây là chèn ảnh chữ ký viết tay/tải lên vào file, mang tính hình thức — không phải chữ ký số (digital signature) có xác thực mã hóa theo tiêu chuẩn pháp lý." },
-  { question: "Tôi có thể ký ở nhiều trang cùng lúc không?", answer: "Chưa hỗ trợ — mỗi lượt chỉ chèn chữ ký vào đúng 1 trang bạn chọn (mặc định là trang cuối cùng)." },
+  { question: "Tôi có thể ký ở nhiều trang cùng lúc không?", answer: "Có. Bấm chọn nhiều số trang cùng lúc (ví dụ trang 1 và trang 3), hoặc bấm \"Toàn bộ trang\" để ký tất cả — các trang không chọn vẫn giữ nguyên, không bị chèn chữ ký." },
   { question: "Công cụ có hỗ trợ file PDF có mật khẩu không?", answer: "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi. Vui lòng gỡ mật khẩu trước khi tải lên." },
 ];
 
 const faqsEn = [
   { question: "Is my PDF file uploaded to any server?", answer: "No. The entire signing process happens right in your browser (client-side). Your file is never sent to any server." },
   { question: "Does this signature carry the same legal weight as a digital signature?", answer: "No. This inserts a handwritten/uploaded signature image into the file for visual purposes — it is not a cryptographically verified digital signature with legal certification." },
-  { question: "Can I sign multiple pages at once?", answer: "Not yet — each run inserts the signature onto exactly 1 page you choose (defaults to the last page)." },
+  { question: "Can I sign multiple pages at once?", answer: "Yes. Select several page numbers at once (e.g. page 1 and page 3), or click \"All pages\" to sign every page — unselected pages stay untouched." },
   { question: "Does it support password-protected PDFs?", answer: "Not yet. If a PDF is password-protected, the tool will show an error. Please remove the password before uploading." },
 ];
 

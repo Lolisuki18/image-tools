@@ -381,11 +381,11 @@ export const CATEGORY_DISPLAY_NAME_EN: Record<ToolCategory, string> = {
 // Danh sách tool được liên kết nhanh ở Footer + "Công cụ nổi bật" trong mega
 // dropdown của Header — 1 nguồn duy nhất để 2 nơi luôn khớp nhau.
 export const POPULAR_TOOL_SLUGS = [
-  "compress-image",
+  "remove-logo",
+  "blur-background",
+  "image-pipeline-builder",
+  "pdf-to-markdown",
   "remove-background",
-  "qr-code-generator",
-  "merge-pdf",
-  "blur-censor-image",
 ];
 
 export function getPopularTools() {
