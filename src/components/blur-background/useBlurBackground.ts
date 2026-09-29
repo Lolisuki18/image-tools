@@ -65,6 +65,11 @@ export function useBlurBackground() {
   const naturalSizeRef = useRef<{ width: number; height: number } | null>(null);
   const removedRef = useRef(false);
   const recompositeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Tăng mỗi lần recomposite() được gọi — chặn 1 lần chạy CŨ hoàn thành SAU
+  // 1 lần chạy MỚI (vd. kéo slider nhanh 2 lần liên tiếp) ghi đè kết quả mới
+  // hơn bằng kết quả cũ đã lỗi thời. Cùng nguyên tắc exportTokenRef ở
+  // RemoveLogoTool.tsx.
+  const recompositeTokenRef = useRef(0);
 
   function revokeCurrentUrls(target: BlurBackgroundItem) {
     URL.revokeObjectURL(target.originalUrl);
@@ -115,10 +120,11 @@ export function useBlurBackground() {
 
   const recomposite = useCallback(
     async (id: string, file: File, cutoutBlob: Blob, amount: number, protectRectsNatural: ProtectRectPx[]) => {
+      const token = ++recompositeTokenRef.current;
       setItem((prev) => (prev?.id === id ? { ...prev, status: "compositing" as BlurBackgroundStatus } : prev));
       try {
         const resultBlob = await compositeBackgroundBlur(file, cutoutBlob, amount, protectRectsNatural, locale);
-        if (removedRef.current) return;
+        if (removedRef.current || token !== recompositeTokenRef.current) return;
         setItem((prev) => {
           if (prev?.id !== id) return prev;
           if (prev.resultUrl) URL.revokeObjectURL(prev.resultUrl);
@@ -131,7 +137,7 @@ export function useBlurBackground() {
           };
         });
       } catch (err) {
-        if (removedRef.current) return;
+        if (removedRef.current || token !== recompositeTokenRef.current) return;
         setItem((prev) =>
           prev?.id === id
             ? {

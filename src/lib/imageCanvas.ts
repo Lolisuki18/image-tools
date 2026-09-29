@@ -214,7 +214,10 @@ export function getTextAnchor(
   return { x: xForCol[col], y: yForRow[row], textAlign: textAlignForCol[col], textBaseline: textBaselineForRow[row] };
 }
 
-function splitPosition(position: GridPosition): [
+/** Tách "top-left" -> ["top", "left"] (và "center" -> ["middle", "center"]) —
+ * nguồn dùng chung duy nhất, được signPdf.ts/watermarkPdf.ts/pageNumbers.ts
+ * import lại thay vì mỗi nơi tự định nghĩa 1 bản sao giống hệt. */
+export function splitPosition(position: GridPosition): [
   "top" | "middle" | "bottom",
   "left" | "center" | "right",
 ] {

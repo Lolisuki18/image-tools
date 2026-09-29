@@ -13,6 +13,8 @@ import { saveBlob } from "@/lib/saveBlob";
 import { useZoomPan } from "@/hooks/useZoomPan";
 import { useBlurBackground } from "./useBlurBackground";
 import { useLocale } from "@/hooks/useLocale";
+import { FORMAT_EXTENSION } from "@/lib/imageConversion";
+import { resolveImageFormat } from "@/lib/imageCanvas";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ACCEPTED_LABEL = "JPG, PNG, WebP";
@@ -114,7 +116,7 @@ export default function BlurBackgroundTool() {
             </div>
           )}
 
-          {(item.status === "processing" || item.status === "compositing") && (
+          {(item.status === "processing" || (item.status === "compositing" && !item.resultUrl)) && (
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light">
                 <Loader2 size={20} className="animate-spin text-primary" />
@@ -148,7 +150,7 @@ export default function BlurBackgroundTool() {
             </div>
           )}
 
-          {item.status === "done" && item.resultUrl && item.resultBlob && (
+          {(item.status === "done" || item.status === "compositing") && item.resultUrl && item.resultBlob && (
             <SplitPane
               sidebar={
                 <div className="space-y-5">
@@ -199,7 +201,12 @@ export default function BlurBackgroundTool() {
                   <div className="flex flex-col gap-2">
                     <button
                       type="button"
-                      onClick={() => saveBlob(item.resultBlob!, item.file.name.replace(/\.[^/.]+$/, "") + "_blurred-bg.png")}
+                      onClick={() =>
+                        saveBlob(
+                          item.resultBlob!,
+                          `${item.file.name.replace(/\.[^/.]+$/, "")}_blurred-bg.${FORMAT_EXTENSION[resolveImageFormat(item.file.type)]}`
+                        )
+                      }
                       className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
                     >
                       <Download size={14} />

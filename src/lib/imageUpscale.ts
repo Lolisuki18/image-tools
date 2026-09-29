@@ -1,7 +1,26 @@
 import type { Locale } from "@/hooks/useLocale";
 import { encodeCanvas, resolveImageFormat } from "./imageCanvas";
-import { loadDrawable, getDrawableSize, closeDrawable } from "./imageLoader";
+import { loadDrawable, closeDrawable, type Drawable } from "./imageLoader";
 import { runUpscale } from "./ai/upscale";
+
+/** Đọc kích thước ảnh qua <img>.onload (không materialize full-res bitmap)
+ * — cùng cách useBlurBackground.ts lấy "natural size" giá rẻ, tránh phải
+ * giải mã ảnh gốc ở độ phân giải đầy đủ chỉ để biết width/height rồi bỏ đi. */
+function getImageNaturalSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Couldn't read this image's dimensions"));
+    };
+    img.src = url;
+  });
+}
 
 // Cạnh dài tối đa đưa vào model — đã đo thực nghiệm trên máy dev: ảnh 400px
 // (CPU WASM, 1 luồng) mất ~6 giây, tăng nhanh hơn tuyến tính theo kích thước.
@@ -58,12 +77,25 @@ export type UpscaleResult = {
  * mục đích — ảnh gốc chỉ dùng để hiển thị so sánh trước/sau.
  */
 export async function upscaleImage(file: File, locale: Locale = "vi"): Promise<UpscaleResult> {
-  const drawable = await loadDrawable(file);
-  const { width: origWidth, height: origHeight } = getDrawableSize(drawable);
+  const { width: origWidth, height: origHeight } = await getImageNaturalSize(file);
 
   const scale = Math.min(1, MAX_INPUT_DIMENSION / Math.max(origWidth, origHeight));
   const inputWidth = Math.max(1, Math.round(origWidth * scale));
   const inputHeight = Math.max(1, Math.round(origHeight * scale));
+
+  // Khi cần hạ độ phân giải, giải mã thẳng ở kích thước đích qua
+  // resizeWidth/resizeHeight thay vì giải mã full-res rồi vẽ xuống nhỏ hơn —
+  // tránh cấp phát bitmap độ phân giải gốc (vd. ảnh chụp điện thoại lớn) chỉ
+  // để dùng đúng 1 lần rồi bỏ đi ngay.
+  const drawable: Drawable =
+    scale < 1
+      ? await createImageBitmap(file, {
+          resizeWidth: inputWidth,
+          resizeHeight: inputHeight,
+          resizeQuality: "high",
+          imageOrientation: "from-image",
+        })
+      : await loadDrawable(file);
 
   const procCanvas = document.createElement("canvas");
   procCanvas.width = inputWidth;

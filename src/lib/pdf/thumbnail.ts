@@ -46,6 +46,11 @@ export async function loadPdfDocument(
 
 export type PageThumbnail = {
   dataUrl: string;
+  /** Kích thước trang ở scale 1 (theo userRotation đã truyền vào) — trả kèm
+   * vì caller đã cần y hệt giá trị này (unscaledViewport) cho việc khác, để
+   * tránh phải tự gọi lại `doc.getPage()` + `getViewport()` lần nữa. */
+  width: number;
+  height: number;
   /**
    * The page's OWN intrinsic /Rotate value (e.g. a scanned page already
    * stored sideways at 90°), independent of anything the user chooses in
@@ -102,5 +107,5 @@ export async function renderPageThumbnail(
     reader.readAsDataURL(blob);
   });
 
-  return { dataUrl, originalRotation };
+  return { dataUrl, width: unscaledViewport.width, height: unscaledViewport.height, originalRotation };
 }

@@ -1,4 +1,4 @@
-import type { GridPosition } from "@/lib/imageCanvas";
+import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
 
 export type SignPdfConfig = {
@@ -13,14 +13,9 @@ export type SignPdfConfig = {
  * tọa độ PDF (gốc dưới-trái) và canvas/CSS (gốc trên-trái). */
 export const MARGIN_FRAC = 0.04;
 
-export function splitPosition(position: GridPosition): [
-  "top" | "middle" | "bottom",
-  "left" | "center" | "right",
-] {
-  if (position === "center") return ["middle", "center"];
-  const [row, col] = position.split("-");
-  return [row as "top" | "middle" | "bottom", col as "left" | "center" | "right"];
-}
+// Re-export để SignPdfPreview.tsx không cần đổi import — bản thân logic tách
+// vị trí giờ chỉ có 1 nguồn duy nhất ở imageCanvas.ts.
+export { splitPosition };
 
 /** Chèn ảnh chữ ký (vẽ tay hoặc upload) lên các trang đã chọn — khác
  * watermarkPdf.ts vốn áp dụng cho MỌI trang không điều kiện. */

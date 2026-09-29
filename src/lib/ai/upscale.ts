@@ -23,6 +23,11 @@ async function getSession(): Promise<InferenceSession> {
       ort.env.wasm.numThreads = 1;
       return ort.InferenceSession.create(`${window.location.origin}${MODEL_URL}`);
     })();
+    // Cùng lý do với migan.ts — reset cache khi tải thất bại để lần gọi kế
+    // tiếp được thử lại thay vì luôn nhận lại lỗi cũ.
+    sessionPromise.catch(() => {
+      sessionPromise = null;
+    });
   }
   return sessionPromise;
 }

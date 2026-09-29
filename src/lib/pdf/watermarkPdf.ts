@@ -1,4 +1,4 @@
-import type { GridPosition } from "@/lib/imageCanvas";
+import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
 
 export type WatermarkPdfConfig =
@@ -8,15 +8,6 @@ export type WatermarkPdfConfig =
 // Tính theo % kích thước trang thay vì point cố định — giữ đúng tỷ lệ vị trí
 // dù các trang trong file có kích thước khác nhau (A4, Letter, khổ tùy chỉnh...).
 const MARGIN_FRAC = 0.04;
-
-function splitPosition(position: GridPosition): [
-  "top" | "middle" | "bottom",
-  "left" | "center" | "right",
-] {
-  if (position === "center") return ["middle", "center"];
-  const [row, col] = position.split("-");
-  return [row as "top" | "middle" | "bottom", col as "left" | "center" | "right"];
-}
 
 function hexToRgbFraction(hex: string) {
   const clean = hex.replace("#", "");

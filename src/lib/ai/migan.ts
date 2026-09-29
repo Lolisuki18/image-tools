@@ -27,6 +27,12 @@ async function getSession(): Promise<InferenceSession> {
       ort.env.wasm.numThreads = 1;
       return ort.InferenceSession.create(`${window.location.origin}${MODEL_URL}`);
     })();
+    // Nếu tải model/WASM thất bại (vd. mạng chập chờn), đừng giữ mãi promise
+    // đã reject — reset về null để lần gọi kế tiếp (vd. bấm "Xóa bằng AI"
+    // lần nữa) được thử tải lại thay vì luôn nhận lại lỗi cũ đã cache.
+    sessionPromise.catch(() => {
+      sessionPromise = null;
+    });
   }
   return sessionPromise;
 }

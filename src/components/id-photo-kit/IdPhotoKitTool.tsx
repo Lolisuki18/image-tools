@@ -27,8 +27,7 @@ export default function IdPhotoKitTool() {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi unmount hẳn, không phải mỗi lần previewUrl đổi
-  }, []);
+  }, [previewUrl]);
 
   // instanceId cố định (không random như PipelineBuilderTool) vì bộ bước ở
   // đây luôn tối đa 1 lần mỗi loại — nhờ vậy statuses giữ nguyên qua các lần

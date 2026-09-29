@@ -1,4 +1,4 @@
-import type { GridPosition } from "@/lib/imageCanvas";
+import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
 
 export type PageNumberFormat = "number" | "page-of-total";
@@ -11,15 +11,6 @@ export type PageNumberConfig = {
 
 const MARGIN = 24; // point, ~8.5mm lề an toàn tính từ mép trang
 const FONT_SIZE = 11;
-
-function splitPosition(position: GridPosition): [
-  "top" | "middle" | "bottom",
-  "left" | "center" | "right",
-] {
-  if (position === "center") return ["middle", "center"];
-  const [row, col] = position.split("-");
-  return [row as "top" | "middle" | "bottom", col as "left" | "center" | "right"];
-}
 
 /** Đánh số trang tự động lên mọi trang — dùng font chuẩn Helvetica (không cần
  * nhúng font tùy chỉnh) vì đây là văn bản phụ trợ, không phải nội dung chính. */

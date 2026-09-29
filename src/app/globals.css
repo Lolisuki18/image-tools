@@ -463,8 +463,16 @@ code, kbd, samp, pre {
 /* Custom range slider styling — --slider-accent lets individual sliders (e.g.
    BubbleRangeSlider) override the thumb/track colour per-value; falls back to
    the site primary colour when not set, so every other <input type="range">
-   keeps its original look untouched. */
-input[type="range"] {
+   keeps its original look untouched.
+   `:where(...)` giữ specificity của selector này bằng 0 — Tailwind v4 bọc mọi
+   utility class (kể cả h-full/h-8) trong cascade layer, nên 1 rule KHÔNG nằm
+   trong layer nào (như file này) luôn thắng layered utility bất kể specificity
+   hay thứ tự khai báo. Nếu viết `input[type="range"] { height: 6px }` bình
+   thường, bất kỳ input range nào cố đổi chiều cao bằng class Tailwind ở nơi
+   khác sẽ âm thầm bị đè về 6px — đã xảy ra thật với BeforeAfterSlider.tsx,
+   phải vá bằng inline style. Dùng :where() ở đây để chặn tận gốc thay vì phải
+   vá lại ở từng nơi dùng input[type=range] sau này. */
+:where(input[type="range"]) {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;

@@ -95,13 +95,17 @@ export default function SignPdfPreview({
     if (!doc) return;
     let cancelled = false;
     const pageNumber = pageIndex + 1;
-    Promise.all([
-      renderPageThumbnail(doc.doc, pageNumber, 0, PREVIEW_MAX_DIMENSION),
-      doc.doc.getPage(pageNumber).then((page) => page.getViewport({ scale: 1 })),
-    ])
-      .then(([thumb, viewport]) => {
+    renderPageThumbnail(doc.doc, pageNumber, 0, PREVIEW_MAX_DIMENSION)
+      .then((thumb) => {
         if (cancelled) return;
-        setPageImage({ pageNumber, dataUrl: thumb.dataUrl, width: viewport.width, height: viewport.height });
+        // Dùng đúng width/height mà renderPageThumbnail đã tính nội bộ (ở
+        // rotation 0, khớp với page.getSize() rotation-unaware của pdf-lib
+        // trong signPdf.ts) — trước đây gọi thêm getViewport({scale:1}) ở
+        // đây bị pdf.js mặc định rotation theo page.rotate (hoán đổi
+        // width/height với trang bị xoay 90/270°), khiến % vị trí overlay
+        // tính sai lệch so với vị trí PDF xuất ra thật cho các trang bị xoay
+        // — vừa gọi getPage() thừa 1 lần, vừa sai kết quả.
+        setPageImage({ pageNumber, dataUrl: thumb.dataUrl, width: thumb.width, height: thumb.height });
       })
       .catch((error) => {
         if (cancelled) return;
