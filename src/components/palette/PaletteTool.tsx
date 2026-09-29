@@ -20,7 +20,8 @@ export default function PaletteTool() {
     extractFromFile(file);
   };
 
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleFiles);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(handleFiles);
 
   if (!previewUrl) {
     return <UploadZone onFilesSelected={handleFilesSelected} />;
@@ -28,7 +29,13 @@ export default function PaletteTool() {
 
   return (
     <div className="space-y-5">
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
@@ -50,7 +57,10 @@ export default function PaletteTool() {
           {status === "error" && (
             <span className="mt-1 flex items-center gap-1.5 text-xs text-red-500">
               <TriangleAlert size={12} />
-              {errorMessage ?? (locale === "en" ? "Couldn't process this image" : "Không thể xử lý ảnh này")}
+              {errorMessage ??
+                (locale === "en"
+                  ? "Couldn't process this image"
+                  : "Không thể xử lý ảnh này")}
             </span>
           )}
         </div>

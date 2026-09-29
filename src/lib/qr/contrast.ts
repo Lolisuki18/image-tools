@@ -46,11 +46,13 @@ export function checkQRContrast(
   fgHex: string,
   bgHex: string,
   isTransparentBg: boolean,
-  locale: Locale = "vi",
+  locale: Locale = "vi"
 ): ContrastCheckResult {
   const fgRgb = hexToRgb(fgHex) ?? { r: 0, g: 0, b: 0 };
   // Nếu nền trong suốt, giả định in/quét trên bề mặt sáng (giấy trắng)
-  const bgRgb = isTransparentBg ? { r: 255, g: 255, b: 255 } : hexToRgb(bgHex) ?? { r: 255, g: 255, b: 255 };
+  const bgRgb = isTransparentBg
+    ? { r: 255, g: 255, b: 255 }
+    : (hexToRgb(bgHex) ?? { r: 255, g: 255, b: 255 });
 
   const fgLum = getLuminance(fgRgb.r, fgRgb.g, fgRgb.b);
   const bgLum = getLuminance(bgRgb.r, bgRgb.g, bgRgb.b);

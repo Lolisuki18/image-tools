@@ -21,7 +21,10 @@ const T = {
     en: "We check our inbox daily and typically respond within 24–48 business hours.",
   },
   freeSupport: { vi: "Hỗ trợ miễn phí 100%", en: "100% Free Support" },
-  whenTitle: { vi: "Khi nào bạn nên liên hệ với chúng tôi?", en: "When should you contact us?" },
+  whenTitle: {
+    vi: "Khi nào bạn nên liên hệ với chúng tôi?",
+    en: "When should you contact us?",
+  },
   box1Title: { vi: "Báo cáo lỗi công cụ", en: "Report a tool bug" },
   box1Desc: {
     vi: "Nếu gặp lỗi xử lý file, xin hãy gửi kèm định dạng file và loại trình duyệt bạn đang sử dụng.",

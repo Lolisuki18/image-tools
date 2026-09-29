@@ -47,9 +47,16 @@ try {
   // visitor's browser supports, since corePath is passed as a directory.
   const coreDestDir = join(destRoot, "core");
   ensureDir(coreDestDir);
-  const coreVariants = ["tesseract-core-lstm", "tesseract-core-simd-lstm", "tesseract-core-relaxedsimd-lstm"];
+  const coreVariants = [
+    "tesseract-core-lstm",
+    "tesseract-core-simd-lstm",
+    "tesseract-core-relaxedsimd-lstm",
+  ];
   for (const variant of coreVariants) {
-    copyIfExists(join(coreDir, `${variant}.wasm.js`), join(coreDestDir, `${variant}.wasm.js`));
+    copyIfExists(
+      join(coreDir, `${variant}.wasm.js`),
+      join(coreDestDir, `${variant}.wasm.js`)
+    );
     copyIfExists(join(coreDir, `${variant}.wasm`), join(coreDestDir, `${variant}.wasm`));
   }
 
@@ -58,11 +65,22 @@ try {
   const langDestDir = join(destRoot, "lang-data");
   ensureDir(langDestDir);
   for (const lang of ["eng", "vie"]) {
-    const src = join(nodeModules, "@tesseract.js-data", lang, "4.0.0_best_int", `${lang}.traineddata.gz`);
+    const src = join(
+      nodeModules,
+      "@tesseract.js-data",
+      lang,
+      "4.0.0_best_int",
+      `${lang}.traineddata.gz`
+    );
     copyIfExists(src, join(langDestDir, `${lang}.traineddata.gz`));
   }
 
-  console.log("[copy-tesseract-assets] copied tesseract.js worker + core + lang-data to public/tesseract/");
+  console.log(
+    "[copy-tesseract-assets] copied tesseract.js worker + core + lang-data to public/tesseract/"
+  );
 } catch (error) {
-  console.warn("[copy-tesseract-assets] failed to copy tesseract.js assets:", error.message);
+  console.warn(
+    "[copy-tesseract-assets] failed to copy tesseract.js assets:",
+    error.message
+  );
 }

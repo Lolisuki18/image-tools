@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function DongDauAnhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Đóng dấu ảnh" categoryName={CATEGORY_DISPLAY_NAME.image} />
+      <ToolBreadcrumb
+        toolName="Đóng dấu ảnh"
+        categoryName={CATEGORY_DISPLAY_NAME.image}
+      />
       <WatermarkPageContent />
     </div>
   );

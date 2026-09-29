@@ -95,7 +95,9 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
             >
               <Upload size={22} className="text-slate-400 dark:text-slate-400 mb-1.5" />
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {locale === "en" ? "Upload a logo from your device" : "Tải ảnh Logo từ máy tính / điện thoại"}
+                {locale === "en"
+                  ? "Upload a logo from your device"
+                  : "Tải ảnh Logo từ máy tính / điện thoại"}
               </p>
               <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">
                 {locale === "en"

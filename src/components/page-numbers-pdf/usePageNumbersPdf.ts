@@ -19,7 +19,9 @@ export function usePageNumbersPdf() {
     startAt: 1,
     format: "number",
   });
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "exporting" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "ready" | "exporting" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadFile = useCallback(
@@ -48,7 +50,9 @@ export function usePageNumbersPdf() {
       } catch {
         setStatus("error");
         setErrorMessage(
-          locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
         );
         return;
       }

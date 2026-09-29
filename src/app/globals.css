@@ -5,28 +5,29 @@
 /* ─── Design Tokens (Tailwind v4 @theme) ─────────────────────────────────── */
 @theme inline {
   /* Brand colours — Blue primary + Amber accent */
-  --color-primary:       #2563eb; /* Blue 600 */
-  --color-primary-dark:  #1d4ed8; /* Blue 700 */
+  --color-primary: #2563eb; /* Blue 600 */
+  --color-primary-dark: #1d4ed8; /* Blue 700 */
   --color-primary-light: #eff6ff; /* Blue 50  */
 
   /* Accent — Amber for CTA / highlights */
-  --color-accent:        #f59e0b; /* Amber 500  */
-  --color-accent-dark:   #d97706; /* Amber 600  */
-  --color-accent-light:  #fef3c7; /* Amber 50   */
+  --color-accent: #f59e0b; /* Amber 500  */
+  --color-accent-dark: #d97706; /* Amber 600  */
+  --color-accent-light: #fef3c7; /* Amber 50   */
 
   /* Semantic colours */
-  --color-success:  #10b981; /* Emerald 500 */
-  --color-warning:  #f59e0b; /* Amber 500   */
-  --color-danger:   #ef4444; /* Red 500     */
+  --color-success: #10b981; /* Emerald 500 */
+  --color-warning: #f59e0b; /* Amber 500   */
+  --color-danger: #ef4444; /* Red 500     */
 
   /* Surface colours */
   --color-surface: #f8fafc;
-  --color-card:    #ffffff;
+  --color-card: #ffffff;
 
   /* Font Tokens */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-heading), var(--font-inter), sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono:
+    var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
@@ -35,9 +36,9 @@
 
 .dark {
   --color-surface: #090d16;
-  --color-card:    #111726;
+  --color-card: #111726;
   --color-primary-light: rgba(37, 99, 235, 0.18);
-  --color-accent-light:  rgba(245, 158, 11, 0.18);
+  --color-accent-light: rgba(245, 158, 11, 0.18);
   --range-track-bg: #1e293b;
 }
 
@@ -52,7 +53,9 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 .dark body {
@@ -60,12 +63,20 @@ body {
 }
 
 /* Headings use Plus Jakarta Sans with tighter tracking */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   letter-spacing: -0.025em;
 }
 
-code, kbd, samp, pre {
+code,
+kbd,
+samp,
+pre {
   font-family: var(--font-mono);
   font-feature-settings: "tnum" 1;
 }
@@ -254,7 +265,11 @@ code, kbd, samp, pre {
     linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
     linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
   background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0px;
   background-color: #f8fafc;
 }
 
@@ -305,12 +320,16 @@ code, kbd, samp, pre {
 
 /* Blue glow — dùng cho hover effect card */
 .glow-primary {
-  box-shadow: 0 8px 32px -8px rgba(37, 99, 235, 0.35), 0 0 0 1px rgba(37, 99, 235, 0.15);
+  box-shadow:
+    0 8px 32px -8px rgba(37, 99, 235, 0.35),
+    0 0 0 1px rgba(37, 99, 235, 0.15);
 }
 
 /* Amber glow — CTA buttons */
 .glow-accent {
-  box-shadow: 0 8px 32px -8px rgba(245, 158, 11, 0.45), 0 0 0 1px rgba(245, 158, 11, 0.2);
+  box-shadow:
+    0 8px 32px -8px rgba(245, 158, 11, 0.45),
+    0 0 0 1px rgba(245, 158, 11, 0.2);
 }
 
 /* Animated gradient text (Blue → Sky → Cyan) */
@@ -324,14 +343,23 @@ code, kbd, samp, pre {
 }
 
 @keyframes gradient-flow {
-  from { background-position: 0% center; }
-  to   { background-position: 300% center; }
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 300% center;
+  }
 }
 
 /* Floating animation — cho hero badge, decorative elements */
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 .animate-float {
   animation: float 3s ease-in-out infinite;
@@ -365,26 +393,43 @@ code, kbd, samp, pre {
 
 /* Glow variants bổ sung — dùng cho card/badge theo màu category riêng (vd AI = fuchsia) */
 .glow-emerald {
-  box-shadow: 0 8px 32px -8px rgba(16, 185, 129, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.15);
+  box-shadow:
+    0 8px 32px -8px rgba(16, 185, 129, 0.35),
+    0 0 0 1px rgba(16, 185, 129, 0.15);
 }
 .glow-fuchsia {
-  box-shadow: 0 8px 32px -8px rgba(217, 70, 239, 0.35), 0 0 0 1px rgba(217, 70, 239, 0.15);
+  box-shadow:
+    0 8px 32px -8px rgba(217, 70, 239, 0.35),
+    0 0 0 1px rgba(217, 70, 239, 0.15);
 }
 .glow-rose {
-  box-shadow: 0 8px 32px -8px rgba(225, 29, 72, 0.35), 0 0 0 1px rgba(225, 29, 72, 0.15);
+  box-shadow:
+    0 8px 32px -8px rgba(225, 29, 72, 0.35),
+    0 0 0 1px rgba(225, 29, 72, 0.15);
 }
 .glow-amber {
-  box-shadow: 0 8px 32px -8px rgba(245, 158, 11, 0.35), 0 0 0 1px rgba(245, 158, 11, 0.15);
+  box-shadow:
+    0 8px 32px -8px rgba(245, 158, 11, 0.35),
+    0 0 0 1px rgba(245, 158, 11, 0.15);
 }
 .glow-indigo {
-  box-shadow: 0 8px 32px -8px rgba(79, 70, 229, 0.35), 0 0 0 1px rgba(79, 70, 229, 0.15);
+  box-shadow:
+    0 8px 32px -8px rgba(79, 70, 229, 0.35),
+    0 0 0 1px rgba(79, 70, 229, 0.15);
 }
 
 /* Holographic tilt glare (Phase 15.1) — JS (useTiltCard) chỉ set 2 custom
    property --glare-x/--glare-y; toàn bộ hiệu ứng cầu vồng là CSS thuần. */
 .tilt-glare {
-  background: conic-gradient(from 180deg at var(--glare-x, 50%) var(--glare-y, 50%),
-    #ff5f6d, #ffc371, #f9f871, #6dd5fa, #a685e2, #ff5f6d);
+  background: conic-gradient(
+    from 180deg at var(--glare-x, 50%) var(--glare-y, 50%),
+    #ff5f6d,
+    #ffc371,
+    #f9f871,
+    #6dd5fa,
+    #a685e2,
+    #ff5f6d
+  );
   mix-blend-mode: color-dodge;
 }
 .dark .tilt-glare {
@@ -400,8 +445,14 @@ code, kbd, samp, pre {
 /* Stagger "cascade appear" — dùng với --delay (ms) đặt qua inline style trên
    từng item trong danh sách/lưới. */
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .animate-fade-slide-up {
   animation: fadeSlideUp 0.45s ease-out both;
@@ -417,8 +468,14 @@ code, kbd, samp, pre {
    .animate-fade-slide-up vì class đó còn dùng cho stagger list/grid với biến
    --delay; đụng vào sẽ ảnh hưởng những chỗ khác. */
 @keyframes pageEnter {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .animate-page-enter {
   animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -432,8 +489,12 @@ code, kbd, samp, pre {
 
 /* Shimmer skeleton loading */
 @keyframes shimmer {
-  from { background-position: -200% center; }
-  to   { background-position: 200% center; }
+  from {
+    background-position: -200% center;
+  }
+  to {
+    background-position: 200% center;
+  }
 }
 .shimmer {
   background: linear-gradient(
@@ -502,7 +563,10 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
   cursor: pointer;
   margin-top: -6px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
@@ -535,7 +599,13 @@ input[type="range"]::-moz-range-thumb {
 
 /* ─── Interactive Upload Zone (marching ants + mesh pulse) ─── */
 @keyframes marchingAnts {
-  to { background-position: 28px 0, 28px 28px, 0 28px, 0 0; }
+  to {
+    background-position:
+      28px 0,
+      28px 28px,
+      0 28px,
+      0 0;
+  }
 }
 .upload-zone-dragging {
   background-image:
@@ -544,20 +614,41 @@ input[type="range"]::-moz-range-thumb {
     linear-gradient(0deg, var(--color-primary) 50%, transparent 50%),
     linear-gradient(0deg, var(--color-primary) 50%, transparent 50%);
   background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  background-size: 14px 2px, 14px 2px, 2px 14px, 2px 14px;
-  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-size:
+    14px 2px,
+    14px 2px,
+    2px 14px,
+    2px 14px;
+  background-position:
+    0 0,
+    0 100%,
+    0 0,
+    100% 0;
   animation: marchingAnts 0.6s linear infinite;
 }
 @keyframes meshPulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50%      { opacity: 0.85; transform: scale(1.04); }
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
 }
 .upload-zone-mesh {
   animation: meshPulse 2.2s ease-in-out infinite;
 }
 @keyframes rippleExpand {
-  from { transform: scale(0); opacity: 0.45; }
-  to   { transform: scale(1); opacity: 0; }
+  from {
+    transform: scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
 }
 .ripple-effect {
   position: absolute;
@@ -578,7 +669,12 @@ input[type="range"]::-moz-range-thumb {
 /* ─── Animated list item enter/exit (Phase 7.2) ─── */
 .list-item-exit {
   overflow: hidden;
-  transition: opacity 0.2s ease-in, transform 0.2s ease-in, max-height 0.22s ease-in, margin 0.22s ease-in, padding 0.22s ease-in;
+  transition:
+    opacity 0.2s ease-in,
+    transform 0.2s ease-in,
+    max-height 0.22s ease-in,
+    margin 0.22s ease-in,
+    padding 0.22s ease-in;
 }
 .list-item-exit.is-exiting {
   opacity: 0;
@@ -591,7 +687,9 @@ input[type="range"]::-moz-range-thumb {
   border-width: 0 !important;
 }
 .grid-item-exit {
-  transition: opacity 0.18s ease-in, transform 0.18s ease-in;
+  transition:
+    opacity 0.18s ease-in,
+    transform 0.18s ease-in;
 }
 .grid-item-exit.is-exiting {
   opacity: 0;
@@ -609,38 +707,69 @@ input[type="range"]::-moz-range-thumb {
    là 1 lượt animation mới từ đầu (0%), không cần JS mouseenter/mouseleave để
    restart keyframe thủ công. */
 @keyframes hoverShrinkPulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(0.55); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.55);
+  }
 }
 .group:hover .hover-demo-shrink-box {
   animation: hoverShrinkPulse 1s ease-in-out infinite;
 }
 
 @keyframes hoverWipeReveal {
-  0%       { clip-path: inset(0 100% 0 0); }
-  55%, 100% { clip-path: inset(0 0 0 0); }
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  55%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
 }
 .group:hover .hover-demo-wipe-cover {
   animation: hoverWipeReveal 1s ease-in-out infinite;
 }
 
 @keyframes hoverGridGap {
-  0%, 100% { gap: 2px; }
-  50%      { gap: 6px; }
+  0%,
+  100% {
+    gap: 2px;
+  }
+  50% {
+    gap: 6px;
+  }
 }
 .group:hover .hover-demo-grid {
   animation: hoverGridGap 1s ease-in-out infinite;
 }
 
 @keyframes hoverFadeA {
-  0%, 40%  { opacity: 1; }
-  50%, 90% { opacity: 0; }
-  100%     { opacity: 1; }
+  0%,
+  40% {
+    opacity: 1;
+  }
+  50%,
+  90% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 @keyframes hoverFadeB {
-  0%, 40%  { opacity: 0; }
-  50%, 90% { opacity: 1; }
-  100%     { opacity: 0; }
+  0%,
+  40% {
+    opacity: 0;
+  }
+  50%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .group:hover .hover-demo-cycle-a {
   animation: hoverFadeA 1.6s ease-in-out infinite;
@@ -650,14 +779,25 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes hoverSparklePop {
-  0%, 100% { opacity: 0; transform: scale(0); }
-  50%      { opacity: 1; transform: scale(1); }
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .group:hover .hover-demo-sparkle {
   animation: hoverSparklePop 1s ease-in-out infinite;
 }
-.group:hover .hover-demo-sparkle:nth-child(2) { animation-delay: 0.15s; }
-.group:hover .hover-demo-sparkle:nth-child(3) { animation-delay: 0.3s; }
+.group:hover .hover-demo-sparkle:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.group:hover .hover-demo-sparkle:nth-child(3) {
+  animation-delay: 0.3s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .hover-demo-shrink-box,

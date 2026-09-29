@@ -24,7 +24,10 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
     <div className="space-y-3.5 text-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={lNameId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={lNameId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <User size={15} className="text-primary" />
             {locale === "en" ? "Last & middle name" : "Họ & Tên đệm"}
           </label>
@@ -39,8 +42,12 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
         </div>
 
         <div>
-          <label htmlFor={fNameId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
-            {locale === "en" ? "First name" : "Tên chính"} <span className="text-red-500">*</span>
+          <label
+            htmlFor={fNameId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
+            {locale === "en" ? "First name" : "Tên chính"}{" "}
+            <span className="text-red-500">*</span>
           </label>
           <input
             id={fNameId}
@@ -56,9 +63,13 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={phoneId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={phoneId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <Phone size={15} className="text-primary" />
-            {locale === "en" ? "Phone number" : "Số điện thoại"} <span className="text-red-500">*</span>
+            {locale === "en" ? "Phone number" : "Số điện thoại"}{" "}
+            <span className="text-red-500">*</span>
           </label>
           <input
             id={phoneId}
@@ -72,7 +83,10 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
         </div>
 
         <div>
-          <label htmlFor={emailId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={emailId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <Mail size={15} className="text-primary" />
             Email
           </label>
@@ -89,7 +103,10 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={orgId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={orgId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <Building size={15} className="text-primary" />
             {locale === "en" ? "Company / Organization" : "Công ty / Tổ chức"}
           </label>
@@ -104,7 +121,10 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
         </div>
 
         <div>
-          <label htmlFor={titleId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={titleId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <Briefcase size={15} className="text-primary" />
             {locale === "en" ? "Job title" : "Chức vụ"}
           </label>
@@ -120,7 +140,10 @@ export default function ContactForm({ data, onChange }: ContactFormProps) {
       </div>
 
       <div>
-        <label htmlFor={urlId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={urlId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <Globe size={15} className="text-primary" />
           Website
         </label>

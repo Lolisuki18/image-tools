@@ -34,7 +34,9 @@ export default function SplitPdfPageThumbnail({
         </span>
         <span
           className={`absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors ${
-            page.selected ? "border-primary bg-primary text-white" : "border-white bg-white/70 text-transparent"
+            page.selected
+              ? "border-primary bg-primary text-white"
+              : "border-white bg-white/70 text-transparent"
           }`}
         >
           <Check size={12} strokeWidth={3} />
@@ -50,7 +52,8 @@ export default function SplitPdfPageThumbnail({
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center">
             <TriangleAlert size={20} className="text-red-500" />
             <span className="text-[10px] text-red-600">
-              {page.errorMessage ?? (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
+              {page.errorMessage ??
+                (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
             </span>
           </div>
         )}
@@ -59,7 +62,9 @@ export default function SplitPdfPageThumbnail({
           /* eslint-disable-next-line @next/next/no-img-element -- data URL thumbnail, no benefit from next/image optimization */
           <img
             src={page.thumbnailUrl}
-            alt={locale === "en" ? `Page ${pageNumberInGrid}` : `Trang ${pageNumberInGrid}`}
+            alt={
+              locale === "en" ? `Page ${pageNumberInGrid}` : `Trang ${pageNumberInGrid}`
+            }
             className={`h-full w-full object-contain transition-opacity ${page.selected ? "opacity-100" : "opacity-50"}`}
           />
         )}

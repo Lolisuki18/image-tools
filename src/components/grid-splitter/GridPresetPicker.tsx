@@ -11,7 +11,11 @@ type GridPresetPickerProps = {
   disabled?: boolean;
 };
 
-export default function GridPresetPicker({ value, onChange, disabled }: GridPresetPickerProps) {
+export default function GridPresetPicker({
+  value,
+  onChange,
+  disabled,
+}: GridPresetPickerProps) {
   const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">

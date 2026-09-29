@@ -15,13 +15,26 @@ const PDF_ACCEPTED_LABEL = "PDF";
 const LANG_OPTIONS: { value: OcrLang; labelVi: string; labelEn: string }[] = [
   { value: "vie", labelVi: "Tiếng Việt", labelEn: "Vietnamese" },
   { value: "eng", labelVi: "English", labelEn: "English" },
-  { value: "vie+eng", labelVi: "Cả hai (Việt + Anh)", labelEn: "Both (Vietnamese + English)" },
+  {
+    value: "vie+eng",
+    labelVi: "Cả hai (Việt + Anh)",
+    labelEn: "Both (Vietnamese + English)",
+  },
 ];
 
 export default function OcrPdfTool() {
   const locale = useLocale();
-  const { fileName, pageCount, status, progress, progressLabel, errorMessage, loadFile, clearAll, runOcrAndDownload } =
-    useOcrPdf();
+  const {
+    fileName,
+    pageCount,
+    status,
+    progress,
+    progressLabel,
+    errorMessage,
+    loadFile,
+    clearAll,
+    runOcrAndDownload,
+  } = useOcrPdf();
   const [lang, setLang] = useState<OcrLang>("vie");
 
   const isBusy = status === "processing" || status === "loading";
@@ -52,7 +65,10 @@ export default function OcrPdfTool() {
       {fileName && status !== "loading" && (
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-600" title={fileName}>
+            <span
+              className="min-w-0 flex-1 truncate text-sm text-slate-600"
+              title={fileName}
+            >
               {fileName}{" "}
               <span className="text-slate-400">
                 ({pageCount} {locale === "en" ? "pages" : "trang"})
@@ -82,8 +98,17 @@ export default function OcrPdfTool() {
               ))}
             </select>
 
-            <Button onClick={() => runOcrAndDownload(lang)} disabled={isBusy} size="sm" className="ml-auto">
-              {isBusy ? <Loader2 size={15} className="animate-spin" /> : <FileSearch size={15} />}
+            <Button
+              onClick={() => runOcrAndDownload(lang)}
+              disabled={isBusy}
+              size="sm"
+              className="ml-auto"
+            >
+              {isBusy ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <FileSearch size={15} />
+              )}
               {isBusy
                 ? locale === "en"
                   ? "Processing..."
@@ -96,10 +121,14 @@ export default function OcrPdfTool() {
 
           {isBusy && (
             <div className="space-y-2">
-              {progress && <ProgressBar value={(progress.processed / progress.total) * 100} />}
+              {progress && (
+                <ProgressBar value={(progress.processed / progress.total) * 100} />
+              )}
               <p className="text-xs text-slate-500">
                 {progressLabel}
-                {progress ? ` (${progress.processed}/${progress.total} ${locale === "en" ? "pages" : "trang"})` : ""}
+                {progress
+                  ? ` (${progress.processed}/${progress.total} ${locale === "en" ? "pages" : "trang"})`
+                  : ""}
               </p>
             </div>
           )}

@@ -21,7 +21,9 @@ export function useCropPdf() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewSize, setPreviewSize] = useState<PreviewSize | null>(null);
   const [rect, setRect] = useState<RectPx | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "cropping" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "ready" | "cropping" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadFile = useCallback(
@@ -53,7 +55,9 @@ export function useCropPdf() {
       } catch {
         setStatus("error");
         setErrorMessage(
-          locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
         );
         return;
       }
@@ -61,7 +65,12 @@ export function useCropPdf() {
       try {
         const loaded = await loadPdfDocument(bytes, file.name, locale);
         try {
-          const { dataUrl } = await renderPageThumbnail(loaded.doc, 1, 0, PREVIEW_MAX_DIMENSION);
+          const { dataUrl } = await renderPageThumbnail(
+            loaded.doc,
+            1,
+            0,
+            PREVIEW_MAX_DIMENSION
+          );
           setPageCount(loaded.doc.numPages);
           setFileBytes(bytes);
           setPreviewUrl(dataUrl);

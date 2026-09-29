@@ -15,7 +15,10 @@ export default function UrlForm({ url, onChange }: UrlFormProps) {
 
   return (
     <div className="space-y-3 text-sm">
-      <label htmlFor={urlInputId} className="flex items-center gap-1.5 font-semibold text-slate-700">
+      <label
+        htmlFor={urlInputId}
+        className="flex items-center gap-1.5 font-semibold text-slate-700"
+      >
         <Link2 size={15} className="text-primary" />
         {locale === "en" ? "Website / link" : "Đường dẫn Website / Link"}
       </label>

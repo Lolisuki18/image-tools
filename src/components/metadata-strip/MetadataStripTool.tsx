@@ -19,7 +19,8 @@ export default function MetadataStripTool() {
   const locale = useLocale();
   const { items, stats, addFiles, removeItem, clearAll, downloadAllAsZip } =
     useMetadataStripper();
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(addFiles);
 
   const doneCount = stats.done;
   const canDownloadZip = doneCount >= 2;
@@ -41,7 +42,13 @@ export default function MetadataStripTool() {
   return (
     <div className="space-y-5">
       <UploadZone onFilesSelected={handleFilesSelected} />
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       {items.length > 0 && (
         <>
@@ -50,7 +57,8 @@ export default function MetadataStripTool() {
             {stats.processing && (
               <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
                 <Loader2 size={15} className="animate-spin" />
-                {locale === "en" ? "Processing" : "Đang xử lý"} ({doneCount}/{stats.total})...
+                {locale === "en" ? "Processing" : "Đang xử lý"} ({doneCount}/{stats.total}
+                )...
               </span>
             )}
 

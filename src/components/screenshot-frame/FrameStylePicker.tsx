@@ -15,7 +15,11 @@ type FrameStylePickerProps = {
   disabled?: boolean;
 };
 
-export default function FrameStylePicker({ value, onChange, disabled }: FrameStylePickerProps) {
+export default function FrameStylePicker({
+  value,
+  onChange,
+  disabled,
+}: FrameStylePickerProps) {
   const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">

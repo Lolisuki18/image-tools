@@ -20,9 +20,13 @@ export function EmailForm({
   return (
     <div className="space-y-3.5 text-sm">
       <div>
-        <label htmlFor={emailId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={emailId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <Mail size={15} className="text-primary" />
-          {locale === "en" ? "Recipient email address" : "Địa chỉ Email nhận"} <span className="text-red-500">*</span>
+          {locale === "en" ? "Recipient email address" : "Địa chỉ Email nhận"}{" "}
+          <span className="text-red-500">*</span>
         </label>
         <input
           id={emailId}
@@ -42,7 +46,9 @@ export function EmailForm({
         <input
           id={subjectId}
           type="text"
-          placeholder={locale === "en" ? "Inquiry / Quote request..." : "Liên hệ tư vấn / Báo giá..."}
+          placeholder={
+            locale === "en" ? "Inquiry / Quote request..." : "Liên hệ tư vấn / Báo giá..."
+          }
           value={data.subject}
           onChange={(e) => onChange({ ...data, subject: e.target.value })}
           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -82,14 +88,22 @@ export function PhoneForm({
 
   return (
     <div className="space-y-3 text-sm">
-      <label htmlFor={phoneId} className="flex items-center gap-1.5 font-semibold text-slate-700">
+      <label
+        htmlFor={phoneId}
+        className="flex items-center gap-1.5 font-semibold text-slate-700"
+      >
         <Phone size={15} className="text-primary" />
-        {locale === "en" ? "Call phone number (hotline)" : "Số điện thoại gọi điện (Hotline)"} <span className="text-red-500">*</span>
+        {locale === "en"
+          ? "Call phone number (hotline)"
+          : "Số điện thoại gọi điện (Hotline)"}{" "}
+        <span className="text-red-500">*</span>
       </label>
       <input
         id={phoneId}
         type="tel"
-        placeholder={locale === "en" ? "+1 555 123 4567" : "0912 345 678 hoặc +84 912 345 678"}
+        placeholder={
+          locale === "en" ? "+1 555 123 4567" : "0912 345 678 hoặc +84 912 345 678"
+        }
         value={data.phone}
         onChange={(e) => onChange({ phone: e.target.value })}
         className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -118,9 +132,13 @@ export function SmsForm({
   return (
     <div className="space-y-3.5 text-sm">
       <div>
-        <label htmlFor={smsPhoneId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={smsPhoneId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <Phone size={15} className="text-primary" />
-          {locale === "en" ? "Recipient phone number" : "Số điện thoại nhận tin"} <span className="text-red-500">*</span>
+          {locale === "en" ? "Recipient phone number" : "Số điện thoại nhận tin"}{" "}
+          <span className="text-red-500">*</span>
         </label>
         <input
           id={smsPhoneId}
@@ -134,14 +152,19 @@ export function SmsForm({
       </div>
 
       <div>
-        <label htmlFor={smsMsgId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={smsMsgId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <MessageSquare size={15} className="text-primary" />
           {locale === "en" ? "Pre-filled message" : "Nội dung tin nhắn soạn sẵn"}
         </label>
         <textarea
           id={smsMsgId}
           rows={3}
-          placeholder={locale === "en" ? "SMS message content..." : "Nội dung tin nhắn SMS..."}
+          placeholder={
+            locale === "en" ? "SMS message content..." : "Nội dung tin nhắn SMS..."
+          }
           value={data.message}
           onChange={(e) => onChange({ ...data, message: e.target.value })}
           className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"

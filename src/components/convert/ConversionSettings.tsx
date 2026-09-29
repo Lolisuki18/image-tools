@@ -4,9 +4,14 @@ import type { ImageFormat } from "./types";
 import BubbleRangeSlider from "@/components/ui/BubbleRangeSlider";
 import { useLocale } from "@/hooks/useLocale";
 
-const FORMAT_OPTIONS: { value: ImageFormat; label: string; descVi: string; descEn: string }[] = [
-  { value: "jpeg", label: "JPG",  descVi: "Nhỏ gọn", descEn: "Compact" },
-  { value: "png",  label: "PNG",  descVi: "Trong suốt", descEn: "Transparent" },
+const FORMAT_OPTIONS: {
+  value: ImageFormat;
+  label: string;
+  descVi: string;
+  descEn: string;
+}[] = [
+  { value: "jpeg", label: "JPG", descVi: "Nhỏ gọn", descEn: "Compact" },
+  { value: "png", label: "PNG", descVi: "Trong suốt", descEn: "Transparent" },
   { value: "webp", label: "WebP", descVi: "Tốt nhất", descEn: "Best" },
 ];
 
@@ -69,7 +74,10 @@ export default function ConversionSettings({
         {targetFormat !== "png" && (
           <div className="mt-5 border-t border-slate-100 dark:border-slate-800/80 pt-4">
             <div className="flex items-center justify-between">
-              <label htmlFor="convert-quality" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <label
+                htmlFor="convert-quality"
+                className="text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >
                 {locale === "en" ? "Output quality" : "Chất lượng ảnh xuất ra"}
               </label>
               <span className="text-sm font-bold text-primary">{quality}%</span>

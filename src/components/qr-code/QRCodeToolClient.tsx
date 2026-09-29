@@ -9,17 +9,16 @@ function QRCodeToolLoading() {
   return (
     <ToolLoadingSkeleton
       heightClass="h-64"
-      label={locale === "en" ? "Loading QR code generator…" : "Đang tải công cụ tạo QR Code…"}
+      label={
+        locale === "en" ? "Loading QR code generator…" : "Đang tải công cụ tạo QR Code…"
+      }
     />
   );
 }
 
-const QRCodeTool = dynamic(
-  () => import("@/components/qr-code/QRCodeTool"),
-  {
-    ssr: false,
-    loading: () => <QRCodeToolLoading />,
-  },
-);
+const QRCodeTool = dynamic(() => import("@/components/qr-code/QRCodeTool"), {
+  ssr: false,
+  loading: () => <QRCodeToolLoading />,
+});
 
 export { QRCodeTool };

@@ -16,7 +16,10 @@ export default function TextForm({ text, onChange }: TextFormProps) {
   return (
     <div className="space-y-3 text-sm">
       <div className="flex items-center justify-between">
-        <label htmlFor={textInputId} className="flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={textInputId}
+          className="flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <AlignLeft size={15} className="text-primary" />
           {locale === "en" ? "Plain text / note" : "Văn bản thuần / Ghi chú"}
         </label>

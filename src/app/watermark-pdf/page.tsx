@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function WatermarkPdfPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Đóng dấu Watermark PDF" categoryName={CATEGORY_DISPLAY_NAME.document} />
+      <ToolBreadcrumb
+        toolName="Đóng dấu Watermark PDF"
+        categoryName={CATEGORY_DISPLAY_NAME.document}
+      />
       <WatermarkPdfPageContent />
     </div>
   );

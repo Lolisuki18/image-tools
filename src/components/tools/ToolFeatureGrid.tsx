@@ -26,9 +26,13 @@ export default function ToolFeatureGrid({ features }: { features: ToolFeature[] 
             >
               <f.icon size={16} />
             </span>
-            <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{f.title}</span>
+            <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              {f.title}
+            </span>
           </div>
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{f.description}</p>
+          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            {f.description}
+          </p>
         </div>
       ))}
     </div>

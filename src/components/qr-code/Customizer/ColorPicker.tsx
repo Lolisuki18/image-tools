@@ -44,40 +44,44 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
           {COLOR_PRESETS.map((preset) => {
             const name = locale === "en" ? preset.nameEn : preset.nameVi;
             return (
-            <button
-              key={preset.nameVi}
-              type="button"
-              onClick={() =>
-                onChange({
-                  ...options,
-                  foregroundColor: preset.fg,
-                  backgroundColor: preset.bg,
-                  transparentBackground: false,
-                })
-              }
-              title={name}
-              aria-label={locale === "en" ? `Apply the ${name} palette` : `Áp dụng phối màu ${name}`}
-              className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all hover:scale-105 active:scale-95 ${
-                options.foregroundColor === preset.fg &&
-                options.backgroundColor === preset.bg &&
-                !options.transparentBackground
-                  ? "border-primary ring-2 ring-primary/20 shadow-sm"
-                  : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
-              }`}
-            >
-              <div
-                className="h-6 w-full rounded-md border border-slate-200/50 dark:border-white/10 shadow-inner flex items-center justify-center"
-                style={{ backgroundColor: preset.bg }}
+              <button
+                key={preset.nameVi}
+                type="button"
+                onClick={() =>
+                  onChange({
+                    ...options,
+                    foregroundColor: preset.fg,
+                    backgroundColor: preset.bg,
+                    transparentBackground: false,
+                  })
+                }
+                title={name}
+                aria-label={
+                  locale === "en"
+                    ? `Apply the ${name} palette`
+                    : `Áp dụng phối màu ${name}`
+                }
+                className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all hover:scale-105 active:scale-95 ${
+                  options.foregroundColor === preset.fg &&
+                  options.backgroundColor === preset.bg &&
+                  !options.transparentBackground
+                    ? "border-primary ring-2 ring-primary/20 shadow-sm"
+                    : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
+                }`}
               >
                 <div
-                  className="h-3 w-3 rounded-full"
-                  style={{ backgroundColor: preset.fg }}
-                />
-              </div>
-              <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 truncate max-w-full">
-                {name}
-              </span>
-            </button>
+                  className="h-6 w-full rounded-md border border-slate-200/50 dark:border-white/10 shadow-inner flex items-center justify-center"
+                  style={{ backgroundColor: preset.bg }}
+                >
+                  <div
+                    className="h-3 w-3 rounded-full"
+                    style={{ backgroundColor: preset.fg }}
+                  />
+                </div>
+                <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 truncate max-w-full">
+                  {name}
+                </span>
+              </button>
             );
           })}
         </div>
@@ -87,7 +91,10 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Màu chấm QR */}
         <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-3">
-          <label htmlFor={fgColorId} className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor={fgColorId}
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
             {locale === "en" ? "QR dot color (code)" : "Màu chấm QR (Mã)"}
           </label>
           <div className="flex items-center gap-2">
@@ -110,7 +117,10 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
         {/* Màu nền */}
         <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-3">
           <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor={bgColorId} className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <label
+              htmlFor={bgColorId}
+              className="text-xs font-semibold text-slate-700 dark:text-slate-200"
+            >
               {locale === "en" ? "Background color" : "Màu nền"}
             </label>
             <div className="flex items-center gap-1.5">
@@ -123,7 +133,10 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
                 }
                 className="h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
               />
-              <label htmlFor={transId} className="cursor-pointer text-xs text-slate-600 dark:text-slate-400 font-medium">
+              <label
+                htmlFor={transId}
+                className="cursor-pointer text-xs text-slate-600 dark:text-slate-400 font-medium"
+              >
                 {locale === "en" ? "Transparent" : "Trong suốt"}
               </label>
             </div>

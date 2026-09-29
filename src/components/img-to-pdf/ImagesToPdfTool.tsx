@@ -29,14 +29,21 @@ export default function ImagesToPdfTool() {
     clearAll,
     exportAndDownload,
   } = useImagesToPdf();
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(addFiles);
 
   const canExport = items.length > 0 && exportState !== "exporting";
 
   return (
     <div className="space-y-4">
       <UploadZone onFilesSelected={handleFilesSelected} />
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       {rejectionError && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700">
@@ -64,8 +71,7 @@ export default function ImagesToPdfTool() {
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <span className="text-sm text-slate-600">
               <span className="font-semibold text-slate-800">{stats.totalImages}</span>{" "}
-              {locale === "en" ? "images" : "ảnh"} (
-              {formatBytes(stats.totalSizeBytes)})
+              {locale === "en" ? "images" : "ảnh"} ({formatBytes(stats.totalSizeBytes)})
             </span>
 
             <Button
@@ -79,7 +85,12 @@ export default function ImagesToPdfTool() {
               {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
 
-            <Button variant="primary" size="md" disabled={!canExport} onClick={exportAndDownload}>
+            <Button
+              variant="primary"
+              size="md"
+              disabled={!canExport}
+              onClick={exportAndDownload}
+            >
               {exportState === "exporting" ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
@@ -90,7 +101,9 @@ export default function ImagesToPdfTool() {
           </div>
 
           {exportProgress && (
-            <ProgressBar value={(exportProgress.processed / exportProgress.total) * 100} />
+            <ProgressBar
+              value={(exportProgress.processed / exportProgress.total) * 100}
+            />
           )}
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">

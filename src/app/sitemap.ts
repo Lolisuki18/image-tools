@@ -2,7 +2,10 @@ import type { MetadataRoute } from "next";
 import { tools } from "@/lib/tools";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://imagetools.app").replace(/\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://imagetools.app").replace(
+    /\/$/,
+    ""
+  );
   const now = new Date();
 
   // Trang tĩnh chính

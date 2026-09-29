@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function XoaMetadataPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Xóa metadata ảnh" categoryName={CATEGORY_DISPLAY_NAME.utility} />
+      <ToolBreadcrumb
+        toolName="Xóa metadata ảnh"
+        categoryName={CATEGORY_DISPLAY_NAME.utility}
+      />
       <MetadataStripPageContent />
     </div>
   );

@@ -11,8 +11,14 @@ const T = {
     vi: "Bộ công cụ xử lý ảnh & file chạy thẳng trên trình duyệt của bạn — không upload, không máy chủ, không rủi ro rò rỉ dữ liệu.",
     en: "A toolkit for images & files that runs right in your browser — no upload, no server, no data-leak risk.",
   },
-  badgeLocal: { vi: "Ảnh không rời khỏi thiết bị của bạn", en: "Your images never leave your device" },
-  badgeOffline: { vi: "Xử lý hoàn toàn ngoại tuyến (offline-first)", en: "Fully offline processing (offline-first)" },
+  badgeLocal: {
+    vi: "Ảnh không rời khỏi thiết bị của bạn",
+    en: "Your images never leave your device",
+  },
+  badgeOffline: {
+    vi: "Xử lý hoàn toàn ngoại tuyến (offline-first)",
+    en: "Fully offline processing (offline-first)",
+  },
   badgeNoAccount: { vi: "Không cần đăng ký tài khoản", en: "No account required" },
   popularTools: { vi: "Công cụ phổ biến", en: "Popular Tools" },
   aboutUs: { vi: "Về chúng tôi", en: "About Us" },
@@ -40,7 +46,9 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
           {/* Brand + tagline + trust badges */}
           <div className="space-y-3 sm:col-span-1">
-            <p className="text-base font-extrabold text-slate-900 dark:text-white">Hub Xử Lý Ảnh & File</p>
+            <p className="text-base font-extrabold text-slate-900 dark:text-white">
+              Hub Xử Lý Ảnh & File
+            </p>
             <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               {T.tagline[locale]}
             </p>
@@ -68,7 +76,10 @@ export default function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
               {popularTools.map((tool) => (
                 <li key={tool.slug}>
-                  <Link href={`/${tool.slug}`} className="transition-colors hover:text-primary dark:hover:text-blue-400">
+                  <Link
+                    href={`/${tool.slug}`}
+                    className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                  >
                     {locale === "en" ? tool.nameEn : tool.name}
                   </Link>
                 </li>
@@ -83,7 +94,10 @@ export default function Footer() {
             </p>
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <Link href="/about" className="transition-colors hover:text-primary dark:hover:text-blue-400">
+                <Link
+                  href="/about"
+                  className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                >
                   {T.about[locale]}
                 </Link>
               </li>

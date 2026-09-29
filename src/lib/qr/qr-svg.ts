@@ -10,7 +10,7 @@ function generateCornerEyeSVG(
   y: number,
   cellSize: number,
   color: string,
-  style: QRStyleOptions["cornerEyeStyle"],
+  style: QRStyleOptions["cornerEyeStyle"]
 ): string {
   const outerSize = 7 * cellSize;
   const innerOffset = 2 * cellSize;
@@ -57,7 +57,7 @@ function generateCornerEyeSVG(
 export function generateQRCodeSVG(
   text: string,
   options: QRStyleOptions,
-  size: number = 512,
+  size: number = 512
 ): string {
   if (!text.trim()) return "";
 
@@ -145,7 +145,9 @@ export function generateQRCodeSVG(
         const x = Number((offset + c * cellSize).toFixed(2));
         const y = Number((offset + r * cellSize).toFixed(2));
         const s = Number(cellSize.toFixed(2));
-        rects.push(`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${rx}" fill="${fgColor}" />`);
+        rects.push(
+          `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${rx}" fill="${fgColor}" />`
+        );
       }
     }
     modulesSVG = rects.join("\n");

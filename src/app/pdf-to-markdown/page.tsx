@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function PdfToMarkdownPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="PDF sang Markdown" categoryName={CATEGORY_DISPLAY_NAME.document} />
+      <ToolBreadcrumb
+        toolName="PDF sang Markdown"
+        categoryName={CATEGORY_DISPLAY_NAME.document}
+      />
       <PdfToMarkdownPageContent />
     </div>
   );

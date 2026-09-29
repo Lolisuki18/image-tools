@@ -55,7 +55,10 @@ export default function CropPdfTool() {
       {previewUrl && (
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-600" title={fileName ?? undefined}>
+            <span
+              className="min-w-0 flex-1 truncate text-sm text-slate-600"
+              title={fileName ?? undefined}
+            >
               {fileName}{" "}
               <span className="text-slate-400">
                 ({pageCount} {locale === "en" ? "pages" : "trang"})
@@ -75,7 +78,11 @@ export default function CropPdfTool() {
 
           <div
             className="relative mx-auto w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
-            style={previewSize ? { aspectRatio: `${previewSize.width} / ${previewSize.height}` } : undefined}
+            style={
+              previewSize
+                ? { aspectRatio: `${previewSize.width} / ${previewSize.height}` }
+                : undefined
+            }
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- data URL preview, no benefit from next/image optimization */}
             <img
@@ -116,7 +123,9 @@ export default function CropPdfTool() {
           {!rect && (
             <p className="flex items-center gap-1.5 text-center text-xs text-slate-400">
               <Download size={12} />
-              {locale === "en" ? "Draw a box above first." : "Hãy kéo khung ở trên trước."}
+              {locale === "en"
+                ? "Draw a box above first."
+                : "Hãy kéo khung ở trên trước."}
             </p>
           )}
         </>

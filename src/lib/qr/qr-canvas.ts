@@ -14,7 +14,12 @@ export function isCornerEyeModule(r: number, c: number, count: number): boolean 
 /**
  * Kiểm tra xem module (r, c) có nằm trong vùng safe-area của Logo ở giữa không
  */
-export function isLogoModule(r: number, c: number, count: number, radius: number): boolean {
+export function isLogoModule(
+  r: number,
+  c: number,
+  count: number,
+  radius: number
+): boolean {
   if (radius <= 0) return false;
   const mid = (count - 1) / 2;
   return Math.abs(r - mid) <= radius && Math.abs(c - mid) <= radius;
@@ -29,7 +34,7 @@ function drawCornerEye(
   y: number,
   cellSize: number,
   color: string,
-  style: QRStyleOptions["cornerEyeStyle"],
+  style: QRStyleOptions["cornerEyeStyle"]
 ) {
   const outerSize = 7 * cellSize;
   const innerOffset = 2 * cellSize;
@@ -109,7 +114,7 @@ export async function renderQRCodeToCanvas(
   canvas: HTMLCanvasElement,
   text: string,
   options: QRStyleOptions,
-  resolution: number = 512,
+  resolution: number = 512
 ): Promise<void> {
   if (!text.trim()) {
     const ctx = canvas.getContext("2d");
@@ -162,7 +167,14 @@ export async function renderQRCodeToCanvas(
   for (const { r, c } of cornerCoords) {
     const eyeX = offset + c * cellSize;
     const eyeY = offset + r * cellSize;
-    drawCornerEye(ctx, eyeX, eyeY, cellSize, options.foregroundColor, options.cornerEyeStyle);
+    drawCornerEye(
+      ctx,
+      eyeX,
+      eyeY,
+      cellSize,
+      options.foregroundColor,
+      options.cornerEyeStyle
+    );
   }
 
   // 3. Vẽ các chấm dữ liệu (Data Dots/Modules)
@@ -182,7 +194,13 @@ export async function renderQRCodeToCanvas(
 
       if (options.dotStyle === "dots") {
         ctx.beginPath();
-        ctx.arc(x + cellSize / 2, y + cellSize / 2, (cellSize / 2) * 0.88, 0, Math.PI * 2);
+        ctx.arc(
+          x + cellSize / 2,
+          y + cellSize / 2,
+          (cellSize / 2) * 0.88,
+          0,
+          Math.PI * 2
+        );
         ctx.fill();
       } else if (options.dotStyle === "rounded") {
         ctx.beginPath();
@@ -223,7 +241,13 @@ export async function renderQRCodeToCanvas(
       ctx.shadowColor = "rgba(0, 0, 0, 0.15)";
       ctx.shadowBlur = 8;
       ctx.beginPath();
-      ctx.roundRect(center - badgeW / 2, center - badgeH / 2, badgeW, badgeH, badgeRadius);
+      ctx.roundRect(
+        center - badgeW / 2,
+        center - badgeH / 2,
+        badgeW,
+        badgeH,
+        badgeRadius
+      );
       ctx.fill();
       ctx.restore();
 

@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function OrganizePdfPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Sắp xếp trang PDF" categoryName={CATEGORY_DISPLAY_NAME.document} />
+      <ToolBreadcrumb
+        toolName="Sắp xếp trang PDF"
+        categoryName={CATEGORY_DISPLAY_NAME.document}
+      />
       <OrganizePdfPageContent />
     </div>
   );

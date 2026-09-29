@@ -40,7 +40,8 @@ export default function PdfToImagePageThumbnail({
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center">
             <TriangleAlert size={20} className="text-red-500" />
             <span className="text-[10px] text-red-600">
-              {page.errorMessage ?? (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
+              {page.errorMessage ??
+                (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
             </span>
           </div>
         )}

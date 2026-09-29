@@ -12,10 +12,23 @@ const PDF_ACCEPTED_LABEL = "PDF";
 
 export default function PageNumbersPdfTool() {
   const locale = useLocale();
-  const { fileName, pageCount, config, setConfig, status, errorMessage, loadFile, clearAll, applyAndDownload } =
-    usePageNumbersPdf();
+  const {
+    fileName,
+    pageCount,
+    config,
+    setConfig,
+    status,
+    errorMessage,
+    loadFile,
+    clearAll,
+    applyAndDownload,
+  } = usePageNumbersPdf();
 
-  const canApply = Boolean(fileName) && status !== "exporting" && status !== "loading" && status !== "error";
+  const canApply =
+    Boolean(fileName) &&
+    status !== "exporting" &&
+    status !== "loading" &&
+    status !== "error";
 
   return (
     <div className="space-y-4">
@@ -43,7 +56,10 @@ export default function PageNumbersPdfTool() {
       {fileName && status !== "loading" && (
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-600" title={fileName}>
+            <span
+              className="min-w-0 flex-1 truncate text-sm text-slate-600"
+              title={fileName}
+            >
               {fileName}{" "}
               <span className="text-slate-400">
                 ({pageCount} {locale === "en" ? "pages" : "trang"})
@@ -57,7 +73,9 @@ export default function PageNumbersPdfTool() {
 
           <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="space-y-1.5">
-              <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Position" : "Vị trí"}</p>
+              <p className="text-sm font-semibold text-slate-700">
+                {locale === "en" ? "Position" : "Vị trí"}
+              </p>
               <PositionGridPicker
                 value={config.position}
                 onChange={(position) => setConfig({ ...config, position })}
@@ -71,7 +89,9 @@ export default function PageNumbersPdfTool() {
                 disabled={status === "exporting"}
                 onClick={() => setConfig({ ...config, format: "number" })}
                 className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                  config.format === "number" ? "bg-primary text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  config.format === "number"
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 {locale === "en" ? "1, 2, 3…" : "1, 2, 3…"}
@@ -81,7 +101,9 @@ export default function PageNumbersPdfTool() {
                 disabled={status === "exporting"}
                 onClick={() => setConfig({ ...config, format: "page-of-total" })}
                 className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                  config.format === "page-of-total" ? "bg-primary text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  config.format === "page-of-total"
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 {locale === "en" ? "Page 1 of N" : "Trang 1 / N"}
@@ -97,7 +119,9 @@ export default function PageNumbersPdfTool() {
                 min={0}
                 value={config.startAt}
                 disabled={status === "exporting"}
-                onChange={(e) => setConfig({ ...config, startAt: Number(e.target.value) || 1 })}
+                onChange={(e) =>
+                  setConfig({ ...config, startAt: Number(e.target.value) || 1 })
+                }
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
@@ -110,7 +134,11 @@ export default function PageNumbersPdfTool() {
             onClick={applyAndDownload}
             className="w-full justify-center gap-1.5"
           >
-            {status === "exporting" ? <Loader2 size={16} className="animate-spin" /> : <Hash size={16} />}
+            {status === "exporting" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Hash size={16} />
+            )}
             {locale === "en" ? "Add numbers & download" : "Đánh số & tải PDF"}
           </Button>
         </>

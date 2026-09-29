@@ -70,7 +70,9 @@ export default function ToolFaqSection({
               >
                 <span
                   className={`text-sm font-semibold transition-colors ${
-                    isOpen ? "text-primary dark:text-blue-400" : "text-slate-800 dark:text-slate-200"
+                    isOpen
+                      ? "text-primary dark:text-blue-400"
+                      : "text-slate-800 dark:text-slate-200"
                   }`}
                 >
                   {faq.question}

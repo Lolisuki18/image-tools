@@ -21,9 +21,13 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
     <div className="space-y-4 text-sm">
       {/* Tên mạng SSID */}
       <div>
-        <label htmlFor={ssidId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={ssidId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <Wifi size={15} className="text-primary" />
-          {locale === "en" ? "Wi-Fi network name (SSID)" : "Tên mạng Wi-Fi (SSID)"} <span className="text-red-500">*</span>
+          {locale === "en" ? "Wi-Fi network name (SSID)" : "Tên mạng Wi-Fi (SSID)"}{" "}
+          <span className="text-red-500">*</span>
         </label>
         <input
           id={ssidId}
@@ -39,7 +43,10 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
       {/* Mật khẩu */}
       {data.encryption !== "nopass" && (
         <div>
-          <label htmlFor={passId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={passId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <Lock size={15} className="text-primary" />
             {locale === "en" ? "Wi-Fi password" : "Mật khẩu Wi-Fi"}
           </label>
@@ -47,7 +54,9 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
             <input
               id={passId}
               type={showPassword ? "text" : "password"}
-              placeholder={locale === "en" ? "Enter the Wi-Fi password..." : "Nhập mật khẩu Wi-Fi..."}
+              placeholder={
+                locale === "en" ? "Enter the Wi-Fi password..." : "Nhập mật khẩu Wi-Fi..."
+              }
               value={data.password}
               onChange={(e) => onChange({ ...data, password: e.target.value })}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 pr-10"
@@ -58,13 +67,21 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
               className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition-colors"
               title={
                 showPassword
-                  ? locale === "en" ? "Hide password" : "Ẩn mật khẩu"
-                  : locale === "en" ? "Show password" : "Hiện mật khẩu"
+                  ? locale === "en"
+                    ? "Hide password"
+                    : "Ẩn mật khẩu"
+                  : locale === "en"
+                    ? "Show password"
+                    : "Hiện mật khẩu"
               }
               aria-label={
                 showPassword
-                  ? locale === "en" ? "Hide password" : "Ẩn mật khẩu"
-                  : locale === "en" ? "Show password" : "Hiện mật khẩu"
+                  ? locale === "en"
+                    ? "Hide password"
+                    : "Ẩn mật khẩu"
+                  : locale === "en"
+                    ? "Show password"
+                    : "Hiện mật khẩu"
               }
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -111,8 +128,13 @@ export default function WifiForm({ data, onChange }: WifiFormProps) {
           onChange={(e) => onChange({ ...data, hidden: e.target.checked })}
           className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary"
         />
-        <label htmlFor={hiddenId} className="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-400">
-          {locale === "en" ? "This is a hidden network (Hidden SSID)" : "Đây là mạng ẩn (Hidden SSID)"}
+        <label
+          htmlFor={hiddenId}
+          className="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-400"
+        >
+          {locale === "en"
+            ? "This is a hidden network (Hidden SSID)"
+            : "Đây là mạng ẩn (Hidden SSID)"}
         </label>
       </div>
 

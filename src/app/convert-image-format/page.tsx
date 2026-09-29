@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function DoiDinhDangAnhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Đổi định dạng ảnh" categoryName={CATEGORY_DISPLAY_NAME.image} />
+      <ToolBreadcrumb
+        toolName="Đổi định dạng ảnh"
+        categoryName={CATEGORY_DISPLAY_NAME.image}
+      />
       <ConvertPageContent />
     </div>
   );

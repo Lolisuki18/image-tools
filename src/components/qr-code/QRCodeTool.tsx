@@ -127,13 +127,15 @@ export default function QRCodeTool() {
         if (!wifiData.ssid.trim()) return "";
         const escape = (s: string) => s.replace(/([\\;,:"])/g, "\\$1");
         return `WIFI:T:${wifiData.encryption};S:${escape(wifiData.ssid)};P:${escape(
-          wifiData.password,
+          wifiData.password
         )};H:${wifiData.hidden ? "true" : "false"};;`;
       }
 
       case "contact": {
         if (!contactData.firstName.trim() && !contactData.phone.trim()) return "";
-        const fullName = [contactData.lastName, contactData.firstName].filter(Boolean).join(" ");
+        const fullName = [contactData.lastName, contactData.firstName]
+          .filter(Boolean)
+          .join(" ");
         return [
           "BEGIN:VCARD",
           "VERSION:3.0",
@@ -153,7 +155,8 @@ export default function QRCodeTool() {
       case "email": {
         if (!emailData.email.trim()) return "";
         const params: string[] = [];
-        if (emailData.subject) params.push(`subject=${encodeURIComponent(emailData.subject)}`);
+        if (emailData.subject)
+          params.push(`subject=${encodeURIComponent(emailData.subject)}`);
         if (emailData.body) params.push(`body=${encodeURIComponent(emailData.body)}`);
         const query = params.length > 0 ? `?${params.join("&")}` : "";
         return `mailto:${emailData.email.trim()}${query}`;
@@ -188,11 +191,20 @@ export default function QRCodeTool() {
   // Áp dụng Debounce để hiệu năng gõ đạt 60fps mượt mà
   const debouncedQRData = useDebounce(rawQRData, 200);
 
-  const tabs: { id: QRTab; label: string; icon: typeof CreditCard; highlight?: boolean }[] = [
+  const tabs: {
+    id: QRTab;
+    label: string;
+    icon: typeof CreditCard;
+    highlight?: boolean;
+  }[] = [
     { id: "vietqr", label: "VietQR", icon: CreditCard, highlight: true },
     { id: "url", label: "URL", icon: Link2 },
     { id: "wifi", label: "Wi-Fi", icon: Wifi },
-    { id: "contact", label: locale === "en" ? "Business card" : "Danh thiếp", icon: User },
+    {
+      id: "contact",
+      label: locale === "en" ? "Business card" : "Danh thiếp",
+      icon: User,
+    },
     { id: "text", label: locale === "en" ? "Text" : "Văn bản", icon: AlignLeft },
     { id: "email", label: "Email", icon: Mail },
     { id: "phone", label: locale === "en" ? "Phone" : "Số ĐT", icon: Phone },
@@ -256,7 +268,9 @@ export default function QRCodeTool() {
           <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
             <SlidersHorizontal size={17} className="text-primary" />
             <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              {locale === "en" ? "Style & design customization" : "Tùy biến thẩm mỹ & Thiết kế"}
+              {locale === "en"
+                ? "Style & design customization"
+                : "Tùy biến thẩm mỹ & Thiết kế"}
             </h2>
           </div>
 

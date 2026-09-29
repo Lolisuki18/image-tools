@@ -1,10 +1,5 @@
 export function normalizeVietnamese(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .trim();
+  return str.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
 }
 
 /** Dùng chung bởi ToolDirectory (trang chủ) và CommandPalette (Ctrl/Cmd+K) để

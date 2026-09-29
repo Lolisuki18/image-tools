@@ -1,12 +1,5 @@
 export type QRTab =
-  | "vietqr"
-  | "url"
-  | "text"
-  | "wifi"
-  | "contact"
-  | "email"
-  | "phone"
-  | "sms";
+  "vietqr" | "url" | "text" | "wifi" | "contact" | "email" | "phone" | "sms";
 
 export type DotStyle = "square" | "dots" | "rounded";
 export type CornerEyeStyle = "square" | "rounded" | "circle";

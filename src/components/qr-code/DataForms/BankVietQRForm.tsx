@@ -3,7 +3,13 @@
 import { useId, useState } from "react";
 import { VIETNAM_BANKS } from "@/lib/qr/banks";
 import type { VietQRData } from "../types";
-import { Building2, CreditCard, DollarSign, Lightbulb, MessageSquare } from "lucide-react";
+import {
+  Building2,
+  CreditCard,
+  DollarSign,
+  Lightbulb,
+  MessageSquare,
+} from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
 
 type BankVietQRFormProps = {
@@ -24,7 +30,7 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
     (b) =>
       b.shortName.toLowerCase().includes(bankSearch.toLowerCase()) ||
       b.name.toLowerCase().includes(bankSearch.toLowerCase()) ||
-      b.bin.includes(bankSearch),
+      b.bin.includes(bankSearch)
   );
 
   const handleBankSelect = (bin: string) => {
@@ -36,15 +42,16 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
     onChange({ ...data, amount: rawNumber });
   };
 
-  const formattedAmount = data.amount
-    ? Number(data.amount).toLocaleString("vi-VN")
-    : "";
+  const formattedAmount = data.amount ? Number(data.amount).toLocaleString("vi-VN") : "";
 
   return (
     <div className="space-y-4 text-sm">
       {/* Chọn Ngân hàng */}
       <div>
-        <label htmlFor={bankSearchId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={bankSearchId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <Building2 size={15} className="text-primary" />
           {locale === "en" ? "Receiving bank" : "Ngân hàng thụ hưởng"}
         </label>
@@ -78,14 +85,22 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
 
       {/* Số tài khoản */}
       <div>
-        <label htmlFor={accNumId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+        <label
+          htmlFor={accNumId}
+          className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+        >
           <CreditCard size={15} className="text-primary" />
-          {locale === "en" ? "Account number" : "Số tài khoản"} <span className="text-red-500">*</span>
+          {locale === "en" ? "Account number" : "Số tài khoản"}{" "}
+          <span className="text-red-500">*</span>
         </label>
         <input
           id={accNumId}
           type="text"
-          placeholder={locale === "en" ? "Enter the bank account number..." : "Nhập số tài khoản ngân hàng..."}
+          placeholder={
+            locale === "en"
+              ? "Enter the bank account number..."
+              : "Nhập số tài khoản ngân hàng..."
+          }
           value={data.accountNumber}
           onChange={(e) => onChange({ ...data, accountNumber: e.target.value })}
           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -95,7 +110,10 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
 
       {/* Tên chủ tài khoản */}
       <div>
-        <label htmlFor={accNameId} className="mb-1.5 flex items-center justify-between font-semibold text-slate-700">
+        <label
+          htmlFor={accNameId}
+          className="mb-1.5 flex items-center justify-between font-semibold text-slate-700"
+        >
           <span>{locale === "en" ? "Account holder name" : "Tên chủ tài khoản"}</span>
           <span className="text-xs font-normal text-slate-400">
             {locale === "en" ? "Optional" : "Tùy chọn"}
@@ -106,7 +124,9 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
           type="text"
           placeholder="NGUYEN VAN A"
           value={data.accountName || ""}
-          onChange={(e) => onChange({ ...data, accountName: e.target.value.toUpperCase() })}
+          onChange={(e) =>
+            onChange({ ...data, accountName: e.target.value.toUpperCase() })
+          }
           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-slate-800 placeholder-slate-400 uppercase shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
@@ -114,7 +134,10 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
       {/* Số tiền & Lời nhắn */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={amountId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={amountId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <DollarSign size={15} className="text-primary" />
             {locale === "en" ? "Amount (VND)" : "Số tiền (VNĐ)"}
           </label>
@@ -136,7 +159,10 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
         </div>
 
         <div>
-          <label htmlFor={messageId} className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700">
+          <label
+            htmlFor={messageId}
+            className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-700"
+          >
             <MessageSquare size={15} className="text-primary" />
             {locale === "en" ? "Transfer message" : "Nội dung chuyển khoản"}
           </label>
@@ -144,7 +170,9 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
             id={messageId}
             type="text"
             maxLength={50}
-            placeholder={locale === "en" ? "e.g. Support project..." : "VD: Ung ho du an..."}
+            placeholder={
+              locale === "en" ? "e.g. Support project..." : "VD: Ung ho du an..."
+            }
             value={data.message || ""}
             onChange={(e) => onChange({ ...data, message: e.target.value })}
             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -156,13 +184,14 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
         <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {locale === "en" ? (
           <span>
-            <strong>VietQR (NAPAS) standard:</strong> the generated code is 100% compatible with every
-            banking app in Vietnam (Vietcombank, MB, Techcombank, etc.).
+            <strong>VietQR (NAPAS) standard:</strong> the generated code is 100%
+            compatible with every banking app in Vietnam (Vietcombank, MB, Techcombank,
+            etc.).
           </span>
         ) : (
           <span>
-            <strong>Chuẩn VietQR (NAPAS):</strong> Mã sinh ra tương thích 100% với ứng dụng tất cả các
-            ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, v.v.).
+            <strong>Chuẩn VietQR (NAPAS):</strong> Mã sinh ra tương thích 100% với ứng
+            dụng tất cả các ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, v.v.).
           </span>
         )}
       </div>

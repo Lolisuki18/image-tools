@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function DepAnhChupManHinhPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Đóng khung ảnh chụp màn hình" categoryName={CATEGORY_DISPLAY_NAME.image} />
+      <ToolBreadcrumb
+        toolName="Đóng khung ảnh chụp màn hình"
+        categoryName={CATEGORY_DISPLAY_NAME.image}
+      />
       <ScreenshotFramePageContent />
     </div>
   );

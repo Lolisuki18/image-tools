@@ -17,7 +17,11 @@ type AspectRatioPickerProps = {
   disabled?: boolean;
 };
 
-export default function AspectRatioPicker({ value, onChange, disabled }: AspectRatioPickerProps) {
+export default function AspectRatioPicker({
+  value,
+  onChange,
+  disabled,
+}: AspectRatioPickerProps) {
   const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">

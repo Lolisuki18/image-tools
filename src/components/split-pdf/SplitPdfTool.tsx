@@ -27,7 +27,8 @@ export default function SplitPdfTool() {
     splitEachSelected,
   } = useSplitPdf();
 
-  const canExport = !stats.processing && stats.selectedPages > 0 && exportState !== "exporting";
+  const canExport =
+    !stats.processing && stats.selectedPages > 0 && exportState !== "exporting";
 
   return (
     <div className="space-y-4">
@@ -64,7 +65,9 @@ export default function SplitPdfTool() {
             <span className="text-sm text-slate-600">
               <span className="font-semibold text-slate-800">{stats.selectedPages}</span>
               {"/"}
-              <span className="font-semibold text-slate-800">{stats.totalPages}</span>{" "}
+              <span className="font-semibold text-slate-800">
+                {stats.totalPages}
+              </span>{" "}
               {locale === "en" ? "pages selected" : "trang được chọn"}
             </span>
 
@@ -113,7 +116,9 @@ export default function SplitPdfTool() {
               ) : (
                 <FileStack size={16} />
               )}
-              {locale === "en" ? "Merge selection into 1 PDF" : "Gộp các trang đã chọn thành 1 file"}
+              {locale === "en"
+                ? "Merge selection into 1 PDF"
+                : "Gộp các trang đã chọn thành 1 file"}
             </Button>
 
             <Button
@@ -128,7 +133,9 @@ export default function SplitPdfTool() {
               ) : (
                 <Download size={16} />
               )}
-              {locale === "en" ? "Split into separate files" : "Tách mỗi trang thành 1 file"}
+              {locale === "en"
+                ? "Split into separate files"
+                : "Tách mỗi trang thành 1 file"}
             </Button>
           </div>
         </>

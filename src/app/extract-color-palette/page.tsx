@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function TrichXuatMauPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Trích xuất bảng màu" categoryName={CATEGORY_DISPLAY_NAME.utility} />
+      <ToolBreadcrumb
+        toolName="Trích xuất bảng màu"
+        categoryName={CATEGORY_DISPLAY_NAME.utility}
+      />
       <PalettePageContent />
     </div>
   );

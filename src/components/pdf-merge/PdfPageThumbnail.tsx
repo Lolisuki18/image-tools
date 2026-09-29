@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Loader2, RotateCw, Trash2, TriangleAlert } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  RotateCw,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
 import { useExitTransition } from "@/hooks/useExitTransition";
@@ -48,7 +55,8 @@ export default function PdfPageThumbnail({
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center">
             <TriangleAlert size={20} className="text-red-500" />
             <span className="text-[10px] text-red-600">
-              {page.errorMessage ?? (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
+              {page.errorMessage ??
+                (locale === "en" ? "Rendering error" : "Lỗi khi hiển thị")}
             </span>
           </div>
         )}
@@ -57,14 +65,19 @@ export default function PdfPageThumbnail({
           /* eslint-disable-next-line @next/next/no-img-element -- data URL thumbnail, no benefit from next/image optimization */
           <img
             src={page.thumbnailUrl}
-            alt={locale === "en" ? `Page ${pageNumberInGrid}` : `Trang ${pageNumberInGrid}`}
+            alt={
+              locale === "en" ? `Page ${pageNumberInGrid}` : `Trang ${pageNumberInGrid}`
+            }
             className="h-full w-full object-contain transition-transform duration-200"
             style={{ transform: `rotate(${page.rotation}deg)` }}
           />
         )}
       </div>
 
-      <p className="mt-1.5 truncate text-[10px] text-slate-400" title={page.sourceFileName}>
+      <p
+        className="mt-1.5 truncate text-[10px] text-slate-400"
+        title={page.sourceFileName}
+      >
         {page.sourceFileName}
       </p>
 

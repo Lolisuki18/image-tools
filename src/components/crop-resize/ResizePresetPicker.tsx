@@ -18,7 +18,11 @@ type ResizePresetPickerProps = {
   disabled?: boolean;
 };
 
-export default function ResizePresetPicker({ value, onChange, disabled }: ResizePresetPickerProps) {
+export default function ResizePresetPicker({
+  value,
+  onChange,
+  disabled,
+}: ResizePresetPickerProps) {
   const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-2">

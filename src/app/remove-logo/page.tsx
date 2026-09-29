@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function RemoveLogoPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Xóa Logo / Vật thể (AI)" categoryName={CATEGORY_DISPLAY_NAME.ai} />
+      <ToolBreadcrumb
+        toolName="Xóa Logo / Vật thể (AI)"
+        categoryName={CATEGORY_DISPLAY_NAME.ai}
+      />
       <RemoveLogoPageContent />
     </div>
   );

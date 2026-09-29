@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function PageNumbersPdfPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Đánh số trang PDF" categoryName={CATEGORY_DISPLAY_NAME.document} />
+      <ToolBreadcrumb
+        toolName="Đánh số trang PDF"
+        categoryName={CATEGORY_DISPLAY_NAME.document}
+      />
       <PageNumbersPdfPageContent />
     </div>
   );

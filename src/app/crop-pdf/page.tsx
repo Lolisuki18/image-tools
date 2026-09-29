@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function CropPdfPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <ToolBreadcrumb toolName="Cắt trang PDF" categoryName={CATEGORY_DISPLAY_NAME.document} />
+      <ToolBreadcrumb
+        toolName="Cắt trang PDF"
+        categoryName={CATEGORY_DISPLAY_NAME.document}
+      />
       <CropPdfPageContent />
     </div>
   );

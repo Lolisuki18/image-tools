@@ -40,7 +40,9 @@ export function usePdfToMarkdown() {
       } catch {
         setStatus("error");
         setErrorMessage(
-          locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
         );
         return;
       }

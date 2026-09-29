@@ -65,7 +65,9 @@ export function useSplitPdf() {
         bytes = await file.arrayBuffer();
       } catch {
         setRejectionError(
-          locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
         );
         return;
       }
@@ -96,12 +98,15 @@ export function useSplitPdf() {
 
       setFileBytes(bytes);
       removedIdsRef.current = new Set();
-      const newPages: SplitPdfPageItem[] = Array.from({ length: loaded.doc.numPages }, (_, i) => ({
-        id: createId(),
-        pageIndex: i,
-        status: "loading",
-        selected: true,
-      }));
+      const newPages: SplitPdfPageItem[] = Array.from(
+        { length: loaded.doc.numPages },
+        (_, i) => ({
+          id: createId(),
+          pageIndex: i,
+          status: "loading",
+          selected: true,
+        })
+      );
       setPages(newPages);
       pagesRef.current = newPages;
 
@@ -117,7 +122,9 @@ export function useSplitPdf() {
             );
             if (removedIdsRef.current.has(item.id)) continue;
             setPages((prev) =>
-              prev.map((p) => (p.id === item.id ? { ...p, status: "ready", thumbnailUrl: dataUrl } : p))
+              prev.map((p) =>
+                p.id === item.id ? { ...p, status: "ready", thumbnailUrl: dataUrl } : p
+              )
             );
           } catch (error) {
             if (removedIdsRef.current.has(item.id)) continue;
@@ -147,7 +154,9 @@ export function useSplitPdf() {
   );
 
   const togglePage = useCallback((id: string) => {
-    setPages((prev) => prev.map((p) => (p.id === id ? { ...p, selected: !p.selected } : p)));
+    setPages((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, selected: !p.selected } : p))
+    );
   }, []);
 
   const selectAll = useCallback((selected: boolean) => {
@@ -174,7 +183,9 @@ export function useSplitPdf() {
 
   const extractSelected = useCallback(async () => {
     if (!fileBytes || stats.processing) return;
-    const indices = pages.filter((p) => p.selected && p.status !== "error").map((p) => p.pageIndex);
+    const indices = pages
+      .filter((p) => p.selected && p.status !== "error")
+      .map((p) => p.pageIndex);
     if (indices.length === 0) return;
 
     setExportState("exporting");
@@ -198,7 +209,9 @@ export function useSplitPdf() {
 
   const splitEachSelected = useCallback(async () => {
     if (!fileBytes || stats.processing) return;
-    const indices = pages.filter((p) => p.selected && p.status !== "error").map((p) => p.pageIndex);
+    const indices = pages
+      .filter((p) => p.selected && p.status !== "error")
+      .map((p) => p.pageIndex);
     if (indices.length === 0) return;
 
     setExportState("exporting");

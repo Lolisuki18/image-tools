@@ -13,7 +13,10 @@ const T = {
     vi: "Chính sách này giải thích cam kết bảo vệ dữ liệu và nguyên lý xử lý file cục bộ của Hub Xử Lý Ảnh.",
     en: "This policy explains Hub Xử Lý Ảnh's data-protection commitment and local file-processing principles.",
   },
-  s1Title: { vi: "1. File của bạn được xử lý ở đâu?", en: "1. Where is your file processed?" },
+  s1Title: {
+    vi: "1. File của bạn được xử lý ở đâu?",
+    en: "1. Where is your file processed?",
+  },
   s1Para1: {
     vi: "Tất cả công cụ trên trang này (nén ảnh, đổi định dạng ảnh, xóa nền AI, tạo mã QR, ghép PDF...) chạy hoàn toàn phía trình duyệt (100% Client-side) bằng JavaScript, WebGL và WebAssembly.",
     en: "Every tool on this site (image compression, format conversion, AI background removal, QR code generation, PDF merging...) runs entirely in your browser (100% client-side) using JavaScript, WebGL, and WebAssembly.",
@@ -27,7 +30,10 @@ const T = {
     vi: "Chúng tôi không yêu cầu đăng ký tài khoản và không thu thập bất kỳ thông tin cá nhân nào (tên, số điện thoại, mật khẩu...). Hạ tầng hosting có thể ghi nhận nhật ký truy cập tiêu chuẩn (địa chỉ IP ẩn danh, loại trình duyệt) nhằm phòng chống tấn công mạng DDoS và kiểm soát lưu lượng máy chủ — điều này hoàn toàn tách biệt và không liên quan đến file ảnh bạn xử lý.",
     en: "We do not require an account and do not collect any personal information (name, phone number, password...). Our hosting infrastructure may log standard access data (anonymized IP address, browser type) to prevent DDoS attacks and monitor server traffic — this is completely separate from, and unrelated to, the image files you process.",
   },
-  s3Title: { vi: "3. Cookie và quảng cáo của bên thứ ba", en: "3. Cookies and third-party ads" },
+  s3Title: {
+    vi: "3. Cookie và quảng cáo của bên thứ ba",
+    en: "3. Cookies and third-party ads",
+  },
   s3Para1: {
     vi: "Trang web có thể hiển thị quảng cáo từ Google AdSense để duy trì chi phí máy chủ và tên miền. Google có thể sử dụng cookie để phân phát quảng cáo phù hợp với sở thích của bạn. Bạn hoàn toàn có thể tắt tính năng cá nhân hóa quảng cáo tại",
     en: "This site may display ads from Google AdSense to cover server and domain costs. Google may use cookies to serve ads relevant to your interests. You can fully opt out of personalized ads at",
@@ -37,7 +43,10 @@ const T = {
     vi: "Việc sử dụng cookie quảng cáo hoàn toàn độc lập và không có quyền truy cập vào nội dung file của bạn.",
     en: "Ad cookies operate completely independently and have no access to the content of your files.",
   },
-  s4Title: { vi: "4. Thay đổi chính sách & Quyền trẻ em", en: "4. Policy changes & Children's privacy" },
+  s4Title: {
+    vi: "4. Thay đổi chính sách & Quyền trẻ em",
+    en: "4. Policy changes & Children's privacy",
+  },
   s4Para: {
     vi: "Trang web không thu thập thông tin của trẻ em dưới 13 tuổi. Chính sách này có thể được điều chỉnh theo thời gian để đáp ứng các quy chuẩn bảo mật và công nghệ mới.",
     en: "This site does not knowingly collect information from children under 13. This policy may be updated over time to reflect new security standards and technology.",
@@ -63,8 +72,11 @@ export default function PrivacyPolicyContent() {
           </span>
         </h1>
         <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          {T.updatedPrefix[locale]} <span className="font-semibold text-slate-800 dark:text-slate-200">{LAST_UPDATED}</span>.{" "}
-          {T.heroSubtitle[locale]}
+          {T.updatedPrefix[locale]}{" "}
+          <span className="font-semibold text-slate-800 dark:text-slate-200">
+            {LAST_UPDATED}
+          </span>
+          . {T.heroSubtitle[locale]}
         </p>
       </div>
 
@@ -125,7 +137,8 @@ export default function PrivacyPolicyContent() {
                 className="font-semibold text-primary hover:underline dark:text-blue-400"
               >
                 {T.s3LinkLabel[locale]}
-              </a>.
+              </a>
+              .
             </p>
             <p>{T.s3Para2[locale]}</p>
           </div>

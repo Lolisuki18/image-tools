@@ -68,15 +68,18 @@ export default function PdfMergeTool() {
             <span className="text-sm text-slate-600">
               {locale === "en" ? (
                 <>
-                  <span className="font-semibold text-slate-800">{stats.totalPages}</span> pages from{" "}
-                  <span className="font-semibold text-slate-800">{sourceFileCount}</span> file
+                  <span className="font-semibold text-slate-800">{stats.totalPages}</span>{" "}
+                  pages from{" "}
+                  <span className="font-semibold text-slate-800">{sourceFileCount}</span>{" "}
+                  file
                   {sourceFileCount === 1 ? "" : "s"} ({formatBytes(stats.totalSizeBytes)})
                 </>
               ) : (
                 <>
-                  <span className="font-semibold text-slate-800">{stats.totalPages}</span> trang từ{" "}
-                  <span className="font-semibold text-slate-800">{sourceFileCount}</span> file (
-                  {formatBytes(stats.totalSizeBytes)})
+                  <span className="font-semibold text-slate-800">{stats.totalPages}</span>{" "}
+                  trang từ{" "}
+                  <span className="font-semibold text-slate-800">{sourceFileCount}</span>{" "}
+                  file ({formatBytes(stats.totalSizeBytes)})
                 </>
               )}
             </span>

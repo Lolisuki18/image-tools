@@ -13,7 +13,8 @@ const PDF_ACCEPTED_LABEL = "PDF";
 
 export default function PdfToMarkdownTool() {
   const locale = useLocale();
-  const { fileName, markdown, status, errorMessage, loadFile, reset } = usePdfToMarkdown();
+  const { fileName, markdown, status, errorMessage, loadFile, reset } =
+    usePdfToMarkdown();
   const { copiedValue, copy } = useCopyToClipboard();
 
   const handleDownload = async () => {
@@ -60,7 +61,10 @@ export default function PdfToMarkdownTool() {
       {fileName && status !== "loading" && (
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-600" title={fileName}>
+            <span
+              className="min-w-0 flex-1 truncate text-sm text-slate-600"
+              title={fileName}
+            >
               {fileName}
             </span>
             <Button variant="ghost" size="sm" onClick={reset}>
@@ -75,7 +79,12 @@ export default function PdfToMarkdownTool() {
                   {locale === "en" ? "Result (Markdown):" : "Kết quả (Markdown):"}
                 </p>
                 <div className="flex gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => copy(markdown)} disabled={!markdown}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => copy(markdown)}
+                    disabled={!markdown}
+                  >
                     {copiedValue === markdown ? <Check size={13} /> : <Copy size={13} />}
                     {copiedValue === markdown
                       ? locale === "en"
@@ -85,7 +94,12 @@ export default function PdfToMarkdownTool() {
                         ? "Copy"
                         : "Sao chép"}
                   </Button>
-                  <Button variant="primary" size="sm" onClick={handleDownload} disabled={!markdown}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleDownload}
+                    disabled={!markdown}
+                  >
                     <Download size={13} />
                     .md
                   </Button>
@@ -95,7 +109,9 @@ export default function PdfToMarkdownTool() {
                 readOnly
                 value={
                   markdown ||
-                  (locale === "en" ? "(No text extracted from this PDF)" : "(Không trích xuất được văn bản nào)")
+                  (locale === "en"
+                    ? "(No text extracted from this PDF)"
+                    : "(Không trích xuất được văn bản nào)")
                 }
                 rows={16}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700 focus:outline-none"

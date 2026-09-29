@@ -84,7 +84,9 @@ export default function PdfToImagesTool() {
                 disabled={exportState === "exporting"}
                 onClick={() => setExportFormat("jpeg")}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                  exportFormat === "jpeg" ? "bg-white text-primary shadow-sm" : "text-slate-500"
+                  exportFormat === "jpeg"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-slate-500"
                 }`}
               >
                 JPG
@@ -94,7 +96,9 @@ export default function PdfToImagesTool() {
                 disabled={exportState === "exporting"}
                 onClick={() => setExportFormat("png")}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                  exportFormat === "png" ? "bg-white text-primary shadow-sm" : "text-slate-500"
+                  exportFormat === "png"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-slate-500"
                 }`}
               >
                 PNG
@@ -111,7 +115,12 @@ export default function PdfToImagesTool() {
               {locale === "en" ? "Clear all" : "Xóa tất cả"}
             </Button>
 
-            <Button variant="primary" size="md" disabled={!canExport} onClick={exportAndDownload}>
+            <Button
+              variant="primary"
+              size="md"
+              disabled={!canExport}
+              onClick={exportAndDownload}
+            >
               {exportState === "exporting" ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
@@ -125,7 +134,9 @@ export default function PdfToImagesTool() {
             <ProgressBar value={(stats.readyPages / stats.totalPages) * 100} />
           )}
           {exportProgress && (
-            <ProgressBar value={(exportProgress.processed / exportProgress.total) * 100} />
+            <ProgressBar
+              value={(exportProgress.processed / exportProgress.total) * 100}
+            />
           )}
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -140,7 +151,13 @@ export default function PdfToImagesTool() {
           </div>
 
           <FloatingQueuePanel
-            total={exportProgress ? exportProgress.total : stats.processing ? stats.totalPages : 0}
+            total={
+              exportProgress
+                ? exportProgress.total
+                : stats.processing
+                  ? stats.totalPages
+                  : 0
+            }
             done={exportProgress ? exportProgress.processed : stats.readyPages}
             processing={exportProgress ? exportState === "exporting" : stats.processing}
             itemLabel={locale === "en" ? "pages" : "trang"}

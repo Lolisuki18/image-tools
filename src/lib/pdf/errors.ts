@@ -1,7 +1,10 @@
 import type { Locale } from "@/hooks/useLocale";
 
 export class EncryptedPdfError extends Error {
-  constructor(public fileName: string, locale: Locale = "vi") {
+  constructor(
+    public fileName: string,
+    locale: Locale = "vi"
+  ) {
     super(
       locale === "en"
         ? `File "${fileName}" is password-protected and can't be processed.`

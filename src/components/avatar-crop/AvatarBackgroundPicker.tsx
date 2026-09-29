@@ -66,7 +66,9 @@ export default function AvatarBackgroundPicker({
           disabled={disabled}
           className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
         />
-        {locale === "en" ? "Add a white border around the image" : "Thêm viền trắng quanh ảnh"}
+        {locale === "en"
+          ? "Add a white border around the image"
+          : "Thêm viền trắng quanh ảnh"}
       </label>
     </div>
   );
