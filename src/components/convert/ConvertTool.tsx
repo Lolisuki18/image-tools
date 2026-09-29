@@ -19,9 +19,6 @@ import type { ImageFormat } from "./types";
 
 const RECONVERT_DEBOUNCE_MS = 450;
 
-// Nguồn cho phép rộng hơn định dạng đích: trình duyệt giải mã (decode) được
-// nhiều định dạng hơn là mã hóa (encode) được, nên có thể nhận thêm AVIF,
-// GIF (chỉ lấy khung hình đầu), BMP làm ảnh đầu vào rồi xuất ra JPG/PNG/WebP.
 const SOURCE_ACCEPTED_TYPES = [
   "image/jpeg",
   "image/png",
@@ -29,8 +26,6 @@ const SOURCE_ACCEPTED_TYPES = [
   "image/avif",
   "image/gif",
   "image/bmp",
-  // Some browser/OS combinations report this non-standard alias for .bmp
-  // instead of the standard "image/bmp".
   "image/x-ms-bmp",
 ];
 const SOURCE_ACCEPTED_LABEL = "JPG, PNG, WebP, AVIF, GIF, BMP";
@@ -39,15 +34,8 @@ export default function ConvertTool() {
   const locale = useLocale();
   const [targetFormat, setTargetFormat] = useState<ImageFormat>("jpeg");
   const [quality, setQuality] = useState(90);
-  const {
-    items,
-    stats,
-    addFiles,
-    removeItem,
-    clearAll,
-    reconvertAll,
-    downloadAllAsZip,
-  } = useImageConverter();
+  const { items, stats, addFiles, removeItem, clearAll, reconvertAll, downloadAllAsZip } =
+    useImageConverter();
 
   const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(
     (files) => addFiles(files, targetFormat, quality)
@@ -89,7 +77,13 @@ export default function ConvertTool() {
         acceptedTypes={SOURCE_ACCEPTED_TYPES}
         acceptedLabel={SOURCE_ACCEPTED_LABEL}
       />
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       {items.length > 0 && (
         <>
@@ -106,7 +100,8 @@ export default function ConvertTool() {
             {stats.processing && (
               <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
                 <Loader2 size={15} className="animate-spin" />
-                {locale === "en" ? "Converting" : "Đang chuyển đổi"} ({doneCount}/{stats.total})...
+                {locale === "en" ? "Converting" : "Đang chuyển đổi"} ({doneCount}/
+                {stats.total})...
               </span>
             )}
 
@@ -125,9 +120,7 @@ export default function ConvertTool() {
           </div>
 
           {/* Progress */}
-          {stats.processing && (
-            <ProgressBar value={(doneCount / stats.total) * 100} />
-          )}
+          {stats.processing && <ProgressBar value={(doneCount / stats.total) * 100} />}
 
           {/* Done summary */}
           {!stats.processing && stats.total > 0 && (

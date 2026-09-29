@@ -59,7 +59,10 @@ export default function WatermarkPdfTool() {
       {fileName && status !== "loading" && (
         <>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-600" title={fileName}>
+            <span
+              className="min-w-0 flex-1 truncate text-sm text-slate-600"
+              title={fileName}
+            >
               {fileName}{" "}
               <span className="text-slate-400">
                 ({pageCount} {locale === "en" ? "pages" : "trang"})
@@ -86,7 +89,11 @@ export default function WatermarkPdfTool() {
             onClick={applyAndDownload}
             className="w-full justify-center gap-1.5"
           >
-            {status === "exporting" ? <Loader2 size={16} className="animate-spin" /> : <Stamp size={16} />}
+            {status === "exporting" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Stamp size={16} />
+            )}
             {locale === "en" ? "Apply watermark & download" : "Đóng dấu & tải PDF"}
           </Button>
         </>

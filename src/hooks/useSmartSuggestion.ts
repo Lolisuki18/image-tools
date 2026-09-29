@@ -16,11 +16,11 @@ export type SmartSuggestion = {
 };
 
 const HEAVY_FILE_SUGGESTION = { slug: "compress-image", reason: "heavy-file" as const };
-const SOLID_BACKGROUND_SUGGESTION = { slug: "remove-background", reason: "solid-background" as const };
+const SOLID_BACKGROUND_SUGGESTION = {
+  slug: "remove-background",
+  reason: "solid-background" as const,
+};
 
-/** Phân tích ảnh vừa upload (dùng chung bởi mọi tool) và gợi ý 1 tool khác phù
- * hợp hơn, kèm cơ chế điều hướng + bàn giao file để tool đích không cần upload
- * lại. Không chặn/thay đổi hành vi upload gốc của tool đang gọi. */
 export function useSmartSuggestion(onFilesSelected: (files: File[]) => void) {
   const router = useRouter();
   const pathname = usePathname();
@@ -37,7 +37,6 @@ export function useSmartSuggestion(onFilesSelected: (files: File[]) => void) {
 
       const requestId = ++requestIdRef.current;
       void analyzeUpload(file).then(({ isHeavy, hasSolidBackground }) => {
-        // Bỏ kết quả nếu đã có lượt upload mới hơn chạy analyze song song.
         if (requestId !== requestIdRef.current) return;
 
         const candidate = isHeavy
@@ -47,21 +46,28 @@ export function useSmartSuggestion(onFilesSelected: (files: File[]) => void) {
             : null;
         if (!candidate) return;
 
-        // Không gợi ý tool mà người dùng đang đứng ngay tại đó.
         if (pathname === `/${candidate.slug}`) return;
 
         const tool = tools.find((t) => t.slug === candidate.slug);
         if (!tool) return;
 
-        setSuggestion({ toolSlug: tool.slug, toolName: tool.name, reason: candidate.reason, file });
+        setSuggestion({
+          toolSlug: tool.slug,
+          toolName: tool.name,
+          reason: candidate.reason,
+          file,
+        });
       });
     },
-    [onFilesSelected, pathname],
+    [onFilesSelected, pathname]
   );
 
   const accept = useCallback(() => {
     if (!suggestion) return;
-    setPendingHandoff({ files: [suggestion.file], suggestedToolSlug: suggestion.toolSlug });
+    setPendingHandoff({
+      files: [suggestion.file],
+      suggestedToolSlug: suggestion.toolSlug,
+    });
     setSuggestion(null);
     router.push(`/${suggestion.toolSlug}`);
   }, [suggestion, router]);

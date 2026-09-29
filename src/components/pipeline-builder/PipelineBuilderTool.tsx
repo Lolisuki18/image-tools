@@ -14,9 +14,6 @@ function createInstanceId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/** Quy trình ảnh — MVP node-based pipeline builder (Phase 15.2). Chuỗi luôn
- * tuyến tính, 1 ảnh nguồn duy nhất tại 1 thời điểm — không hỗ trợ lưu nhiều
- * quy trình đặt tên hay xử lý hàng loạt ảnh, đúng phạm vi MVP đã chốt. */
 export default function PipelineBuilderTool() {
   const locale = useLocale();
   const [sourceFile, setSourceFile] = useState<File | null>(null);
@@ -25,13 +22,11 @@ export default function PipelineBuilderTool() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { run, statuses, isRunning, errorMessage } = usePipelineRunner();
 
-  // Dọn object URL còn sót lại khi component unmount hẳn (đổi ảnh/reset đã
-  // tự revoke URL cũ ngay tại chỗ, xem handleSelectFile/handleReset).
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi unmount, không phải mỗi lần previewUrl đổi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleSelectFile(files: File[]) {
@@ -57,9 +52,14 @@ export default function PipelineBuilderTool() {
     setSelectedId(instance.instanceId);
   }
 
-  function handleChangeConfig(instanceId: string, config: AnyPipelineNodeInstance["config"]) {
+  function handleChangeConfig(
+    instanceId: string,
+    config: AnyPipelineNodeInstance["config"]
+  ) {
     setOrder((prev) =>
-      prev.map((n) => (n.instanceId === instanceId ? ({ ...n, config } as AnyPipelineNodeInstance) : n))
+      prev.map((n) =>
+        n.instanceId === instanceId ? ({ ...n, config } as AnyPipelineNodeInstance) : n
+      )
     );
   }
 
@@ -86,12 +86,20 @@ export default function PipelineBuilderTool() {
     <div className="space-y-5">
       <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111726]">
         {previewUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- ảnh nguồn từ blob URL cục bộ, không cần tối ưu next/image
-          <img src={previewUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={previewUrl}
+            alt=""
+            className="h-12 w-12 shrink-0 rounded-lg object-cover"
+          />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{sourceFile.name}</p>
-          <p className="text-xs text-slate-400">{(sourceFile.size / 1024).toFixed(0)} KB</p>
+          <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+            {sourceFile.name}
+          </p>
+          <p className="text-xs text-slate-400">
+            {(sourceFile.size / 1024).toFixed(0)} KB
+          </p>
         </div>
         <button
           type="button"
@@ -139,7 +147,11 @@ export default function PipelineBuilderTool() {
 
         <div className="space-y-4">
           <NodePalette onAdd={handleAddNode} />
-          <NodeConfigPanel instance={selectedInstance} onChange={handleChangeConfig} onRemove={handleRemoveNode} />
+          <NodeConfigPanel
+            instance={selectedInstance}
+            onChange={handleChangeConfig}
+            onRemove={handleRemoveNode}
+          />
         </div>
       </div>
     </div>

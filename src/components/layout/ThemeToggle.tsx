@@ -4,9 +4,6 @@ import { useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 import Tooltip from "@/components/ui/Tooltip";
 
-// Store dùng chung cho MỌI instance của ThemeToggle (Header render cả bản
-// desktop lẫn mobile cùng lúc) — bấm 1 nút phải đồng bộ icon ở nút còn lại
-// ngay lập tức, không chỉ tự cập nhật state cục bộ của riêng nó.
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
@@ -19,9 +16,6 @@ function getSnapshot() {
   return document.documentElement.classList.contains("dark");
 }
 
-// Khớp với inline script trong layout.tsx: SSR luôn coi như light để tránh
-// hydration mismatch, script đó sẽ tự thêm class "dark" trước khi paint nếu
-// cần — useSyncExternalStore tự động re-sync lại đúng giá trị ngay sau đó.
 function getServerSnapshot() {
   return false;
 }
@@ -44,9 +38,15 @@ export default function ThemeToggle() {
         aria-label={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
       >
         {isDark ? (
-          <Sun size={17} className="text-amber-400 transition-transform duration-300 group-hover:rotate-45" />
+          <Sun
+            size={17}
+            className="text-amber-400 transition-transform duration-300 group-hover:rotate-45"
+          />
         ) : (
-          <Moon size={17} className="text-slate-600 transition-transform duration-300 group-hover:-rotate-12 dark:text-slate-300" />
+          <Moon
+            size={17}
+            className="text-slate-600 transition-transform duration-300 group-hover:-rotate-12 dark:text-slate-300"
+          />
         )}
       </button>
     </Tooltip>

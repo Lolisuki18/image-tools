@@ -5,10 +5,6 @@ import { closeDrawable, getDrawableSize, loadDrawable } from "@/lib/imageLoader"
 import { useLocale } from "@/hooks/useLocale";
 import type { OcrLang, OcrStatus } from "./types";
 
-// Type tối giản, tự khai báo — cố tình KHÔNG import type từ "tesseract.js"
-// (kể cả type-only) để không có bất kỳ tham chiếu tĩnh nào tới package này
-// ngoài dynamic import() bên trong getWorker(). Xem next.config.ts để biết
-// thêm về rủi ro build liên quan tới package này.
 type OcrWorker = {
   recognize: (image: HTMLCanvasElement) => Promise<{ data: { text: string } }>;
   terminate: () => Promise<unknown>;
@@ -30,8 +26,6 @@ const STATUS_LABEL_EN: Record<string, string> = {
   "recognizing text": "Recognizing text...",
 };
 
-// URL tuyệt đối (không phải relative path) — tránh Next.js resolve sai
-// đường dẫn khi tool được truy cập từ ngữ cảnh route khác nhau.
 function tesseractAssetUrl(path: string) {
   return `${window.location.origin}/tesseract/${path}`;
 }
@@ -45,39 +39,36 @@ export function useOcr() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const workerRef = useRef<{ worker: OcrWorker; lang: OcrLang } | null>(null);
-  // Chặn kết quả cũ ghi đè nếu người dùng tải ảnh mới trong lúc ảnh trước
-  // đang được quét.
+
   const tokenRef = useRef(0);
 
-  const getWorker = useCallback(async (lang: OcrLang) => {
-    if (workerRef.current && workerRef.current.lang === lang) {
-      return workerRef.current.worker;
-    }
+  const getWorker = useCallback(
+    async (lang: OcrLang) => {
+      if (workerRef.current && workerRef.current.lang === lang) {
+        return workerRef.current.worker;
+      }
+      if (workerRef.current) {
+        await workerRef.current.worker.terminate();
+        workerRef.current = null;
+      }
 
-    // Đổi ngôn ngữ (hoặc lần gọi đầu tiên) → dọn worker cũ trước khi tạo
-    // worker mới. Worker WASM (đặc biệt bản nạp cả 2 ngôn ngữ) có thể tốn
-    // 100-200MB RAM, nên không để nhiều worker tồn tại song song nếu người
-    // dùng đổi ngôn ngữ liên tục.
-    if (workerRef.current) {
-      await workerRef.current.worker.terminate();
-      workerRef.current = null;
-    }
+      const { createWorker } = await import("tesseract.js");
+      const worker = (await createWorker(lang, undefined, {
+        workerPath: tesseractAssetUrl("worker.min.js"),
+        corePath: tesseractAssetUrl("core"),
+        langPath: tesseractAssetUrl("lang-data"),
+        logger: (log: ProgressLog) => {
+          setProgress(Math.round(log.progress * 100));
+          const statusLabel = locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL_VI;
+          setProgressLabel(statusLabel[log.status] ?? log.status);
+        },
+      })) as unknown as OcrWorker;
 
-    const { createWorker } = await import("tesseract.js");
-    const worker = (await createWorker(lang, undefined, {
-      workerPath: tesseractAssetUrl("worker.min.js"),
-      corePath: tesseractAssetUrl("core"),
-      langPath: tesseractAssetUrl("lang-data"),
-      logger: (log: ProgressLog) => {
-        setProgress(Math.round(log.progress * 100));
-        const statusLabel = locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL_VI;
-        setProgressLabel(statusLabel[log.status] ?? log.status);
-      },
-    })) as unknown as OcrWorker;
-
-    workerRef.current = { worker, lang };
-    return worker;
-  }, [locale]);
+      workerRef.current = { worker, lang };
+      return worker;
+    },
+    [locale]
+  );
 
   const recognize = useCallback(
     async (file: File, lang: OcrLang) => {
@@ -105,9 +96,6 @@ export function useOcr() {
               : "Trình duyệt không hỗ trợ xử lý ảnh này (có thể ảnh quá lớn)"
           );
         }
-        // Chuyển xám + tăng tương phản trước khi OCR — tesseract.js khá nhạy
-        // với chất lượng ảnh đầu vào, bước này cải thiện độ chính xác với
-        // ảnh mờ/độ phân giải thấp mà không cần thêm dependency.
         ctx.filter = "grayscale(1) contrast(1.4) brightness(1.05)";
         ctx.drawImage(drawable, 0, 0);
         closeDrawable(drawable);

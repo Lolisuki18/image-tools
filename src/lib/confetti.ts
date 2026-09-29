@@ -15,8 +15,6 @@ const PARTICLE_COUNT = 24;
 const GRAVITY = 0.12;
 const DURATION_MS = 900;
 
-/** Bắn một chùm pháo hoa siêu nhẹ từ một điểm gốc (vd. vị trí con trỏ khi bấm
- * nút tải về) — canvas tạm dựng/xóa động, không phụ thuộc thư viện ngoài. */
 export function burstConfetti(originX: number, originY: number) {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

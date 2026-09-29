@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2, Columns2, Copy, Check, ExternalLink } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  Trash2,
+  TriangleAlert,
+  CheckCircle2,
+  Columns2,
+  Copy,
+  Check,
+  ExternalLink,
+} from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -34,10 +44,6 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
       ? Math.max(0, Math.round((1 - item.compressedSize / item.originalSize) * 100))
       : null;
 
-  // Show checkerboard for files that are (or were originally) PNG with transparency.
-  // - Before compression: base it on the original file MIME type.
-  // - After compression with WebP toggle: outputFileName ends in .webp → NOT PNG.
-  // - After compression without toggle: outputFileName ends in .png → still PNG.
   const isPNG = (() => {
     if (item.outputFileName) {
       return item.outputFileName.endsWith(".png");
@@ -74,7 +80,9 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
           <img
             src={item.previewUrl}
             alt={item.file.name}
-            onContextMenu={item.status === "done" && item.compressedUrl ? contextMenu.open : undefined}
+            onContextMenu={
+              item.status === "done" && item.compressedUrl ? contextMenu.open : undefined
+            }
             className="h-full w-full object-cover"
           />
           {item.status === "processing" && (
@@ -108,7 +116,9 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
                 <Badge variant="success">-{reduction}%</Badge>
               )}
               {reduction === 0 && (
-                <Badge variant="default">{locale === "en" ? "No change" : "Không thay đổi"}</Badge>
+                <Badge variant="default">
+                  {locale === "en" ? "No change" : "Không thay đổi"}
+                </Badge>
               )}
             </>
           )}
@@ -123,7 +133,8 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
           {item.status === "error" && (
             <span className="flex items-center gap-1 text-xs text-red-500">
               <TriangleAlert size={11} />
-              {item.errorMessage ?? (locale === "en" ? "Compression error" : "Lỗi khi nén")}
+              {item.errorMessage ??
+                (locale === "en" ? "Compression error" : "Lỗi khi nén")}
             </span>
           )}
         </div>
@@ -133,13 +144,17 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
       <div className="flex shrink-0 items-center gap-1.5">
         {item.status === "done" && item.compressedUrl && (
           <>
-            <Tooltip label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}>
+            <Tooltip
+              label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}
+            >
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={() => setShowCompare(true)}
-                aria-label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}
+                aria-label={
+                  locale === "en" ? "Compare before/after" : "So sánh trước/sau"
+                }
               >
                 <Columns2 size={14} />
               </Button>
@@ -147,24 +162,38 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
             <Tooltip
               label={
                 copied
-                  ? locale === "en" ? "Copied" : "Đã sao chép"
-                  : locale === "en" ? "Copy image" : "Sao chép ảnh"
+                  ? locale === "en"
+                    ? "Copied"
+                    : "Đã sao chép"
+                  : locale === "en"
+                    ? "Copy image"
+                    : "Sao chép ảnh"
               }
             >
               <Button
                 variant="ghost"
                 size="sm"
-                className="!px-1.5"
+                className="px-1.5!"
                 onClick={handleCopy}
-                aria-label={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào clipboard"}
+                aria-label={
+                  locale === "en"
+                    ? "Copy image to clipboard"
+                    : "Sao chép ảnh vào clipboard"
+                }
               >
-                {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                {copied ? (
+                  <Check size={14} className="text-emerald-600" />
+                ) : (
+                  <Copy size={14} />
+                )}
               </Button>
             </Tooltip>
             <button
               type="button"
-              onClick={() => saveBlob(item.compressedBlob!, item.outputFileName ?? item.file.name)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+              onClick={() =>
+                saveBlob(item.compressedBlob!, item.outputFileName ?? item.file.name)
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
               {locale === "en" ? "Download" : "Tải về"}
@@ -199,15 +228,26 @@ export default function ImagePreviewCard({ item, onRemove }: ImagePreviewCardPro
             {
               label: locale === "en" ? "Download" : "Tải về",
               icon: Download,
-              onClick: () => saveBlob(item.compressedBlob!, item.outputFileName ?? item.file.name),
+              onClick: () =>
+                saveBlob(item.compressedBlob!, item.outputFileName ?? item.file.name),
             },
-            { label: locale === "en" ? "Copy image" : "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            {
+              label: locale === "en" ? "Copy image" : "Sao chép ảnh",
+              icon: Copy,
+              onClick: handleCopy,
+            },
             {
               label: locale === "en" ? "Open in new tab" : "Mở trong tab mới",
               icon: ExternalLink,
-              onClick: () => window.open(item.compressedUrl, "_blank", "noopener,noreferrer"),
+              onClick: () =>
+                window.open(item.compressedUrl, "_blank", "noopener,noreferrer"),
             },
-            { label: locale === "en" ? "Remove" : "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+            {
+              label: locale === "en" ? "Remove" : "Xóa",
+              icon: Trash2,
+              onClick: requestRemove,
+              danger: true,
+            },
           ]}
         />
       )}

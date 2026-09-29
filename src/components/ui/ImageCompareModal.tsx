@@ -11,9 +11,6 @@ type ImageCompareModalProps = {
   onClose: () => void;
 };
 
-/** Modal xem trước Before/After với thanh trượt ngang — kéo để lộ dần ảnh
- * "before" (clip-path) chồng lên ảnh "after" nằm dưới cùng kích thước, tránh
- * hack đo width thủ công. */
 export default function ImageCompareModal({
   beforeUrl,
   afterUrl,
@@ -107,7 +104,10 @@ export default function ImageCompareModal({
             {afterLabel}
           </span>
 
-          <div className="absolute inset-y-0 z-10 w-0.5 bg-white/90" style={{ left: `${percent}%` }}>
+          <div
+            className="absolute inset-y-0 z-10 w-0.5 bg-white/90"
+            style={{ left: `${percent}%` }}
+          >
             <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-slate-700 shadow-lg">
               <MoveHorizontal size={16} />
             </div>

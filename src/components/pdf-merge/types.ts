@@ -15,10 +15,8 @@ export type PdfPageItem = {
   id: string;
   sourceId: string;
   sourceFileName: string;
-  sourcePageIndex: number; // 0-based, into the source file — never changes
-  /** The page's own intrinsic rotation, captured once at render time. */
+  sourcePageIndex: number;
   originalRotation: PdfRotation;
-  /** User-chosen rotation ADDED on top of originalRotation (0/90/180/270). */
   rotation: PdfRotation;
   status: PdfPageStatus;
   thumbnailUrl?: string;

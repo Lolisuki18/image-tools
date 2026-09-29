@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, Loader2, RefreshCw, Sparkles, TriangleAlert, Info } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  TriangleAlert,
+  Info,
+} from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import BeforeAfterSlider from "@/components/ui/BeforeAfterSlider";
@@ -98,8 +105,15 @@ export default function UpscaleImageTool() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
-        <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-600 dark:text-slate-300">{file.name}</p>
-        <Button variant="ghost" size="sm" onClick={reset} disabled={status === "processing"}>
+        <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-600 dark:text-slate-300">
+          {file.name}
+        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={reset}
+          disabled={status === "processing"}
+        >
           <RefreshCw size={14} />
           {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
         </Button>
@@ -115,8 +129,8 @@ export default function UpscaleImageTool() {
           </div>
           <p className="pl-[23px] text-blue-700/80 dark:text-blue-300/70">
             {locale === "en"
-              ? "Note: since the preview below is scaled to fit your screen, the result will look sharper rather than visibly \"bigger\" — the downloaded file is the one with 4× more actual pixels."
-              : "Lưu ý: ảnh xem thử bên dưới bị co vừa màn hình nên sẽ trông \"nét hơn\" chứ không thấy \"to ra\" ngay — file tải về mới thực sự có độ phân giải gấp 4 lần."}
+              ? 'Note: since the preview below is scaled to fit your screen, the result will look sharper rather than visibly "bigger" — the downloaded file is the one with 4× more actual pixels.'
+              : 'Lưu ý: ảnh xem thử bên dưới bị co vừa màn hình nên sẽ trông "nét hơn" chứ không thấy "to ra" ngay — file tải về mới thực sự có độ phân giải gấp 4 lần.'}
           </p>
         </div>
       )}
@@ -140,8 +154,11 @@ export default function UpscaleImageTool() {
         <div className="space-y-1 rounded-xl bg-emerald-50 px-4 py-3 text-xs text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
           <p className="font-semibold">
             {locale === "en" ? "Actual file resolution: " : "Độ phân giải file thật: "}
-            {result.inputWidth}×{result.inputHeight} → {result.outputWidth}×{result.outputHeight}{" "}
-            {locale === "en" ? "pixels (4×, not just visually sharper)" : "pixel (gấp 4 lần, không chỉ nét hơn trên màn hình)"}
+            {result.inputWidth}×{result.inputHeight} → {result.outputWidth}×
+            {result.outputHeight}{" "}
+            {locale === "en"
+              ? "pixels (4×, not just visually sharper)"
+              : "pixel (gấp 4 lần, không chỉ nét hơn trên màn hình)"}
           </p>
           {result.wasDownscaled && (
             <p>
@@ -178,7 +195,9 @@ export default function UpscaleImageTool() {
               ) : (
                 <>
                   <Sparkles size={16} />
-                  {locale === "en" ? "Sharpen & upscale 4× with AI" : "Làm nét & tăng 4 lần độ phân giải"}
+                  {locale === "en"
+                    ? "Sharpen & upscale 4× with AI"
+                    : "Làm nét & tăng 4 lần độ phân giải"}
                 </>
               )}
             </Button>
@@ -194,11 +213,15 @@ export default function UpscaleImageTool() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
-              <span className="font-medium text-slate-800 dark:text-slate-200">{formatBytes(result.blob.size)}</span>
+              <span className="font-medium text-slate-800 dark:text-slate-200">
+                {formatBytes(result.blob.size)}
+              </span>
             </p>
             <button
               type="button"
-              onClick={() => saveBlob(result.blob, withSuffix(file.name, "-4x", outputExt))}
+              onClick={() =>
+                saveBlob(result.blob, withSuffix(file.name, "-4x", outputExt))
+              }
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />

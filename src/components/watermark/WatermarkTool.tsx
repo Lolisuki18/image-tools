@@ -30,17 +30,17 @@ export default function WatermarkTool() {
   const locale = useLocale();
   const [config, setConfig] = useState<WatermarkConfig>(DEFAULT_CONFIG);
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  // Lưu kèm file đã decode để suy ra logoDrawable hợp lệ — tránh setState(null)
-  // đồng bộ ngay trong effect khi logoFile đổi (chỉ setState bên trong .then()).
-  const [loadedLogo, setLoadedLogo] = useState<{ file: File; drawable: Drawable } | null>(null);
-  const logoDrawable = logoFile && loadedLogo?.file === logoFile ? loadedLogo.drawable : null;
+
+  const [loadedLogo, setLoadedLogo] = useState<{ file: File; drawable: Drawable } | null>(
+    null
+  );
+  const logoDrawable =
+    logoFile && loadedLogo?.file === logoFile ? loadedLogo.drawable : null;
   const { items, stats, addFiles, applyToAll, removeItem, clearAll, downloadAllAsZip } =
     useWatermarker();
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(addFiles);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(addFiles);
 
-  // Không bao giờ chủ động close() logo — nó được nhiều lệnh gọi
-  // compositeWatermarkToBlob đồng thời + live preview dùng chung, chỉ thay
-  // thế bằng bản mới khi logoFile đổi, bản cũ tự bị GC khi hết tham chiếu.
   useEffect(() => {
     if (!logoFile) return;
     let cancelled = false;
@@ -75,7 +75,13 @@ export default function WatermarkTool() {
   return (
     <div className="space-y-5">
       <UploadZone onFilesSelected={handleFilesSelected} />
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       {items.length > 0 && (
         <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
@@ -100,7 +106,8 @@ export default function WatermarkTool() {
                 {stats.processing ? (
                   <>
                     <Loader2 size={15} className="animate-spin" />
-                    {locale === "en" ? "Applying" : "Đang áp dụng"} ({stats.done}/{stats.total})...
+                    {locale === "en" ? "Applying" : "Đang áp dụng"} ({stats.done}/
+                    {stats.total})...
                   </>
                 ) : (
                   <>
@@ -138,7 +145,11 @@ export default function WatermarkTool() {
               <p className="text-sm font-semibold text-slate-700">
                 {locale === "en" ? "Preview" : "Xem trước"}
               </p>
-              <WatermarkLivePreview item={items[0]} config={config} logoDrawable={logoDrawable} />
+              <WatermarkLivePreview
+                item={items[0]}
+                config={config}
+                logoDrawable={logoDrawable}
+              />
             </div>
           </div>
         </div>

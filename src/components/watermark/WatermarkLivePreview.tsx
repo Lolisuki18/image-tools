@@ -5,8 +5,6 @@ import { paintWatermark, type WatermarkConfig } from "@/lib/imageCanvas";
 import type { Drawable } from "@/lib/imageLoader";
 import type { WatermarkItem } from "./types";
 
-// Canvas hiển thị không cần khớp độ phân giải xuất file thật vì đây chỉ để
-// xem trước — giới hạn cạnh dài để redraw luôn mượt khi kéo slider.
 const PREVIEW_MAX_DIMENSION = 800;
 
 type WatermarkLivePreviewProps = {
@@ -15,18 +13,17 @@ type WatermarkLivePreviewProps = {
   logoDrawable: Drawable | null;
 };
 
-export default function WatermarkLivePreview({ item, config, logoDrawable }: WatermarkLivePreviewProps) {
+export default function WatermarkLivePreview({
+  item,
+  config,
+  logoDrawable,
+}: WatermarkLivePreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // Lưu kèm url đã decode để suy ra baseImg hợp lệ — tránh phải setState(null)
-  // đồng bộ ngay trong effect khi previewUrl đổi (chỉ setState bên trong
-  // callback onload, không phải ở thân effect).
-  const [loadedBase, setLoadedBase] = useState<{ url: string; img: HTMLImageElement } | null>(
-    null
-  );
+  const [loadedBase, setLoadedBase] = useState<{
+    url: string;
+    img: HTMLImageElement;
+  } | null>(null);
   const baseImg = loadedBase?.url === item.previewUrl ? loadedBase.img : null;
-
-  // Decode ảnh nền 1 lần mỗi khi ảnh đại diện đổi — không đụng tới pipeline
-  // xử lý thật (compositeWatermarkToBlob chỉ chạy khi bấm "Áp dụng").
   useEffect(() => {
     let cancelled = false;
     const img = new Image();
@@ -39,7 +36,6 @@ export default function WatermarkLivePreview({ item, config, logoDrawable }: Wat
     };
   }, [item.previewUrl]);
 
-  // Vẽ lại canvas mỗi khi ảnh nền/cấu hình/logo đổi — đồng bộ, rẻ, chỉ 1 ảnh.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !baseImg) return;
@@ -64,8 +60,6 @@ export default function WatermarkLivePreview({ item, config, logoDrawable }: Wat
     };
 
     if (config.mode === "text") {
-      // Tránh FOUC: nếu font custom chưa nạp xong, Canvas sẽ vẽ tạm bằng font
-      // hệ thống — chờ document.fonts.ready để preview khớp với bản xuất thật.
       document.fonts.ready.then(draw);
     } else {
       draw();

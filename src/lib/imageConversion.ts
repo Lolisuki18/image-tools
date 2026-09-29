@@ -24,11 +24,7 @@ export async function convertImageToFormat(
 ): Promise<Blob> {
   throwIfAborted(signal);
   const drawable = await loadDrawable(file);
-  // The canvas API itself has no cancellation hook (toBlob can't be
-  // interrupted once started), so this can't stop work already in the
-  // encode step — but it does skip the draw/encode work entirely when the
-  // caller has already moved on (removed the item, or superseded it with a
-  // newer request), which is the common case for an impatient click.
+
   if (signal?.aborted) {
     if (isImageBitmap(drawable)) drawable.close();
     throw new DOMException("Aborted", "AbortError");
@@ -50,8 +46,6 @@ export async function convertImageToFormat(
   }
 
   if (targetFormat === "jpeg") {
-    // JPEG has no alpha channel — flatten transparency to white first,
-    // otherwise transparent pixels render black.
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
@@ -69,7 +63,11 @@ export async function convertImageToFormat(
           resolve(blob);
         } else {
           reject(
-            new Error(locale === "en" ? "Couldn't convert this image" : "Không thể chuyển đổi ảnh này")
+            new Error(
+              locale === "en"
+                ? "Couldn't convert this image"
+                : "Không thể chuyển đổi ảnh này"
+            )
           );
         }
       },

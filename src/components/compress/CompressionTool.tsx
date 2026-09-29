@@ -38,9 +38,6 @@ export default function CompressionTool() {
     (files) => addFiles(files, quality, convertToWebP)
   );
 
-  // Bàn giao từ Smart Auto-Suggest (13.1) hoặc Command Palette (13.2) — chỉ
-  // tiêu thụ đúng 1 lần, consumePendingHandoff trả về null trong mọi trường
-  // hợp bình thường khác (vào thẳng trang, đã reload...).
   useEffect(() => {
     const handoff = consumePendingHandoff("compress-image");
     if (!handoff) return;
@@ -79,12 +76,25 @@ export default function CompressionTool() {
       recordImpact(stats.done, Math.max(0, stats.originalTotal - stats.compressedTotal));
     }
     wasProcessingRef.current = stats.processing;
-  }, [stats.processing, stats.done, overallReduction, stats.originalTotal, stats.compressedTotal, locale]);
+  }, [
+    stats.processing,
+    stats.done,
+    overallReduction,
+    stats.originalTotal,
+    stats.compressedTotal,
+    locale,
+  ]);
 
   return (
     <div className="space-y-5">
       <UploadZone onFilesSelected={handleFilesSelected} />
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       {items.length > 0 && (
         <>
@@ -101,7 +111,8 @@ export default function CompressionTool() {
             {stats.processing && (
               <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
                 <Loader2 size={15} className="animate-spin" />
-                {locale === "en" ? "Compressing" : "Đang nén"} ({doneCount}/{stats.total})...
+                {locale === "en" ? "Compressing" : "Đang nén"} ({doneCount}/{stats.total}
+                )...
               </span>
             )}
 
@@ -120,9 +131,7 @@ export default function CompressionTool() {
           </div>
 
           {/* Progress bar */}
-          {stats.processing && (
-            <ProgressBar value={(doneCount / stats.total) * 100} />
-          )}
+          {stats.processing && <ProgressBar value={(doneCount / stats.total) * 100} />}
 
           {/* Overall stats */}
           {!stats.processing && overallReduction !== null && (

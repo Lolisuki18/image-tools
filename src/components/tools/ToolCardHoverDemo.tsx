@@ -8,8 +8,6 @@ type Props = {
   className?: string;
 };
 
-// Map tĩnh giống hệt accentMap của ToolCard.tsx — tránh Tailwind JIT purge
-// class động (vd `border-${color}-400`).
 const ACCENT_BORDER: Record<string, string> = {
   indigo: "border-indigo-400/70",
   sky: "border-sky-400/70",
@@ -35,18 +33,19 @@ const ACCENT_BG: Record<string, string> = {
   slate: "bg-slate-400",
 };
 
-/** Mini-animation CSS thuần minh họa tính năng của tool khi hover Tool Card
- * (Phase 13.3). Tách riêng khỏi ToolCard.tsx (Server Component) — chỉ nhận
- * props string, không đụng tới giới hạn RSC (function props như `icon` từng
- * gây lỗi build "Functions cannot be passed directly to Client Components"). */
 export default function ToolCardHoverDemo({ kind, accentColor, className }: Props) {
   const border = ACCENT_BORDER[accentColor] ?? ACCENT_BORDER.indigo;
   const bg = ACCENT_BG[accentColor] ?? ACCENT_BG.indigo;
 
   return (
-    <span aria-hidden className={`pointer-events-none overflow-hidden ${className ?? ""}`}>
+    <span
+      aria-hidden
+      className={`pointer-events-none overflow-hidden ${className ?? ""}`}
+    >
       {kind === "shrink" && (
-        <span className={`hover-demo-shrink-box absolute bottom-4 right-4 h-8 w-8 rounded-md border-2 ${border}`} />
+        <span
+          className={`hover-demo-shrink-box absolute bottom-4 right-4 h-8 w-8 rounded-md border-2 ${border}`}
+        />
       )}
 
       {kind === "wipe-reveal" && (
@@ -56,9 +55,7 @@ export default function ToolCardHoverDemo({ kind, accentColor, className }: Prop
       )}
 
       {kind === "grid-split" && (
-        <span
-          className="hover-demo-grid absolute bottom-4 right-4 grid h-8 w-8 grid-cols-3 grid-rows-3 gap-0.5"
-        >
+        <span className="hover-demo-grid absolute bottom-4 right-4 grid h-8 w-8 grid-cols-3 grid-rows-3 gap-0.5">
           {Array.from({ length: 9 }).map((_, i) => (
             <span key={i} className={`rounded-[1.5px] ${bg}`} />
           ))}
@@ -67,8 +64,12 @@ export default function ToolCardHoverDemo({ kind, accentColor, className }: Prop
 
       {kind === "transform-cycle" && (
         <span className="absolute bottom-4 right-4 h-8 w-8">
-          <span className={`hover-demo-cycle-a absolute inset-0 rounded-md border-2 ${border}`} />
-          <span className={`hover-demo-cycle-b absolute inset-0 rounded-full border-2 ${border}`} />
+          <span
+            className={`hover-demo-cycle-a absolute inset-0 rounded-md border-2 ${border}`}
+          />
+          <span
+            className={`hover-demo-cycle-b absolute inset-0 rounded-full border-2 ${border}`}
+          />
         </span>
       )}
 

@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Eraser, Loader2, RefreshCw, TriangleAlert, Undo2, Redo2 } from "lucide-react";
+import {
+  Download,
+  Eraser,
+  Loader2,
+  RefreshCw,
+  TriangleAlert,
+  Undo2,
+  Redo2,
+} from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
@@ -34,31 +42,36 @@ function withSuffix(name: string, suffix: string, ext: string) {
   return `${base}${suffix}.${ext}`;
 }
 
-const INTENSITY_OPTIONS: { value: CensorIntensity; labelVi: string; labelEn: string }[] = [
-  { value: "light", labelVi: "Nhẹ", labelEn: "Light" },
-  { value: "medium", labelVi: "Vừa", labelEn: "Medium" },
-  { value: "strong", labelVi: "Mạnh", labelEn: "Strong" },
-];
+const INTENSITY_OPTIONS: { value: CensorIntensity; labelVi: string; labelEn: string }[] =
+  [
+    { value: "light", labelVi: "Nhẹ", labelEn: "Light" },
+    { value: "medium", labelVi: "Vừa", labelEn: "Medium" },
+    { value: "strong", labelVi: "Mạnh", labelEn: "Strong" },
+  ];
 
 export default function CensorBlurTool() {
   const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
-  const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
-  // Mỗi khung vẽ/xóa là 1 bước Undo — RectSelectOverlay chỉ commit rects khi
-  // kéo XONG (xem RectSelectOverlay.tsx: commitDraft), nên không có nguy cơ
-  // spam lịch sử theo từng pixel như lúc đang kéo.
+  const [previewSize, setPreviewSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+
   const rectsHistory = useUndoableState<RectPx[]>([]);
   const rects = rectsHistory.state;
   const setRects = rectsHistory.setState;
-  const [effect, setEffect] = useState<CensorEffect>({ kind: "blur", intensity: "medium" });
+  const [effect, setEffect] = useState<CensorEffect>({
+    kind: "blur",
+    intensity: "medium",
+  });
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resultBlob, setResultBlob] = useState<Blob | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // Chặn kết quả cũ ghi đè khi bấm nút xử lý nhiều lần liên tiếp.
+
   const exportTokenRef = useRef(0);
 
   useEffect(() => {
@@ -72,13 +85,7 @@ export default function CensorBlurTool() {
     };
   }, [resultUrl]);
 
-  // Decode ảnh nền 1 lần mỗi khi file đổi, tính kích thước preview (giới hạn
-  // cạnh dài để redraw luôn mượt, không cần bằng độ phân giải gốc — export
-  // thật decode riêng qua compositeCensorToBlob ở độ phân giải đầy đủ).
   useEffect(() => {
-    // reset() đã tự xóa baseImg/previewSize khi người dùng chọn ảnh khác —
-    // effect này chỉ cần decode khi có imgSrc mới, không cần setState ở
-    // nhánh rỗng (tránh cascading render bên trong effect).
     if (!imgSrc) return;
     let cancelled = false;
     const img = new Image();
@@ -101,8 +108,6 @@ export default function CensorBlurTool() {
     };
   }, [imgSrc]);
 
-  // Vẽ lại canvas mỗi khi ảnh nền/khung chọn/hiệu ứng đổi — rects đã ở đúng hệ
-  // tọa độ pixel nội bộ của canvas preview nên không cần quy đổi thêm ở đây.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !baseImg || !previewSize) return;
@@ -146,7 +151,8 @@ export default function CensorBlurTool() {
     [reset]
   );
 
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(handleRawFilesSelected);
 
   const handleExport = useCallback(async () => {
     if (!file || !baseImg || !previewSize || rects.length === 0) return;
@@ -221,7 +227,13 @@ export default function CensorBlurTool() {
 
   return (
     <div className="space-y-5">
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
@@ -259,10 +271,15 @@ export default function CensorBlurTool() {
 
       <div className="space-y-2">
         <p className="text-sm font-semibold text-slate-700">
-          {locale === "en" ? "Drag a rectangle over the area to censor" : "Kéo khung chữ nhật lên vùng cần che"}
+          {locale === "en"
+            ? "Drag a rectangle over the area to censor"
+            : "Kéo khung chữ nhật lên vùng cần che"}
         </p>
         <div className="relative inline-block overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
-          <canvas ref={canvasRef} className="block h-auto max-h-[70vh] w-auto max-w-full" />
+          <canvas
+            ref={canvasRef}
+            className="block h-auto max-h-[70vh] w-auto max-w-full"
+          />
           {previewSize && (
             <RectSelectOverlay
               rects={rects}
@@ -277,7 +294,9 @@ export default function CensorBlurTool() {
 
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Effect:" : "Hiệu ứng:"}</p>
+          <p className="text-sm font-semibold text-slate-700">
+            {locale === "en" ? "Effect:" : "Hiệu ứng:"}
+          </p>
           <div className="flex gap-1.5">
             {(["blur", "pixelate", "solid"] as const).map((kind) => (
               <button
@@ -307,7 +326,9 @@ export default function CensorBlurTool() {
 
         {effect.kind !== "solid" && (
           <div className="flex items-center gap-2">
-            <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Intensity:" : "Mức độ:"}</p>
+            <p className="text-sm font-semibold text-slate-700">
+              {locale === "en" ? "Intensity:" : "Mức độ:"}
+            </p>
             <div className="flex gap-1.5">
               {INTENSITY_OPTIONS.map((opt) => (
                 <button
@@ -374,13 +395,17 @@ export default function CensorBlurTool() {
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm text-slate-500">
                 {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
-                <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
+                <span className="font-medium text-slate-800">
+                  {formatBytes(resultBlob.size)}
+                </span>
               </p>
             </div>
             <button
               type="button"
-              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-censored", outputExt))}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+              onClick={() =>
+                saveBlob(resultBlob, withSuffix(file.name, "-censored", outputExt))
+              }
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
               {locale === "en" ? "Download" : "Tải về"}

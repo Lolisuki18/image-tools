@@ -1,16 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-  ChevronDown,
-  Menu,
-  Sparkles,
-  X,
-  Search,
-  ShieldCheck,
-  Flame
-} from "lucide-react";
+import { ChevronDown, Menu, Sparkles, X, Search, ShieldCheck, Flame } from "lucide-react";
 import { getAvailableTools, getPopularTools, type ToolCategory } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
 import DonateButton from "@/components/DonateButton";
@@ -24,9 +17,6 @@ import { openCommandPalette } from "@/hooks/useCommandPalette";
 const allTools = getAvailableTools();
 const popularTools = getPopularTools();
 
-// Chuỗi hiển thị dùng chung cho Header — tra theo locale hiện tại (xem
-// useLocale.ts). Chỉ bọc khung UI cố định của Header, KHÔNG đổi href của bất
-// kỳ link nào (URL giữ nguyên hệt nhau ở cả 2 ngôn ngữ, xem Phần B của plan).
 const T = {
   searchTitle: { vi: "Tìm công cụ (Ctrl+K)", en: "Search tools (Ctrl+K)" },
   searchLabel: { vi: "Tìm công cụ...", en: "Search tools..." },
@@ -41,8 +31,14 @@ const T = {
   tabAi: { vi: "AI", en: "AI" },
   tabUtility: { vi: "Tiện ích", en: "Utility" },
   popularTools: { vi: "Công cụ nổi bật", en: "Popular Tools" },
-  noResults: { vi: "Không tìm thấy công cụ nào khớp từ khóa.", en: "No tools match your search." },
-  safeBrowser: { vi: "100% xử lý an toàn tại trình duyệt", en: "100% safe, processed in your browser" },
+  noResults: {
+    vi: "Không tìm thấy công cụ nào khớp từ khóa.",
+    en: "No tools match your search.",
+  },
+  safeBrowser: {
+    vi: "100% xử lý an toàn tại trình duyệt",
+    en: "100% safe, processed in your browser",
+  },
   viewAll: { vi: "Xem toàn bộ", en: "View all" },
   toolsSuffix: { vi: "công cụ →", en: "tools →" },
   about: { vi: "Giới thiệu", en: "About" },
@@ -55,8 +51,6 @@ const T = {
   privacyPolicy: { vi: "Chính sách bảo mật", en: "Privacy Policy" },
 } as const;
 
-// Mỗi category có màu nhận diện riêng khi active — khớp với ToolDirectory.tsx
-// và categoryStyles trong ToolCard.tsx để nhất quán xuyên suốt trang.
 const CATEGORY_TAB_ACTIVE_STYLES: Record<string, string> = {
   all: "bg-primary text-white shadow-xs",
   image: "bg-indigo-600 text-white shadow-xs",
@@ -65,7 +59,6 @@ const CATEGORY_TAB_ACTIVE_STYLES: Record<string, string> = {
   utility: "bg-amber-500 text-white shadow-xs",
 };
 
-// Viền trái nhận diện category khi hover, dùng cho danh sách tool trong drawer mobile
 const CATEGORY_BORDER_HOVER: Record<string, string> = {
   image: "hover:border-l-indigo-500",
   document: "hover:border-l-rose-500",
@@ -73,27 +66,48 @@ const CATEGORY_BORDER_HOVER: Record<string, string> = {
   utility: "hover:border-l-amber-500",
 };
 
-// Accent color mapping cho icon trong dropdown
 const accentIconMap: Record<string, { icon: string; bg: string }> = {
-  indigo:  { icon: "text-indigo-600 dark:text-indigo-400",  bg: "bg-indigo-50 dark:bg-indigo-950/60"  },
-  sky:     { icon: "text-sky-600 dark:text-sky-400",     bg: "bg-sky-50 dark:bg-sky-950/60"     },
-  emerald: { icon: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/60" },
-  amber:   { icon: "text-amber-600 dark:text-amber-400",   bg: "bg-amber-50 dark:bg-amber-950/60"   },
-  fuchsia: { icon: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-50 dark:bg-fuchsia-950/60" },
-  rose:    { icon: "text-rose-600 dark:text-rose-400",    bg: "bg-rose-50 dark:bg-rose-950/60"    },
-  orange:  { icon: "text-orange-600 dark:text-orange-400",  bg: "bg-orange-50 dark:bg-orange-950/60"  },
-  violet:  { icon: "text-violet-600 dark:text-violet-400",  bg: "bg-violet-50 dark:bg-violet-950/60"  },
-  pink:    { icon: "text-pink-600 dark:text-pink-400",    bg: "bg-pink-50 dark:bg-pink-950/60"    },
-  slate:   { icon: "text-slate-600 dark:text-slate-400",   bg: "bg-slate-100 dark:bg-slate-800/60"  },
+  indigo: {
+    icon: "text-indigo-600 dark:text-indigo-400",
+    bg: "bg-indigo-50 dark:bg-indigo-950/60",
+  },
+  sky: { icon: "text-sky-600 dark:text-sky-400", bg: "bg-sky-50 dark:bg-sky-950/60" },
+  emerald: {
+    icon: "text-emerald-600 dark:text-emerald-400",
+    bg: "bg-emerald-50 dark:bg-emerald-950/60",
+  },
+  amber: {
+    icon: "text-amber-600 dark:text-amber-400",
+    bg: "bg-amber-50 dark:bg-amber-950/60",
+  },
+  fuchsia: {
+    icon: "text-fuchsia-600 dark:text-fuchsia-400",
+    bg: "bg-fuchsia-50 dark:bg-fuchsia-950/60",
+  },
+  rose: {
+    icon: "text-rose-600 dark:text-rose-400",
+    bg: "bg-rose-50 dark:bg-rose-950/60",
+  },
+  orange: {
+    icon: "text-orange-600 dark:text-orange-400",
+    bg: "bg-orange-50 dark:bg-orange-950/60",
+  },
+  violet: {
+    icon: "text-violet-600 dark:text-violet-400",
+    bg: "bg-violet-50 dark:bg-violet-950/60",
+  },
+  pink: {
+    icon: "text-pink-600 dark:text-pink-400",
+    bg: "bg-pink-50 dark:bg-pink-950/60",
+  },
+  slate: {
+    icon: "text-slate-600 dark:text-slate-400",
+    bg: "bg-slate-100 dark:bg-slate-800/60",
+  },
 };
 
 function normalizeVietnamese(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .trim();
+  return str.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").trim();
 }
 
 export default function Header() {
@@ -151,8 +165,6 @@ export default function Header() {
       );
       if (links.length === 0) return;
       const activeIndex = links.indexOf(document.activeElement as HTMLAnchorElement);
-      // Chưa focus vào ô nào trong lưới (đang gõ ở ô tìm kiếm...) — mũi tên
-      // xuống sẽ nhảy thẳng vào ô đầu tiên thay vì không làm gì.
       if (activeIndex === -1) {
         if (event.key === "ArrowDown") {
           event.preventDefault();
@@ -208,19 +220,22 @@ export default function Header() {
             href="/"
             className="group flex items-center gap-2.5 font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-95 dark:text-white"
           >
-            <img
+            <Image
               src="/logo.jpg"
               alt="Hub Xử Lý Ảnh"
+              width={36}
+              height={36}
+              priority
               className="h-9 w-9 rounded-xl shadow-md shadow-primary/20 ring-1 ring-slate-900/5 transition-transform duration-200 group-hover:scale-105 dark:ring-white/10"
             />
             <div className="flex flex-col">
               <span className="text-base font-extrabold leading-none sm:text-lg">
                 Hub Xử Lý{" "}
-                <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-500">
+                <span className="text-gradient bg-linear-to-r from-primary via-blue-500 to-sky-500">
                   Ảnh
                 </span>{" "}
                 &{" "}
-                <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-500">
+                <span className="text-gradient bg-linear-to-r from-primary via-blue-500 to-sky-500">
                   File
                 </span>
               </span>
@@ -232,9 +247,6 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-1.5 sm:flex">
-            {/* Nút mở Command Palette (Phase 13.2) — điểm truy cập nhìn thấy
-                được cho tính năng Ctrl+K, kèm badge phím tắt để "dạy" người
-                dùng mới, giống pattern search-trigger của Linear/Vercel/GitHub Docs. */}
             <button
               type="button"
               onClick={openCommandPalette}
@@ -284,7 +296,10 @@ export default function Header() {
                         <label htmlFor={headerSearchInputId} className="sr-only">
                           {T.quickSearchSr[locale]}
                         </label>
-                        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <Search
+                          size={15}
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
                         <input
                           id={headerSearchInputId}
                           type="text"
@@ -344,7 +359,8 @@ export default function Header() {
                       <div className="mt-2 flex flex-wrap gap-1.5 px-1">
                         {popularTools.map((tool) => {
                           const Icon = tool.icon;
-                          const accent = accentIconMap[tool.accentColor] ?? accentIconMap.indigo;
+                          const accent =
+                            accentIconMap[tool.accentColor] ?? accentIconMap.indigo;
                           return (
                             <Link
                               key={tool.slug}
@@ -367,7 +383,8 @@ export default function Header() {
                       <div className="grid grid-cols-2 gap-1.5">
                         {filteredDropdownTools.map((tool) => {
                           const Icon = tool.icon;
-                          const accent = accentIconMap[tool.accentColor] ?? accentIconMap.indigo;
+                          const accent =
+                            accentIconMap[tool.accentColor] ?? accentIconMap.indigo;
 
                           return (
                             <Link
@@ -394,7 +411,9 @@ export default function Header() {
                                   )}
                                 </div>
                                 <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
-                                  {locale === "en" ? tool.shortDescriptionEn : tool.shortDescription}
+                                  {locale === "en"
+                                    ? tool.shortDescriptionEn
+                                    : tool.shortDescription}
                                 </p>
                               </div>
                             </Link>
@@ -491,12 +510,16 @@ export default function Header() {
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <img
+                <Image
                   src="/logo.jpg"
                   alt="Hub Xử Lý Ảnh"
+                  width={32}
+                  height={32}
                   className="h-8 w-8 rounded-lg shadow-sm"
                 />
-                <span className="font-bold text-slate-900 dark:text-white">Hub Xử Lý Ảnh & File</span>
+                <span className="font-bold text-slate-900 dark:text-white">
+                  Hub Xử Lý Ảnh & File
+                </span>
               </div>
               <button
                 type="button"
@@ -512,7 +535,10 @@ export default function Header() {
             {/* Drawer Search */}
             <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
               <div className="relative">
-                <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
                 <input
                   type="text"
                   value={menuSearchQuery}
@@ -542,7 +568,9 @@ export default function Header() {
                         CATEGORY_BORDER_HOVER[tool.category] ?? "hover:border-l-primary"
                       }`}
                     >
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${accent.bg}`}>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${accent.bg}`}
+                      >
                         <Icon size={16} className={accent.icon} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -550,7 +578,9 @@ export default function Header() {
                           {locale === "en" ? tool.nameEn : tool.name}
                         </p>
                         <p className="truncate text-[10px] text-slate-400 dark:text-slate-500">
-                          {locale === "en" ? tool.shortDescriptionEn : tool.shortDescription}
+                          {locale === "en"
+                            ? tool.shortDescriptionEn
+                            : tool.shortDescription}
                         </p>
                       </div>
                     </Link>

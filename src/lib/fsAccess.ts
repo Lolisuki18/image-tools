@@ -11,9 +11,6 @@ export type SaveFolderStatus =
 
 const HANDLE_KEY = "folder";
 
-// Object hằng dùng làm giá trị server-snapshot — PHẢI cùng 1 tham chiếu qua
-// mọi lần gọi, nếu không useSyncExternalStore sẽ coi là "luôn đổi" và log lỗi
-// "getServerSnapshot should be cached" (thực chất là vòng lặp render vô hạn).
 const UNSUPPORTED_STATUS: SaveFolderStatus = { kind: "unsupported" };
 
 let status: SaveFolderStatus = UNSUPPORTED_STATUS;
@@ -36,9 +33,6 @@ async function getStoredHandle(): Promise<FileSystemDirectoryHandle | undefined>
   return idbGet<FileSystemDirectoryHandle>(STORE_FS_HANDLES, HANDLE_KEY);
 }
 
-/** Chạy 1 lần lúc module khởi tạo (không phải trong effect của component nào)
- * để khôi phục trạng thái đã lưu — chỉ gọi `queryPermission` (không hỏi),
- * KHÔNG gọi `requestPermission` ở đây vì API đó yêu cầu user-gesture thật. */
 async function restoreStatus() {
   if (!isFileSystemAccessSupported()) {
     setStatus({ kind: "unsupported" });
@@ -49,7 +43,9 @@ async function restoreStatus() {
     setStatus({ kind: "not-connected" });
     return;
   }
-  const permission = await handle.queryPermission({ mode: "readwrite" }).catch(() => "denied");
+  const permission = await handle
+    .queryPermission({ mode: "readwrite" })
+    .catch(() => "denied");
   setStatus(
     permission === "granted"
       ? { kind: "connected", folderName: handle.name }
@@ -61,8 +57,6 @@ if (typeof window !== "undefined") {
   void restoreStatus();
 }
 
-/** Chỉ được gọi từ 1 handler click thật (user-gesture) — trình duyệt từ chối
- * `showDirectoryPicker`/`requestPermission` nếu gọi ngoài ngữ cảnh đó. */
 export async function connectSaveFolder(): Promise<boolean> {
   if (!isFileSystemAccessSupported()) return false;
   try {
@@ -73,7 +67,6 @@ export async function connectSaveFolder(): Promise<boolean> {
     setStatus({ kind: "connected", folderName: handle.name });
     return true;
   } catch {
-    // Người dùng bấm Hủy trên hộp thoại chọn thư mục — không phải lỗi.
     return false;
   }
 }
@@ -96,12 +89,12 @@ export function disconnectSaveFolder(): void {
   setStatus({ kind: "not-connected" });
 }
 
-/** Trả về false khi chưa kết nối/hết quyền — nơi gọi tự fallback về tải xuống
- * kiểu cũ, không throw. */
 export async function saveBlobToFolder(blob: Blob, filename: string): Promise<boolean> {
   const handle = await getStoredHandle().catch(() => undefined);
   if (!handle) return false;
-  const permission = await handle.queryPermission({ mode: "readwrite" }).catch(() => "denied");
+  const permission = await handle
+    .queryPermission({ mode: "readwrite" })
+    .catch(() => "denied");
   if (permission !== "granted") {
     setStatus({ kind: "permission-lapsed", folderName: handle.name });
     return false;

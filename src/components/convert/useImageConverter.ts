@@ -7,11 +7,6 @@ import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { ConvertImageItem, ImageFormat } from "./types";
 
-// These small helpers are intentionally duplicated from
-// src/components/compress/useImageCompressor.ts rather than shared, so that
-// this tool never touches (and can never regress) the compression tool's
-// already-verified logic. See project plan for rationale.
-
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -49,10 +44,6 @@ function withTimeout<T>(
   });
 }
 
-// `globalExecuting` is shared across every call (passed in by the caller via
-// a ref) so the concurrency limit holds even when two calls overlap in time
-// (e.g. a fresh upload while a settings-change reconvert is still running) —
-// a Set local to a single call only throttled that call's own batch.
 async function runWithConcurrency<T>(
   items: T[],
   limit: number,
@@ -77,11 +68,6 @@ export function useImageConverter() {
   const itemsRef = useRef<ConvertImageItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
   const activeTasksRef = useRef<Set<Promise<void>>>(new Set());
-  // Tracks ids removed via removeItem/clearAll, updated synchronously at the
-  // moment of removal. Deliberately NOT a positive "does itemsRef contain
-  // this id" check — itemsRef only syncs via the effect below, which lags
-  // one tick behind a freshly-added item's synchronous processing kickoff,
-  // so that check would (and did) wrongly skip every brand-new item.
   const removedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -89,14 +75,13 @@ export function useImageConverter() {
   }, [items]);
 
   const convertOne = useCallback(
-    async (id: string, fileToConvert: File, targetFormat: ImageFormat, quality: number) => {
-      // Item may have been removed while it was still queued behind the
-      // concurrency cap.
+    async (
+      id: string,
+      fileToConvert: File,
+      targetFormat: ImageFormat,
+      quality: number
+    ) => {
       if (removedIdsRef.current.has(id)) return;
-
-      // A newer call for the same id (e.g. a settings-change reconvert
-      // firing while an initial upload's conversion is still in flight)
-      // supersedes any still-running attempt — abort it before taking over.
       abortControllersRef.current.get(id)?.abort();
       const controller = new AbortController();
       abortControllersRef.current.set(id, controller);
@@ -104,17 +89,19 @@ export function useImageConverter() {
 
       try {
         const convertedBlob = await withTimeout(
-          convertImageToFormat(fileToConvert, targetFormat, quality, controller.signal, locale),
+          convertImageToFormat(
+            fileToConvert,
+            targetFormat,
+            quality,
+            controller.signal,
+            locale
+          ),
           CONVERSION_TIMEOUT_MS,
           locale === "en"
             ? "Converting the image is taking too long, please try another image"
             : "Chuyển đổi ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
           () => controller.abort()
         );
-
-        // Superseded (removed, or a newer attempt took over) while we were
-        // awaiting — drop this stale result instead of leaking a blob URL
-        // nothing will ever revoke, or clobbering the newer attempt's state.
         if (!isCurrent()) return;
         abortControllersRef.current.delete(id);
         const convertedUrl = URL.createObjectURL(convertedBlob);
@@ -196,9 +183,7 @@ export function useImageConverter() {
         status: "pending",
       }));
       setItems((prev) => [...prev, ...newItems]);
-      // Pass {id, file} straight from newItems — never look these up from
-      // itemsRef inside convertOne, since itemsRef hasn't synced yet in
-      // this tick (the exact race condition fixed in the compression tool).
+
       convertIds(
         newItems.map((item) => ({ id: item.id, file: item.file })),
         targetFormat,

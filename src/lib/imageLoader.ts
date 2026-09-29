@@ -14,10 +14,6 @@ export async function loadDrawable(file: File): Promise<Drawable> {
   try {
     return await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    // createImageBitmap can fail on some codecs/color spaces (notably in
-    // Safari). Retrying it would likely fail identically, so fall back to
-    // an <img> element instead — browsers already auto-apply EXIF
-    // orientation to <img>, so no extra option is needed here.
     const url = URL.createObjectURL(file);
     try {
       const img = new Image();

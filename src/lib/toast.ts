@@ -5,10 +5,6 @@ export type ToastItem = { id: string; variant: ToastVariant; message: string };
 
 type Listener = (toasts: ToastItem[]) => void;
 
-// Pub-sub module-level store (giống pattern useInstallPrompt/ThemeToggle) —
-// cho phép bất kỳ hook/component nào gọi showToast() từ xa mà không cần
-// props-drilling hay Context, ToastHost (mount 1 lần ở layout) là nơi duy
-// nhất render UI.
 let toasts: ToastItem[] = [];
 const listeners = new Set<Listener>();
 const EMPTY_TOASTS: ToastItem[] = [];

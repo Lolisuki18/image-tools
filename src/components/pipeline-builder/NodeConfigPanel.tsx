@@ -12,14 +12,18 @@ type NodeConfigPanelProps = {
   onRemove: (instanceId: string) => void;
 };
 
-/** Panel cấu hình cho node đang chọn trên PipelineCanvas — rỗng khi chưa chọn
- * node nào. */
-export default function NodeConfigPanel({ instance, onChange, onRemove }: NodeConfigPanelProps) {
+export default function NodeConfigPanel({
+  instance,
+  onChange,
+  onRemove,
+}: NodeConfigPanelProps) {
   const locale = useLocale();
   if (!instance) {
     return (
       <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400 dark:border-slate-700">
-        {locale === "en" ? "Select a step in the pipeline to edit its settings." : "Chọn 1 bước trong quy trình để chỉnh cấu hình."}
+        {locale === "en"
+          ? "Select a step in the pipeline to edit its settings."
+          : "Chọn 1 bước trong quy trình để chỉnh cấu hình."}
       </div>
     );
   }

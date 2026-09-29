@@ -9,11 +9,6 @@ type AnimatedCounterProps = {
   duration?: number; // ms
 };
 
-/** Đếm số từ 0 lên value khi phần tử lọt vào viewport — chỉ chạy 1 lần. Toàn
- * bộ setState nằm trong callback của IntersectionObserver (sự kiện bên
- * ngoài xảy ra sau khi effect đã đăng ký xong), không gọi trực tiếp trong
- * thân effect, để tránh cascading render. Tôn trọng prefers-reduced-motion
- * bằng cách nhảy thẳng lên giá trị cuối thay vì chạy animation. */
 export default function AnimatedCounter({
   value,
   prefix = "",

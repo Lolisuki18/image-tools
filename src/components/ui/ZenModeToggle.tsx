@@ -8,14 +8,14 @@ import { useLocale } from "@/hooks/useLocale";
 
 const T = {
   exitTooltip: { vi: "Thoát chế độ Zen (phím F)", en: "Exit Zen mode (press F)" },
-  enterTooltip: { vi: "Chế độ Zen — tập trung làm việc (phím F)", en: "Zen mode — focus mode (press F)" },
+  enterTooltip: {
+    vi: "Chế độ Zen — tập trung làm việc (phím F)",
+    en: "Zen mode — focus mode (press F)",
+  },
   exitAria: { vi: "Thoát chế độ Zen", en: "Exit Zen mode" },
   enterAria: { vi: "Bật chế độ Zen", en: "Enable Zen mode" },
 } as const;
 
-/** Nút nổi bật/tắt Zen Mode (phím tắt "F") — ẩn Header/Footer để chỉ tập
- * trung vào khu vực làm việc của tool. Luôn hiện (kể cả khi đang ở Zen Mode)
- * để người dùng luôn có đường thoát rõ ràng, không bị "kẹt". */
 export default function ZenModeToggle() {
   const locale = useLocale();
   const zenMode = useZenMode();
@@ -26,8 +26,6 @@ export default function ZenModeToggle() {
   });
 
   return (
-    // bottom-24 (không phải bottom-5) — Next.js dev indicator cũng đóng ở góc
-    // dưới-trái, đặt cao hơn 1 chút để 2 nút không đè lên nhau lúc `next dev`.
     <div className="fixed bottom-24 left-5 z-[70]">
       <Tooltip
         label={zenMode ? T.exitTooltip[locale] : T.enterTooltip[locale]}

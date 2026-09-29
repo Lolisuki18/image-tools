@@ -7,15 +7,13 @@ type ToolLoadingSkeletonProps = {
   label?: string;
 };
 
-/** Skeleton dùng chung cho fallback của mọi `dynamic(..., {ssr:false})` tool
- * nặng (react-image-crop, Canvas, WASM...) — thay cho hộp chữ trơn, cho cảm
- * giác nội dung sắp xuất hiện thay vì màn hình trống chờ đợi. */
 export default function ToolLoadingSkeleton({
   heightClass = "h-48",
   label,
 }: ToolLoadingSkeletonProps) {
   const locale = useLocale();
-  const resolvedLabel = label ?? (locale === "en" ? "Loading tool…" : "Đang tải công cụ…");
+  const resolvedLabel =
+    label ?? (locale === "en" ? "Loading tool…" : "Đang tải công cụ…");
   return (
     <div className="space-y-3">
       <div

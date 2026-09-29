@@ -12,9 +12,6 @@ type DownloadAllButtonProps = {
 
 const SUCCESS_DURATION_MS = 3000;
 
-/** Nút "Tải tất cả (.zip)" dùng chung cho 4 tool xử lý hàng loạt — sau khi
- * tải xong, đổi sang trạng thái "Đã tải" trong 3 giây kèm pháo hoa nhẹ bắn từ
- * đúng vị trí con trỏ vừa bấm. */
 export default function DownloadAllButton({
   onDownload,
   label = "Tải tất cả (.zip)",

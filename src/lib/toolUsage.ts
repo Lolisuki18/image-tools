@@ -16,21 +16,15 @@ function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) counts = JSON.parse(raw) as Record<string, number>;
-  } catch {
-    // Dữ liệu hỏng hoặc localStorage bị chặn — giữ rỗng.
-  }
+  } catch {}
 }
 
 function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(counts));
-  } catch {
-    // Bỏ qua — chỉ ảnh hưởng gợi ý "Công cụ thường dùng", không phải chức năng chính.
-  }
+  } catch {}
 }
 
-/** Ghi nhận 1 lượt dùng công cụ (theo slug) — gọi khi người dùng thực sự mở
- * trang của tool đó (ToolBreadcrumb, hiện diện trên mọi trang tool). */
 export function recordToolUse(slug: string) {
   load();
   counts = { ...counts, [slug]: (counts[slug] ?? 0) + 1 };
@@ -57,7 +51,6 @@ export function useToolUsageCounts() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-/** Trả về N tool được dùng nhiều nhất (giảm dần), bỏ qua tool không còn `available`. */
 export function getTopUsedTools(counts: Record<string, number>, limit = 3): Tool[] {
   const available = getAvailableTools();
   return Object.entries(counts)

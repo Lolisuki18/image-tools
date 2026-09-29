@@ -120,7 +120,8 @@ export const tools: Tool[] = [
     name: "Đóng dấu ảnh (Watermark)",
     shortDescription: "Đóng logo hoặc chữ chìm lên hàng loạt ảnh, xuất file ZIP.",
     nameEn: "Watermark Image",
-    shortDescriptionEn: "Stamp a logo or text watermark on batches of images, export as ZIP.",
+    shortDescriptionEn:
+      "Stamp a logo or text watermark on batches of images, export as ZIP.",
     icon: Stamp,
     available: true,
     category: "image",
@@ -153,7 +154,8 @@ export const tools: Tool[] = [
     name: "Trích xuất chữ (OCR)",
     shortDescription: "Quét chữ từ ảnh chụp sách, tài liệu, card visit để copy nhanh.",
     nameEn: "Extract Text (OCR)",
-    shortDescriptionEn: "Scan text from photos of books, documents, or business cards to copy instantly.",
+    shortDescriptionEn:
+      "Scan text from photos of books, documents, or business cards to copy instantly.",
     icon: ScanText,
     available: true,
     category: "ai",
@@ -175,7 +177,8 @@ export const tools: Tool[] = [
     name: "Xóa metadata ảnh (EXIF)",
     shortDescription: "Xóa sạch GPS, tên máy, ngày giờ chụp ẩn trong ảnh trước khi đăng.",
     nameEn: "Remove Image Metadata (EXIF)",
-    shortDescriptionEn: "Strip hidden GPS, device, and timestamp data from images before posting.",
+    shortDescriptionEn:
+      "Strip hidden GPS, device, and timestamp data from images before posting.",
     icon: ShieldOff,
     available: true,
     category: "utility",
@@ -184,7 +187,8 @@ export const tools: Tool[] = [
   {
     slug: "crop-circle-avatar",
     name: "Cắt ảnh đại diện tròn",
-    shortDescription: "Cắt ảnh đại diện hình tròn, thêm màu nền pastel hoặc viền quanh ảnh.",
+    shortDescription:
+      "Cắt ảnh đại diện hình tròn, thêm màu nền pastel hoặc viền quanh ảnh.",
     nameEn: "Crop Circle Avatar",
     shortDescriptionEn: "Crop a circular avatar and add a pastel background or border.",
     icon: CircleUserRound,
@@ -195,7 +199,8 @@ export const tools: Tool[] = [
   {
     slug: "blur-censor-image",
     name: "Làm mờ / Che thông tin nhạy cảm",
-    shortDescription: "Kéo khung chữ nhật để làm mờ hoặc che pixel vùng nhạy cảm trong ảnh.",
+    shortDescription:
+      "Kéo khung chữ nhật để làm mờ hoặc che pixel vùng nhạy cảm trong ảnh.",
     nameEn: "Blur / Censor Image",
     shortDescriptionEn: "Drag a box to blur or censor sensitive areas in an image.",
     icon: EyeOff,
@@ -206,9 +211,11 @@ export const tools: Tool[] = [
   {
     slug: "screenshot-frame",
     name: "Đóng khung ảnh chụp màn hình",
-    shortDescription: "Thêm khung cửa sổ macOS, nền gradient và đổ bóng đẹp cho ảnh chụp màn hình.",
+    shortDescription:
+      "Thêm khung cửa sổ macOS, nền gradient và đổ bóng đẹp cho ảnh chụp màn hình.",
     nameEn: "Screenshot Frame",
-    shortDescriptionEn: "Add a macOS window frame, gradient background, and shadow to screenshots.",
+    shortDescriptionEn:
+      "Add a macOS window frame, gradient background, and shadow to screenshots.",
     icon: AppWindowMac,
     available: true,
     category: "image",
@@ -217,9 +224,11 @@ export const tools: Tool[] = [
   {
     slug: "image-grid-splitter",
     name: "Chia lưới ảnh cho Social (Carousel)",
-    shortDescription: "Cắt vuông và chia ảnh thành nhiều mảnh lưới (1x3, 3x3...) để đăng carousel, tải về .zip.",
+    shortDescription:
+      "Cắt vuông và chia ảnh thành nhiều mảnh lưới (1x3, 3x3...) để đăng carousel, tải về .zip.",
     nameEn: "Image Grid Splitter",
-    shortDescriptionEn: "Crop to square and split into a grid (1x3, 3x3...) for carousel posts, download as .zip.",
+    shortDescriptionEn:
+      "Crop to square and split into a grid (1x3, 3x3...) for carousel posts, download as .zip.",
     icon: Grid3x3,
     available: true,
     category: "image",
@@ -228,9 +237,11 @@ export const tools: Tool[] = [
   {
     slug: "image-pipeline-builder",
     name: "Quy trình ảnh (Pipeline)",
-    shortDescription: "Ghép nhiều bước xử lý ảnh thành 1 quy trình tự động — kéo-thả, chạy 1 lần.",
+    shortDescription:
+      "Ghép nhiều bước xử lý ảnh thành 1 quy trình tự động — kéo-thả, chạy 1 lần.",
     nameEn: "Image Pipeline Builder",
-    shortDescriptionEn: "Chain multiple processing steps into one automated pipeline — drag, drop, run once.",
+    shortDescriptionEn:
+      "Chain multiple processing steps into one automated pipeline — drag, drop, run once.",
     icon: Workflow,
     available: true,
     category: "utility",
@@ -261,9 +272,11 @@ export const tools: Tool[] = [
   {
     slug: "split-pdf",
     name: "Tách trang PDF",
-    shortDescription: "Chọn trang cần giữ, gộp thành 1 file mới hoặc tách mỗi trang thành file riêng.",
+    shortDescription:
+      "Chọn trang cần giữ, gộp thành 1 file mới hoặc tách mỗi trang thành file riêng.",
     nameEn: "Split PDF",
-    shortDescriptionEn: "Pick pages to keep, merge into one file, or split each page into its own file.",
+    shortDescriptionEn:
+      "Pick pages to keep, merge into one file, or split each page into its own file.",
     icon: Scissors,
     available: true,
     category: "document",
@@ -283,9 +296,11 @@ export const tools: Tool[] = [
   {
     slug: "pdf-page-numbers",
     name: "Đánh số trang PDF",
-    shortDescription: "Tự động thêm số trang vào file PDF, chọn vị trí và định dạng tùy ý.",
+    shortDescription:
+      "Tự động thêm số trang vào file PDF, chọn vị trí và định dạng tùy ý.",
     nameEn: "PDF Page Numbers",
-    shortDescriptionEn: "Automatically add page numbers to a PDF, with your choice of position and format.",
+    shortDescriptionEn:
+      "Automatically add page numbers to a PDF, with your choice of position and format.",
     icon: Hash,
     available: true,
     category: "document",
@@ -294,9 +309,11 @@ export const tools: Tool[] = [
   {
     slug: "watermark-pdf",
     name: "Đóng dấu Watermark PDF",
-    shortDescription: "Đóng dấu chữ hoặc logo mờ lên mọi trang PDF, tùy chỉnh vị trí và độ mờ.",
+    shortDescription:
+      "Đóng dấu chữ hoặc logo mờ lên mọi trang PDF, tùy chỉnh vị trí và độ mờ.",
     nameEn: "Watermark PDF",
-    shortDescriptionEn: "Stamp text or a logo watermark on every PDF page, with custom position and opacity.",
+    shortDescriptionEn:
+      "Stamp text or a logo watermark on every PDF page, with custom position and opacity.",
     icon: Droplets,
     available: true,
     category: "document",
@@ -307,7 +324,8 @@ export const tools: Tool[] = [
     name: "Ký PDF",
     shortDescription: "Vẽ chữ ký hoặc tải ảnh chữ ký, chèn vào bất kỳ trang PDF nào.",
     nameEn: "Sign PDF",
-    shortDescriptionEn: "Draw a signature or upload one, and insert it into any PDF page.",
+    shortDescriptionEn:
+      "Draw a signature or upload one, and insert it into any PDF page.",
     icon: PenTool,
     available: true,
     category: "document",
@@ -316,9 +334,11 @@ export const tools: Tool[] = [
   {
     slug: "pdf-to-markdown",
     name: "PDF sang Markdown",
-    shortDescription: "Trích văn bản PDF và chuyển thành Markdown có cấu trúc (heading, danh sách).",
+    shortDescription:
+      "Trích văn bản PDF và chuyển thành Markdown có cấu trúc (heading, danh sách).",
     nameEn: "PDF to Markdown",
-    shortDescriptionEn: "Extract PDF text and convert it into structured Markdown (headings, lists).",
+    shortDescriptionEn:
+      "Extract PDF text and convert it into structured Markdown (headings, lists).",
     icon: FileCode,
     available: true,
     category: "document",
@@ -327,9 +347,11 @@ export const tools: Tool[] = [
   {
     slug: "ocr-pdf",
     name: "OCR PDF",
-    shortDescription: "Nhận diện chữ trong PDF dạng bản scan/ảnh, nhúng lớp văn bản ẩn để tìm kiếm và copy.",
+    shortDescription:
+      "Nhận diện chữ trong PDF dạng bản scan/ảnh, nhúng lớp văn bản ẩn để tìm kiếm và copy.",
     nameEn: "OCR PDF",
-    shortDescriptionEn: "Recognize text in a scanned/image-based PDF and embed a hidden layer to search and copy.",
+    shortDescriptionEn:
+      "Recognize text in a scanned/image-based PDF and embed a hidden layer to search and copy.",
     icon: FileSearch,
     available: true,
     category: "document",
@@ -338,9 +360,11 @@ export const tools: Tool[] = [
   {
     slug: "blur-background",
     name: "Làm mờ nền ảnh",
-    shortDescription: "AI tự động nhận diện chủ thể và làm mờ nền như ảnh chụp chân dung.",
+    shortDescription:
+      "AI tự động nhận diện chủ thể và làm mờ nền như ảnh chụp chân dung.",
     nameEn: "Blur Background",
-    shortDescriptionEn: "AI automatically detects the subject and blurs the background like a portrait photo.",
+    shortDescriptionEn:
+      "AI automatically detects the subject and blurs the background like a portrait photo.",
     icon: Focus,
     available: true,
     category: "ai",
@@ -349,9 +373,11 @@ export const tools: Tool[] = [
   {
     slug: "remove-logo",
     name: "Xóa Logo / Vật thể (AI)",
-    shortDescription: "Kéo khung lên logo/vật thể cần xóa, AI inpainting tự vẽ lại nền hòa hợp.",
+    shortDescription:
+      "Kéo khung lên logo/vật thể cần xóa, AI inpainting tự vẽ lại nền hòa hợp.",
     nameEn: "Remove Logo / Object (AI)",
-    shortDescriptionEn: "Drag a box over a logo or object to remove — AI inpainting redraws the background.",
+    shortDescriptionEn:
+      "Drag a box over a logo or object to remove — AI inpainting redraws the background.",
     icon: Wand2,
     available: true,
     category: "ai",
@@ -360,9 +386,11 @@ export const tools: Tool[] = [
   {
     slug: "upscale-image",
     name: "Làm nét & Tăng độ phân giải ảnh (AI)",
-    shortDescription: "AI Real-ESRGAN tăng độ phân giải ảnh lên 4 lần và tái tạo chi tiết sắc nét hơn — hữu ích khi cần in ấn hoặc phóng to xem chi tiết.",
+    shortDescription:
+      "AI Real-ESRGAN tăng độ phân giải ảnh lên 4 lần và tái tạo chi tiết sắc nét hơn — hữu ích khi cần in ấn hoặc phóng to xem chi tiết.",
     nameEn: "AI Sharpen & Upscale",
-    shortDescriptionEn: "Real-ESRGAN AI quadruples resolution and reconstructs sharper detail — useful for printing or zooming in.",
+    shortDescriptionEn:
+      "Real-ESRGAN AI quadruples resolution and reconstructs sharper detail — useful for printing or zooming in.",
     icon: Maximize2,
     available: true,
     category: "ai",
@@ -371,9 +399,11 @@ export const tools: Tool[] = [
   {
     slug: "id-photo-kit",
     name: "Bộ ảnh hồ sơ / CCCD",
-    shortDescription: "Nén ảnh, xóa metadata ẩn và tùy chọn đóng dấu ghi chú — chuẩn bị ảnh nộp hồ sơ chỉ 1 lần bấm.",
+    shortDescription:
+      "Nén ảnh, xóa metadata ẩn và tùy chọn đóng dấu ghi chú — chuẩn bị ảnh nộp hồ sơ chỉ 1 lần bấm.",
     nameEn: "ID Photo Kit",
-    shortDescriptionEn: "Compress, strip hidden metadata, and optionally stamp a note — prep an application photo in one click.",
+    shortDescriptionEn:
+      "Compress, strip hidden metadata, and optionally stamp a note — prep an application photo in one click.",
     icon: IdCard,
     available: true,
     category: "utility",
@@ -385,8 +415,6 @@ export function getAvailableTools() {
   return tools.filter((tool) => tool.available);
 }
 
-// Tên hiển thị đầy đủ của từng category — dùng cho ToolBreadcrumb ở mỗi trang tool,
-// khác với nhãn ngắn (accentMap/categoryLabel) hiển thị trên badge của ToolCard.
 export const CATEGORY_DISPLAY_NAME: Record<ToolCategory, string> = {
   image: "Xử lý ảnh",
   document: "Xử lý PDF",
@@ -394,7 +422,6 @@ export const CATEGORY_DISPLAY_NAME: Record<ToolCategory, string> = {
   utility: "Tiện ích",
 };
 
-// Bản tiếng Anh của CATEGORY_DISPLAY_NAME — dùng ở Header khi bật chế độ Anh.
 export const CATEGORY_DISPLAY_NAME_EN: Record<ToolCategory, string> = {
   image: "Image Tools",
   document: "PDF Tools",
@@ -402,8 +429,6 @@ export const CATEGORY_DISPLAY_NAME_EN: Record<ToolCategory, string> = {
   utility: "Utilities",
 };
 
-// Danh sách tool được liên kết nhanh ở Footer + "Công cụ nổi bật" trong mega
-// dropdown của Header — 1 nguồn duy nhất để 2 nơi luôn khớp nhau.
 export const POPULAR_TOOL_SLUGS = [
   "remove-logo",
   "blur-background",

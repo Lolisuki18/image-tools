@@ -18,9 +18,7 @@ const T = {
 
 type UploadZoneProps = {
   onFilesSelected: (files: File[]) => void;
-  /** MIME types accepted by the file input. Defaults to JPG/PNG/WebP. */
   acceptedTypes?: string[];
-  /** Human-readable list shown in the hint text and rejection banner. */
   acceptedLabel?: string;
 };
 
@@ -34,12 +32,8 @@ export default function UploadZone({
   const [rejectedCount, setRejectedCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
-  // Counter-based drag tracking: prevents flicker when mouse enters child elements
   const dragCounter = useRef(0);
 
-  // Hiệu ứng gợn sóng (ripple) tại đúng điểm vừa bấm — span tạm được DOM API
-  // tạo/xoá trực tiếp, không cần state React vì chỉ là hiệu ứng thị giác
-  // thoáng qua, không ảnh hưởng tới render.
   const handleZoneClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const zone = zoneRef.current;
     if (zone) {
@@ -65,33 +59,27 @@ export default function UploadZone({
 
   const handleFiles = useCallback(
     (fileList: FileList | null | File[]) => {
-      const allFiles = fileList instanceof FileList
-        ? Array.from(fileList)
-        : fileList ?? [];
+      const allFiles =
+        fileList instanceof FileList ? Array.from(fileList) : (fileList ?? []);
       const validFiles = allFiles.filter((file) => acceptedTypes.includes(file.type));
       setRejectedCount(allFiles.length - validFiles.length);
       if (validFiles.length > 0) {
         onFilesSelected(validFiles);
       }
     },
-    [onFilesSelected, acceptedTypes],
+    [onFilesSelected, acceptedTypes]
   );
 
   // Clipboard paste listener (global, with guard clause)
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
       // Guard: skip if user is typing in an input/textarea
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
         return;
 
       const files = e.clipboardData?.files;
       if (files && files.length > 0) {
-        const imageFiles = Array.from(files).filter((f) =>
-          f.type.startsWith("image/"),
-        );
+        const imageFiles = Array.from(files).filter((f) => f.type.startsWith("image/"));
         if (imageFiles.length > 0) handleFiles(imageFiles);
       }
     };
@@ -132,7 +120,10 @@ export default function UploadZone({
         }`}
       >
         {isDragging && (
-          <div aria-hidden className="upload-zone-mesh bg-mesh-gradient pointer-events-none absolute inset-0" />
+          <div
+            aria-hidden
+            className="upload-zone-mesh bg-mesh-gradient pointer-events-none absolute inset-0"
+          />
         )}
 
         <div
@@ -183,13 +174,15 @@ export default function UploadZone({
           <span>
             {locale === "en" ? (
               <>
-                <span className="font-medium">{rejectedCount} file{rejectedCount === 1 ? "" : "s"}</span> not
-                supported and skipped (only {acceptedLabel} accepted).
+                <span className="font-medium">
+                  {rejectedCount} file{rejectedCount === 1 ? "" : "s"}
+                </span>{" "}
+                not supported and skipped (only {acceptedLabel} accepted).
               </>
             ) : (
               <>
-                <span className="font-medium">{rejectedCount} file</span> không được hỗ trợ
-                đã bị bỏ qua (chỉ nhận {acceptedLabel}).
+                <span className="font-medium">{rejectedCount} file</span> không được hỗ
+                trợ đã bị bỏ qua (chỉ nhận {acceptedLabel}).
               </>
             )}
           </span>

@@ -5,15 +5,17 @@ import Tooltip from "@/components/ui/Tooltip";
 import { useAudioEnabled, toggleAudioEnabled } from "@/lib/sound";
 import { useLocale } from "@/hooks/useLocale";
 
-/** Bật/tắt âm thanh phản hồi cực nhẹ (hoàn tất batch, kéo slider...) — mặc
- * định tắt, người dùng tự bật nếu thích. */
 export default function SoundToggle() {
   const locale = useLocale();
   const enabled = useAudioEnabled();
   const label =
     locale === "en"
-      ? enabled ? "Mute feedback sound" : "Enable feedback sound"
-      : enabled ? "Tắt âm thanh phản hồi" : "Bật âm thanh phản hồi";
+      ? enabled
+        ? "Mute feedback sound"
+        : "Enable feedback sound"
+      : enabled
+        ? "Tắt âm thanh phản hồi"
+        : "Bật âm thanh phản hồi";
 
   return (
     <Tooltip label={label}>

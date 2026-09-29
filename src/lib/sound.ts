@@ -4,8 +4,6 @@ import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "audio-enabled";
 
-// Mặc định TẮT — âm thanh bất ngờ ngay khi vào site sẽ gây khó chịu, người
-// dùng tự bật nếu muốn qua nút loa trong Header (tính năng opt-in).
 let enabled = false;
 let initialized = false;
 const listeners = new Set<() => void>();
@@ -60,17 +58,20 @@ function getAudioContext(): AudioContext | null {
   if (!audioCtx) {
     const Ctor =
       window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
     if (!Ctor) return null;
     audioCtx = new Ctor();
   }
   return audioCtx;
 }
 
-// Tổng hợp âm thanh trực tiếp bằng Web Audio API oscillator — không cần file
-// audio nào, nhất quán với triết lý "không thêm dependency mới" của repo
-// (giống burstConfetti dùng canvas thuần thay vì thư viện confetti).
-function playTone(freq: number, durationMs: number, type: OscillatorType, gainPeak: number) {
+function playTone(
+  freq: number,
+  durationMs: number,
+  type: OscillatorType,
+  gainPeak: number
+) {
   load();
   if (!enabled) return;
   const ctx = getAudioContext();

@@ -8,10 +8,6 @@ import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { MetadataStripItem } from "./types";
 
-// Helpers dưới đây cố ý copy từ useImageConverter.ts/useImageCompressor.ts
-// thay vì dùng chung, để tool này không bao giờ đụng vào (và không thể làm
-// hỏng) logic đã verify của các tool kia.
-
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -22,8 +18,6 @@ function withSuffix(name: string, suffix: string, ext: string) {
   return `${base}${suffix}.${ext}`;
 }
 
-// Xóa metadata không cần chọn chất lượng — cố định ở mức cao để gần như
-// không nhận thấy khác biệt, tránh thêm 1 thanh trượt không cần thiết.
 const STRIP_QUALITY = 92;
 const STRIP_TIMEOUT_MS = 20_000;
 const MAX_CONCURRENT_STRIPS = 3;
@@ -75,86 +69,89 @@ export function useMetadataStripper() {
   const [items, setItems] = useState<MetadataStripItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
   const activeTasksRef = useRef<Set<Promise<void>>>(new Set());
-  // Đánh dấu id đã bị xóa NGAY LÚC xóa (đồng bộ) — không dùng cách kiểm tra
-  // "còn tồn tại trong state hiện tại" vì state chỉ đồng bộ qua effect, luôn
-  // trễ hơn 1 nhịp so với lúc addFiles kích hoạt xử lý cho item vừa thêm.
   const removedIdsRef = useRef<Set<string>>(new Set());
 
-  const stripOne = useCallback(async (id: string, file: File) => {
-    if (removedIdsRef.current.has(id)) return;
+  const stripOne = useCallback(
+    async (id: string, file: File) => {
+      if (removedIdsRef.current.has(id)) return;
 
-    abortControllersRef.current.get(id)?.abort();
-    const controller = new AbortController();
-    abortControllersRef.current.set(id, controller);
-    const isCurrent = () => abortControllersRef.current.get(id) === controller;
+      abortControllersRef.current.get(id)?.abort();
+      const controller = new AbortController();
+      abortControllersRef.current.set(id, controller);
+      const isCurrent = () => abortControllersRef.current.get(id) === controller;
 
-    try {
-      const targetFormat = resolveImageFormat(file.type);
-      const resultBlob = await withTimeout(
-        convertImageToFormat(file, targetFormat, STRIP_QUALITY, controller.signal, locale),
-        STRIP_TIMEOUT_MS,
-        locale === "en"
-          ? "Processing the image is taking too long, please try another image"
-          : "Xử lý ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
-        () => controller.abort()
-      );
+      try {
+        const targetFormat = resolveImageFormat(file.type);
+        const resultBlob = await withTimeout(
+          convertImageToFormat(
+            file,
+            targetFormat,
+            STRIP_QUALITY,
+            controller.signal,
+            locale
+          ),
+          STRIP_TIMEOUT_MS,
+          locale === "en"
+            ? "Processing the image is taking too long, please try another image"
+            : "Xử lý ảnh mất quá nhiều thời gian, vui lòng thử ảnh khác",
+          () => controller.abort()
+        );
 
-      if (!isCurrent()) return;
-      abortControllersRef.current.delete(id);
-      const resultUrl = URL.createObjectURL(resultBlob);
-      // convertImageToFormat() giải mã ảnh qua createImageBitmap với
-      // imageOrientation: "from-image" (xem imageLoader.ts) nên chiều xoay
-      // EXIF đã được "chốt cứng" vào pixel trước khi encode lại — ảnh xuất
-      // ra vẫn hiển thị đúng chiều dù tag orientation (và mọi EXIF khác) đã
-      // bị xóa sạch, đây là hành vi đúng chứ không phải thiếu sót.
-      const outputFileName = withSuffix(
-        file.name,
-        "-no-metadata",
-        FORMAT_EXTENSION[targetFormat]
-      );
+        if (!isCurrent()) return;
+        abortControllersRef.current.delete(id);
+        const resultUrl = URL.createObjectURL(resultBlob);
+        const outputFileName = withSuffix(
+          file.name,
+          "-no-metadata",
+          FORMAT_EXTENSION[targetFormat]
+        );
 
-      setItems((prev) =>
-        prev.map((item) => {
-          if (item.id !== id) return item;
-          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
-          return {
-            ...item,
-            status: "done",
-            resultBlob,
-            resultUrl,
-            resultSize: resultBlob.size,
-            outputFileName,
-          };
-        })
-      );
-    } catch (error) {
-      if (!isCurrent()) return;
-      abortControllersRef.current.delete(id);
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                status: "error",
-                errorMessage:
-                  error instanceof Error
-                    ? error.message
-                    : locale === "en"
-                      ? "Unknown error"
-                      : "Lỗi không xác định",
-              }
-            : item
-        )
-      );
-    }
-  }, [locale]);
+        setItems((prev) =>
+          prev.map((item) => {
+            if (item.id !== id) return item;
+            if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+            return {
+              ...item,
+              status: "done",
+              resultBlob,
+              resultUrl,
+              resultSize: resultBlob.size,
+              outputFileName,
+            };
+          })
+        );
+      } catch (error) {
+        if (!isCurrent()) return;
+        abortControllersRef.current.delete(id);
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  status: "error",
+                  errorMessage:
+                    error instanceof Error
+                      ? error.message
+                      : locale === "en"
+                        ? "Unknown error"
+                        : "Lỗi không xác định",
+                }
+              : item
+          )
+        );
+      }
+    },
+    [locale]
+  );
 
   const stripIds = useCallback(
     async (targets: { id: string; file: File }[]) => {
       if (targets.length === 0) return;
       const ids = targets.map((target) => target.id);
       setItems((prev) =>
-        prev.map((item) => (ids.includes(item.id) ? { ...item, status: "processing" as const } : item))
+        prev.map((item) =>
+          ids.includes(item.id) ? { ...item, status: "processing" as const } : item
+        )
       );
       await runWithConcurrency(
         targets,
@@ -176,8 +173,6 @@ export function useMetadataStripper() {
         status: "pending",
       }));
       setItems((prev) => [...prev, ...newItems]);
-      // Truyền thẳng {id, file} từ newItems — không tra cứu lại từ state,
-      // vì state chưa kịp đồng bộ trong cùng 1 tick này.
       stripIds(newItems.map((item) => ({ id: item.id, file: item.file })));
     },
     [stripIds]

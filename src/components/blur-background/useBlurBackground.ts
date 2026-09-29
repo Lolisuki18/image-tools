@@ -5,12 +5,8 @@ import { useLocale } from "@/hooks/useLocale";
 import { compositeBackgroundBlur, type ProtectRectPx } from "@/lib/imageBackgroundBlur";
 import type { BlurBackgroundItem, BlurBackgroundStatus, RectPx } from "./types";
 
-// Giới hạn an toàn trên mobile — đặc biệt iOS Safari với WASM silent crash,
-// cùng lý do với useBackgroundRemover.ts.
 const MAX_SAFE_DIMENSION = 1920;
 const DEFAULT_BLUR_AMOUNT = 60;
-// Debounce khi kéo slider/vẽ khung — composite lại (drawImage + blur filter +
-// encode) không "rẻ" tới mức chạy mượt trên mỗi tick.
 const RECOMPOSITE_DEBOUNCE_MS = 150;
 const MAX_PREVIEW_WIDTH = 640;
 const MAX_PREVIEW_HEIGHT = 640;
@@ -25,8 +21,6 @@ function withExtension(name: string, ext: string) {
   return `${base}.${ext}`;
 }
 
-/** Thu nhỏ ảnh về MAX_SAFE_DIMENSION nếu cần trước khi đưa vào AI model —
- * xem safeScaleFile trong useBackgroundRemover.ts cho lý do chi tiết. */
 async function safeScaleFile(file: File): Promise<File> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -45,7 +39,7 @@ async function safeScaleFile(file: File): Promise<File> {
       canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
       canvas.toBlob(
         (blob) => resolve(new File([blob!], file.name, { type: file.type })),
-        file.type,
+        file.type
       );
     };
     img.onerror = () => {
@@ -61,14 +55,13 @@ export function useBlurBackground() {
   const [item, setItem] = useState<BlurBackgroundItem | null>(null);
   const [blurAmount, setBlurAmountState] = useState(DEFAULT_BLUR_AMOUNT);
   const [protectRects, setProtectRectsState] = useState<RectPx[]>([]);
-  const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
+  const [previewSize, setPreviewSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const naturalSizeRef = useRef<{ width: number; height: number } | null>(null);
   const removedRef = useRef(false);
   const recompositeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Tăng mỗi lần recomposite() được gọi — chặn 1 lần chạy CŨ hoàn thành SAU
-  // 1 lần chạy MỚI (vd. kéo slider nhanh 2 lần liên tiếp) ghi đè kết quả mới
-  // hơn bằng kết quả cũ đã lỗi thời. Cùng nguyên tắc exportTokenRef ở
-  // RemoveLogoTool.tsx.
   const recompositeTokenRef = useRef(0);
 
   function revokeCurrentUrls(target: BlurBackgroundItem) {
@@ -76,9 +69,6 @@ export function useBlurBackground() {
     if (target.resultUrl) URL.revokeObjectURL(target.resultUrl);
   }
 
-  // Decode ảnh gốc 1 lần mỗi khi có item mới — chỉ để biết kích thước tự
-  // nhiên + tính preview scale cho RectSelectOverlay (chọn vùng giữ nét),
-  // không dùng để vẽ preview (BlurBackgroundTool hiển thị qua BeforeAfterSlider).
   useEffect(() => {
     if (!item?.originalUrl) {
       setPreviewSize(null);
@@ -90,7 +80,11 @@ export function useBlurBackground() {
     img.onload = () => {
       if (cancelled) return;
       naturalSizeRef.current = { width: img.naturalWidth, height: img.naturalHeight };
-      const scale = Math.min(1, MAX_PREVIEW_WIDTH / img.naturalWidth, MAX_PREVIEW_HEIGHT / img.naturalHeight);
+      const scale = Math.min(
+        1,
+        MAX_PREVIEW_WIDTH / img.naturalWidth,
+        MAX_PREVIEW_HEIGHT / img.naturalHeight
+      );
       setPreviewSize({
         width: Math.round(img.naturalWidth * scale),
         height: Math.round(img.naturalHeight * scale),
@@ -119,11 +113,27 @@ export function useBlurBackground() {
   );
 
   const recomposite = useCallback(
-    async (id: string, file: File, cutoutBlob: Blob, amount: number, protectRectsNatural: ProtectRectPx[]) => {
+    async (
+      id: string,
+      file: File,
+      cutoutBlob: Blob,
+      amount: number,
+      protectRectsNatural: ProtectRectPx[]
+    ) => {
       const token = ++recompositeTokenRef.current;
-      setItem((prev) => (prev?.id === id ? { ...prev, status: "compositing" as BlurBackgroundStatus } : prev));
+      setItem((prev) =>
+        prev?.id === id
+          ? { ...prev, status: "compositing" as BlurBackgroundStatus }
+          : prev
+      );
       try {
-        const resultBlob = await compositeBackgroundBlur(file, cutoutBlob, amount, protectRectsNatural, locale);
+        const resultBlob = await compositeBackgroundBlur(
+          file,
+          cutoutBlob,
+          amount,
+          protectRectsNatural,
+          locale
+        );
         if (removedRef.current || token !== recompositeTokenRef.current) return;
         setItem((prev) => {
           if (prev?.id !== id) return prev;
@@ -162,8 +172,17 @@ export function useBlurBackground() {
       if (recompositeTimerRef.current) clearTimeout(recompositeTimerRef.current);
       recompositeTimerRef.current = setTimeout(() => {
         setItem((current) => {
-          if (current?.cutoutBlob && (current.status === "done" || current.status === "compositing")) {
-            recomposite(current.id, current.file, current.cutoutBlob, amount, toNaturalRects(rects));
+          if (
+            current?.cutoutBlob &&
+            (current.status === "done" || current.status === "compositing")
+          ) {
+            recomposite(
+              current.id,
+              current.file,
+              current.cutoutBlob,
+              amount,
+              toNaturalRects(rects)
+            );
           }
           return current;
         });
@@ -223,10 +242,20 @@ export function useBlurBackground() {
             if (key.startsWith("fetch:") && total > 0) {
               const modelProgress = Math.round((current / total) * 100);
               setItem((prev) =>
-                prev?.id === id ? { ...prev, status: "loading-model" as BlurBackgroundStatus, modelProgress } : prev
+                prev?.id === id
+                  ? {
+                      ...prev,
+                      status: "loading-model" as BlurBackgroundStatus,
+                      modelProgress,
+                    }
+                  : prev
               );
             } else if (key.startsWith("compute:")) {
-              setItem((prev) => (prev?.id === id ? { ...prev, status: "processing" as BlurBackgroundStatus } : prev));
+              setItem((prev) =>
+                prev?.id === id
+                  ? { ...prev, status: "processing" as BlurBackgroundStatus }
+                  : prev
+              );
             }
           },
           output: { format: "image/png" as const, quality: 1 },
@@ -239,7 +268,11 @@ export function useBlurBackground() {
         if (removedRef.current) return;
         const msg = err instanceof Error ? err.message.toLowerCase() : "";
         const isOOM =
-          msg.includes("memory") || msg.includes("oom") || msg.includes("allocation") || msg.includes("wasm") || msg.includes("out of");
+          msg.includes("memory") ||
+          msg.includes("oom") ||
+          msg.includes("allocation") ||
+          msg.includes("wasm") ||
+          msg.includes("out of");
 
         setItem((prev) =>
           prev?.id === id

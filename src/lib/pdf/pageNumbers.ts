@@ -12,8 +12,6 @@ export type PageNumberConfig = {
 const MARGIN = 24; // point, ~8.5mm lề an toàn tính từ mép trang
 const FONT_SIZE = 11;
 
-/** Đánh số trang tự động lên mọi trang — dùng font chuẩn Helvetica (không cần
- * nhúng font tùy chỉnh) vì đây là văn bản phụ trợ, không phải nội dung chính. */
 export async function addPageNumbers(
   fileBytes: ArrayBuffer,
   config: PageNumberConfig,
@@ -38,8 +36,17 @@ export async function addPageNumbers(
     const { width, height } = page.getSize();
     const textWidth = font.widthOfTextAtSize(label, FONT_SIZE);
     const x =
-      col === "left" ? MARGIN : col === "right" ? width - MARGIN - textWidth : (width - textWidth) / 2;
-    const y = row === "bottom" ? MARGIN : row === "top" ? height - MARGIN - FONT_SIZE : height / 2;
+      col === "left"
+        ? MARGIN
+        : col === "right"
+          ? width - MARGIN - textWidth
+          : (width - textWidth) / 2;
+    const y =
+      row === "bottom"
+        ? MARGIN
+        : row === "top"
+          ? height - MARGIN - FONT_SIZE
+          : height / 2;
 
     page.drawText(label, { x, y, size: FONT_SIZE, font, color: rgb(0, 0, 0) });
   });

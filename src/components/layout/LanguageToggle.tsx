@@ -3,10 +3,6 @@
 import { useLocale, setLocale } from "@/hooks/useLocale";
 import Tooltip from "@/components/ui/Tooltip";
 
-/** Nút chuyển ngôn ngữ Việt/Anh — mirror đúng khuôn ThemeToggle.tsx (cùng
- * kích thước, cùng dùng Tooltip) nhưng không đổi URL: chỉ đổi chữ hiển thị ở
- * khung UI dùng chung (Header/Footer/trang chủ/4 trang thông tin), lưu lựa
- * chọn vào localStorage qua useLocale(). */
 export default function LanguageToggle() {
   const locale = useLocale();
   const isEn = locale === "en";

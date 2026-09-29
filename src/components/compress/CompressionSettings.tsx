@@ -11,7 +11,6 @@ type CompressionSettingsProps = {
   disabled?: boolean;
 };
 
-/** Returns a colour class based on quality level */
 function qualityColor(q: number) {
   if (q <= 40) return "text-red-500";
   if (q <= 65) return "text-amber-500";
@@ -29,15 +28,20 @@ export default function CompressionSettings({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm">
       {/* Gradient accent top */}
-      <div className="h-0.5 bg-gradient-to-r from-primary via-blue-400 to-sky-400" />
+      <div className="h-0.5 bg-linear-to-r from-primary via-blue-400 to-sky-400" />
 
       <div className="p-5">
         {/* Quality slider */}
         <div className="flex items-center justify-between">
-          <label htmlFor="quality" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor="quality"
+            className="text-sm font-semibold text-slate-700 dark:text-slate-200"
+          >
             {locale === "en" ? "Compression quality" : "Mức chất lượng nén"}
           </label>
-          <span className={`text-sm font-bold transition-colors duration-300 ${qualityColor(quality)}`}>
+          <span
+            className={`text-sm font-bold transition-colors duration-300 ${qualityColor(quality)}`}
+          >
             {quality}%
           </span>
         </div>

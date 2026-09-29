@@ -10,8 +10,6 @@ type SignaturePadProps = {
   disabled?: boolean;
 };
 
-// Độ phân giải nội bộ canvas cao hơn kích thước CSS hiển thị — chữ ký nét
-// mượt hơn khi chèn vào PDF ở kích thước lớn hơn khung vẽ gốc.
 const CANVAS_WIDTH = 600;
 const CANVAS_HEIGHT = 220;
 
@@ -28,7 +26,10 @@ export default function SignaturePad({ onChange, disabled }: SignaturePadProps) 
     const bounds = canvas.getBoundingClientRect();
     const scaleX = canvas.width / bounds.width;
     const scaleY = canvas.height / bounds.height;
-    return { x: (e.clientX - bounds.left) * scaleX, y: (e.clientY - bounds.top) * scaleY };
+    return {
+      x: (e.clientX - bounds.left) * scaleX,
+      y: (e.clientY - bounds.top) * scaleY,
+    };
   }, []);
 
   const handlePointerDown = useCallback(
@@ -36,10 +37,7 @@ export default function SignaturePad({ onChange, disabled }: SignaturePadProps) 
       if (disabled) return;
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Bỏ qua — không có capture thì vẽ vẫn hoạt động, chỉ kém bền hơn nếu
-        // con trỏ rời khỏi canvas giữa chừng nét vẽ.
-      }
+      } catch {}
       isDrawingRef.current = true;
       lastPointRef.current = pointFromEvent(e);
     },
@@ -110,7 +108,12 @@ export default function SignaturePad({ onChange, disabled }: SignaturePadProps) 
           </p>
         )}
       </div>
-      <Button variant="ghost" size="sm" onClick={handleClear} disabled={disabled || !hasDrawing}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={handleClear}
+        disabled={disabled || !hasDrawing}
+      >
         <Eraser size={14} />
         {locale === "en" ? "Clear" : "Xóa nét vẽ"}
       </Button>

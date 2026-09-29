@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
-import { compositeWatermarkToBlob, resolveImageFormat, type WatermarkConfig } from "@/lib/imageCanvas";
+import {
+  compositeWatermarkToBlob,
+  resolveImageFormat,
+  type WatermarkConfig,
+} from "@/lib/imageCanvas";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import type { Drawable } from "@/lib/imageLoader";
 import { saveBlob } from "@/lib/saveBlob";
@@ -20,11 +24,8 @@ function withSuffix(name: string, suffix: string, ext: string) {
 }
 
 const OUTPUT_QUALITY = 92;
-// Số ảnh xử lý watermark song song tối đa.
 const MAX_CONCURRENT_WATERMARKS = 3;
 
-// `globalExecuting` được chia sẻ giữa mọi lần gọi (qua ref của caller) để giới
-// hạn đồng thời vẫn đúng kể cả khi 2 lần "Áp dụng" chồng lấn thời gian.
 async function runWithConcurrency<T>(
   items: T[],
   limit: number,
@@ -49,10 +50,6 @@ export function useWatermarker() {
   const itemsRef = useRef<WatermarkItem[]>([]);
   const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
   const activeTasksRef = useRef<Set<Promise<void>>>(new Set());
-  // Tập id đã bị xóa, cập nhật ĐỒNG BỘ ngay lúc xóa — KHÔNG dùng positive
-  // check kiểu `itemsRef.current.some(...)` vì itemsRef chỉ đồng bộ qua effect
-  // bên dưới, luôn trễ hơn 1 nhịp so với việc kích hoạt xử lý ngay sau khi
-  // thêm/áp dụng — bug này đã gặp 2 lần trong dự án.
   const removedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -60,7 +57,12 @@ export function useWatermarker() {
   }, [items]);
 
   const watermarkOne = useCallback(
-    async (id: string, file: File, config: WatermarkConfig, logoDrawable: Drawable | null) => {
+    async (
+      id: string,
+      file: File,
+      config: WatermarkConfig,
+      logoDrawable: Drawable | null
+    ) => {
       if (removedIdsRef.current.has(id)) return;
 
       abortControllersRef.current.get(id)?.abort();
@@ -80,10 +82,14 @@ export function useWatermarker() {
           locale
         );
 
-        if (!isCurrent()) return; // bị xóa hoặc bị 1 lần Áp dụng mới hơn thay thế
+        if (!isCurrent()) return;
         abortControllersRef.current.delete(id);
         const resultUrl = URL.createObjectURL(blob);
-        const outputFileName = withSuffix(file.name, "-watermark", FORMAT_EXTENSION[outputFormat]);
+        const outputFileName = withSuffix(
+          file.name,
+          "-watermark",
+          FORMAT_EXTENSION[outputFormat]
+        );
 
         setItems((prev) =>
           prev.map((item) => {
@@ -142,7 +148,9 @@ export function useWatermarker() {
 
       const ids = targets.map((item) => item.id);
       setItems((prev) =>
-        prev.map((item) => (ids.includes(item.id) ? { ...item, status: "processing" as const } : item))
+        prev.map((item) =>
+          ids.includes(item.id) ? { ...item, status: "processing" as const } : item
+        )
       );
 
       await runWithConcurrency(

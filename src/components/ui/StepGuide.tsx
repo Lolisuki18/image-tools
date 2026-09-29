@@ -11,9 +11,10 @@ type StepGuideProps = {
   title?: string;
 };
 
-/** "Hướng dẫn sử dụng" dạng timeline ngang (desktop) / danh sách dọc đánh số
- * (mobile) — dùng cho các trang tool chính thay cho <ol> liệt kê thuần văn bản. */
-export default function StepGuide({ steps, title = "Hướng dẫn sử dụng" }: StepGuideProps) {
+export default function StepGuide({
+  steps,
+  title = "Hướng dẫn sử dụng",
+}: StepGuideProps) {
   return (
     <section className="mt-10 space-y-5">
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h2>
@@ -27,7 +28,10 @@ export default function StepGuide({ steps, title = "Hướng dẫn sử dụng" 
         {steps.map((step, index) => {
           const Icon = step.icon;
           return (
-            <div key={step.title} className="relative flex flex-1 flex-col items-center px-2 text-center">
+            <div
+              key={step.title}
+              className="relative flex flex-1 flex-col items-center px-2 text-center"
+            >
               <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-md shadow-primary/20 ring-4 ring-[var(--color-surface)]">
                 {index + 1}
               </span>

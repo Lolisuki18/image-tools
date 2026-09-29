@@ -11,16 +11,10 @@ type FloatingQueuePanelProps = {
   total: number;
   done: number;
   processing: boolean;
-  /** Danh từ đơn vị hiển thị trong text tiến trình — "ảnh" hoặc "trang". */
   itemLabel?: string;
-  /** Chỉ hiện panel khi tổng số mục vượt ngưỡng này — tránh làm phiền các
-   * batch nhỏ vốn đã có action bar + ProgressBar inline đủ rõ ràng rồi. */
   threshold?: number;
 };
 
-/** Bảng quản lý tiến trình nổi ở góc dưới bên phải — thay cho việc phải cuộn
- * theo dõi một danh sách rất dài khi xử lý hàng loạt (>20 mục), giống giao
- * diện upload nổi của Google Drive. Tự ẩn khi số mục dưới ngưỡng. */
 export default function FloatingQueuePanel({
   total,
   done,
@@ -30,8 +24,13 @@ export default function FloatingQueuePanel({
 }: FloatingQueuePanelProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const { isSupported: pipSupported, isOpen: pipOpen, open: openPip, close: closePip, pipWindow } =
-    useDocumentPictureInPicture();
+  const {
+    isSupported: pipSupported,
+    isOpen: pipOpen,
+    open: openPip,
+    close: closePip,
+    pipWindow,
+  } = useDocumentPictureInPicture();
 
   if (total < threshold || dismissed) return null;
 
@@ -39,8 +38,6 @@ export default function FloatingQueuePanel({
 
   return (
     <>
-      {/* top-right (không phải bottom-right) để tránh đè lên ToastHost — cả 2
-      có thể cùng xuất hiện khi 1 batch >20 mục vừa xử lý xong. */}
       <div className="fixed top-20 right-5 z-[60] w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 fade-in-50 duration-200 dark:border-slate-800 dark:bg-slate-900/95">
         <div className="flex items-center gap-2 px-4 py-2.5">
           {processing ? (
@@ -54,7 +51,10 @@ export default function FloatingQueuePanel({
               : `Hoàn tất ${done}/${total} ${itemLabel}`}
           </p>
           {pipSupported && (
-            <PipToggleButton isOpen={pipOpen} onToggle={() => (pipOpen ? closePip() : openPip())} />
+            <PipToggleButton
+              isOpen={pipOpen}
+              onToggle={() => (pipOpen ? closePip() : openPip())}
+            />
           )}
           <button
             type="button"
@@ -92,7 +92,12 @@ export default function FloatingQueuePanel({
       {pipOpen &&
         pipWindow &&
         createPortal(
-          <PipProgressView total={total} done={done} processing={processing} itemLabel={itemLabel} />,
+          <PipProgressView
+            total={total}
+            done={done}
+            processing={processing}
+            itemLabel={itemLabel}
+          />,
           pipWindow.document.body
         )}
     </>

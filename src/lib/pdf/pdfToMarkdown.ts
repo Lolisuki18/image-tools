@@ -21,7 +21,6 @@ async function extractPageLines(page: PDFPageProxy): Promise<Line[]> {
   let maxHeight = 0;
 
   for (const item of content.items) {
-    // TextMarkedContent (không có `str`) không mang nội dung văn bản — bỏ qua.
     if (!("str" in item)) continue;
     if (item.str.length > 0) {
       buffer += item.str;
@@ -38,13 +37,6 @@ async function extractPageLines(page: PDFPageProxy): Promise<Line[]> {
   return lines;
 }
 
-/**
- * Trích văn bản PDF ra Markdown bằng heuristic (cỡ chữ tương đối để đoán
- * heading, tiền tố "•"/"-"/"1." để đoán danh sách) — KHÔNG phải parser layout
- * thật, nên độ chính xác phụ thuộc nhiều vào cấu trúc file gốc. Bảng biểu,
- * layout nhiều cột, hoặc PDF dạng ảnh scan (không có text layer) đều là điểm
- * yếu đã biết — xem banner cảnh báo ở PdfToMarkdownTool.
- */
 export async function pdfToMarkdown(
   fileBytes: ArrayBuffer,
   fileName: string,
@@ -65,7 +57,10 @@ export async function pdfToMarkdown(
         : "_Không tìm thấy văn bản có thể trích xuất trong file PDF này — có thể đây là bản scan dạng ảnh. Hãy thử công cụ OCR PDF thay thế._";
     }
 
-    const sizes = allLines.map((l) => l.fontSize).filter((s) => s > 0).sort((a, b) => a - b);
+    const sizes = allLines
+      .map((l) => l.fontSize)
+      .filter((s) => s > 0)
+      .sort((a, b) => a - b);
     const median = sizes.length > 0 ? sizes[Math.floor(sizes.length / 2)] : 10;
 
     const blocks: string[] = [];

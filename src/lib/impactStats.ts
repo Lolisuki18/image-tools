@@ -18,25 +18,25 @@ function load() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ImpactStats>;
-      if (typeof parsed.imagesProcessed === "number" && typeof parsed.bytesSaved === "number") {
-        stats = { imagesProcessed: parsed.imagesProcessed, bytesSaved: parsed.bytesSaved };
+      if (
+        typeof parsed.imagesProcessed === "number" &&
+        typeof parsed.bytesSaved === "number"
+      ) {
+        stats = {
+          imagesProcessed: parsed.imagesProcessed,
+          bytesSaved: parsed.bytesSaved,
+        };
       }
     }
-  } catch {
-    // Dữ liệu hỏng hoặc localStorage bị chặn — giữ mặc định 0, không ảnh
-    // hưởng chức năng chính của các tool.
-  }
+  } catch {}
 }
 
 function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
-  } catch {
-    // Bỏ qua — thống kê chỉ mất khi tải lại trang.
-  }
+  } catch {}
 }
 
-/** Cộng dồn số ảnh đã xử lý + dung lượng tiết kiệm được (byte) vào thống kê cục bộ. */
 export function recordImpact(imagesCount: number, bytesSaved = 0) {
   load();
   if (imagesCount <= 0 && bytesSaved <= 0) return;

@@ -12,8 +12,6 @@ type Props = {
   onDismiss: () => void;
 };
 
-/** Banner gợi ý 1-click chuyển sang tool phù hợp hơn, hiện ngay sau khi phân
- * tích ảnh vừa upload (Phase 13.1 Smart Auto-Suggest). */
 export default function SmartSuggestBanner({ suggestion, onAccept, onDismiss }: Props) {
   const locale = useLocale();
   const toolName =

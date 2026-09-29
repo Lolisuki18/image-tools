@@ -1,39 +1,64 @@
-// Registry các "node" dùng được trong Quy trình ảnh (Phase 15.2 — MVP).
-// File này CHỈ bọc lại các hàm pure (File, config) => Promise<Blob> đã có sẵn
-// trong src/lib/ — không viết lại logic xử lý ảnh nào ở đây. Giữ file thuần
-// framework-free (không React) giống các file src/lib/*.ts khác, để tách biệt
-// khỏi phần form cấu hình UI (xem pipelineNodeConfigs.tsx).
-//
-// Chỉ những tool có thể cấu hình bằng form đơn giản (không cần thao tác UI
-// trực tiếp như kéo crop/vẽ rect) mới được đưa vào đây — xem phần "Loại trừ
-// khỏi 15.2" trong plan để biết lý do crop-resize/grid-splitter/avatar-crop/
-// OCR/pdf-* không có mặt.
-
 import type { LucideIcon } from "lucide-react";
-import { ImageDown, FileImage, ShieldOff, Stamp, EyeOff, AppWindowMac, Eraser } from "lucide-react";
-import { convertImageToFormat, FORMAT_EXTENSION, type ImageFormat } from "./imageConversion";
-import { resolveImageFormat, compositeWatermarkToBlob, type GridPosition } from "./imageCanvas";
-import { compositeCensorToBlob, type CensorEffect, type CensorRectPx } from "./imageEffects";
-import { compositeScreenshotFrameToBlob, type FrameBackground, type FrameStyle } from "./imageFrame";
+import {
+  ImageDown,
+  FileImage,
+  ShieldOff,
+  Stamp,
+  EyeOff,
+  AppWindowMac,
+  Eraser,
+} from "lucide-react";
+import {
+  convertImageToFormat,
+  FORMAT_EXTENSION,
+  type ImageFormat,
+} from "./imageConversion";
+import {
+  resolveImageFormat,
+  compositeWatermarkToBlob,
+  type GridPosition,
+} from "./imageCanvas";
+import {
+  compositeCensorToBlob,
+  type CensorEffect,
+  type CensorRectPx,
+} from "./imageEffects";
+import {
+  compositeScreenshotFrameToBlob,
+  type FrameBackground,
+  type FrameStyle,
+} from "./imageFrame";
 import { loadDrawable, getDrawableSize, closeDrawable } from "./imageLoader";
 import type { Locale } from "@/hooks/useLocale";
 
 const REENCODE_QUALITY = 92;
 
-// ─── Config type cho từng node ────────────────────────────────────────────
 export type CompressNodeConfig = { quality: number };
 export type ConvertNodeConfig = { format: ImageFormat; quality: number };
 export type StripMetadataNodeConfig = Record<string, never>;
-// WatermarkConfig gốc không mang File (component gốc giữ File riêng ở state,
-// tự resolve thành Drawable trước khi gọi compositeWatermarkToBlob) — node
-// trong pipeline cần tự mang theo logoFile vì config là dữ liệu duy nhất
-// được lưu trên mỗi node instance.
+
 export type WatermarkNodeConfig =
-  | { mode: "logo"; position: GridPosition; opacity: number; scalePercent: number; logoFile: File | null }
-  | { mode: "text"; position: GridPosition; opacity: number; text: string; color: string; fontSizePercent: number };
+  | {
+      mode: "logo";
+      position: GridPosition;
+      opacity: number;
+      scalePercent: number;
+      logoFile: File | null;
+    }
+  | {
+      mode: "text";
+      position: GridPosition;
+      opacity: number;
+      text: string;
+      color: string;
+      fontSizePercent: number;
+    };
 export type CensorAreaPreset = "full" | "center" | "top-strip" | "bottom-strip";
 export type CensorBlurNodeConfig = { preset: CensorAreaPreset; effect: CensorEffect };
-export type ScreenshotFrameNodeConfig = { background: FrameBackground; frameStyle: FrameStyle };
+export type ScreenshotFrameNodeConfig = {
+  background: FrameBackground;
+  frameStyle: FrameStyle;
+};
 export type BgRemoveNodeConfig = Record<string, never>;
 
 export type PipelineNodeConfigMap = {
@@ -61,10 +86,19 @@ export type PipelineNodeDef<Id extends PipelineNodeId = PipelineNodeId> = {
 
 type AnyPipelineNodeDef = { [Id in PipelineNodeId]: PipelineNodeDef<Id> }[PipelineNodeId];
 
-function computeCensorRect(preset: CensorAreaPreset, width: number, height: number): CensorRectPx {
+function computeCensorRect(
+  preset: CensorAreaPreset,
+  width: number,
+  height: number
+): CensorRectPx {
   switch (preset) {
     case "center":
-      return { x: width * 0.25, y: height * 0.25, width: width * 0.5, height: height * 0.5 };
+      return {
+        x: width * 0.25,
+        y: height * 0.25,
+        width: width * 0.5,
+        height: height * 0.5,
+      };
     case "top-strip":
       return { x: 0, y: 0, width, height: height * 0.25 };
     case "bottom-strip":
@@ -102,7 +136,8 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     descriptionEn: "Converts the image to JPG, PNG, or WebP.",
     icon: FileImage,
     defaultConfig: { format: "webp", quality: 90 },
-    run: (file, config, locale) => convertImageToFormat(file, config.format, config.quality, undefined, locale),
+    run: (file, config, locale) =>
+      convertImageToFormat(file, config.format, config.quality, undefined, locale),
   },
   {
     id: "strip-metadata",
@@ -113,7 +148,13 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     icon: ShieldOff,
     defaultConfig: {},
     run: (file, _config, locale) =>
-      convertImageToFormat(file, resolveImageFormat(file.type), REENCODE_QUALITY, undefined, locale),
+      convertImageToFormat(
+        file,
+        resolveImageFormat(file.type),
+        REENCODE_QUALITY,
+        undefined,
+        locale
+      ),
   },
   {
     id: "watermark",
@@ -155,7 +196,8 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     label: "Làm mờ / Che",
     labelEn: "Blur / Censor",
     description: "Che 1 vùng ảnh theo preset vị trí (không kéo-chọn tự do).",
-    descriptionEn: "Censors an area of the image using a position preset (no free-form selection).",
+    descriptionEn:
+      "Censors an area of the image using a position preset (no free-form selection).",
     icon: EyeOff,
     defaultConfig: { preset: "center", effect: { kind: "blur", intensity: "medium" } },
     run: async (file, config, locale) => {
@@ -186,29 +228,39 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
       frameStyle: "macos",
     },
     run: (file, config, locale) =>
-      compositeScreenshotFrameToBlob(file, config.background, { frameStyle: config.frameStyle }, undefined, locale),
+      compositeScreenshotFrameToBlob(
+        file,
+        config.background,
+        { frameStyle: config.frameStyle },
+        undefined,
+        locale
+      ),
   },
   {
     id: "bg-remove",
     label: "Xóa nền ảnh",
     labelEn: "Remove background",
     description: "Tự động xóa phông nền bằng AI — lần đầu chạy cần tải model (~10-30s).",
-    descriptionEn: "Automatically removes the background using AI — the first run needs to load the model (~10-30s).",
+    descriptionEn:
+      "Automatically removes the background using AI — the first run needs to load the model (~10-30s).",
     icon: Eraser,
     defaultConfig: {},
     run: async (file) => {
-      // Dynamic import bắt buộc — nếu để top-level, trang Quy trình ảnh sẽ
-      // luôn tải kèm model AI dù người dùng không thêm node này.
       const { removeBackground } = await import("@imgly/background-removal");
       return removeBackground(file, { output: { format: "image/png" } });
     },
   },
 ];
 
-export function getPipelineNodeDef(id: PipelineNodeId, locale: Locale = "vi"): AnyPipelineNodeDef {
+export function getPipelineNodeDef(
+  id: PipelineNodeId,
+  locale: Locale = "vi"
+): AnyPipelineNodeDef {
   const def = PIPELINE_NODES.find((node) => node.id === id);
   if (!def)
-    throw new Error(locale === "en" ? `Node "${id}" not found` : `Không tìm thấy node "${id}"`);
+    throw new Error(
+      locale === "en" ? `Node "${id}" not found` : `Không tìm thấy node "${id}"`
+    );
   return def;
 }
 

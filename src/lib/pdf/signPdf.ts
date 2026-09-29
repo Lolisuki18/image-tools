@@ -4,21 +4,13 @@ import type { Locale } from "@/hooks/useLocale";
 export type SignPdfConfig = {
   position: GridPosition;
   scalePercent: number;
-  /** 0-based, danh sách trang được chèn chữ ký — trang khác giữ nguyên. */
   pageIndices: number[];
 };
 
-/** Dùng chung với preview (SignPdfPreview.tsx) để tính vị trí overlay khớp
- * 1:1 với kết quả xuất thật — xem comment tại đó về việc đảo trục Y giữa hệ
- * tọa độ PDF (gốc dưới-trái) và canvas/CSS (gốc trên-trái). */
 export const MARGIN_FRAC = 0.04;
 
-// Re-export để SignPdfPreview.tsx không cần đổi import — bản thân logic tách
-// vị trí giờ chỉ có 1 nguồn duy nhất ở imageCanvas.ts.
 export { splitPosition };
 
-/** Chèn ảnh chữ ký (vẽ tay hoặc upload) lên các trang đã chọn — khác
- * watermarkPdf.ts vốn áp dụng cho MỌI trang không điều kiện. */
 export async function signPdfPages(
   fileBytes: ArrayBuffer,
   signature: { bytes: ArrayBuffer; mimeType: string },
@@ -26,7 +18,9 @@ export async function signPdfPages(
   locale: Locale = "vi"
 ): Promise<Blob> {
   if (config.pageIndices.length === 0) {
-    throw new Error(locale === "en" ? "Select at least 1 page to sign." : "Chọn ít nhất 1 trang để ký.");
+    throw new Error(
+      locale === "en" ? "Select at least 1 page to sign." : "Chọn ít nhất 1 trang để ký."
+    );
   }
 
   const { PDFDocument } = await import("pdf-lib");
@@ -42,14 +36,18 @@ export async function signPdfPages(
   }
 
   const embedded =
-    signature.mimeType === "image/png" ? await doc.embedPng(signature.bytes) : await doc.embedJpg(signature.bytes);
+    signature.mimeType === "image/png"
+      ? await doc.embedPng(signature.bytes)
+      : await doc.embedJpg(signature.bytes);
   const [row, col] = splitPosition(config.position);
 
   for (const pageIndex of config.pageIndices) {
     const page = pages[pageIndex];
     if (!page) {
       throw new Error(
-        locale === "en" ? `Page ${pageIndex + 1} doesn't exist` : `Trang ${pageIndex + 1} không tồn tại`
+        locale === "en"
+          ? `Page ${pageIndex + 1} doesn't exist`
+          : `Trang ${pageIndex + 1} không tồn tại`
       );
     }
 
@@ -59,8 +57,18 @@ export async function signPdfPages(
     const drawHeight = embedded.height * scale;
     const marginX = width * MARGIN_FRAC;
     const marginY = height * MARGIN_FRAC;
-    const x = col === "left" ? marginX : col === "right" ? width - marginX - drawWidth : (width - drawWidth) / 2;
-    const y = row === "bottom" ? marginY : row === "top" ? height - marginY - drawHeight : (height - drawHeight) / 2;
+    const x =
+      col === "left"
+        ? marginX
+        : col === "right"
+          ? width - marginX - drawWidth
+          : (width - drawWidth) / 2;
+    const y =
+      row === "bottom"
+        ? marginY
+        : row === "top"
+          ? height - marginY - drawHeight
+          : (height - drawHeight) / 2;
 
     page.drawImage(embedded, { x, y, width: drawWidth, height: drawHeight });
   }

@@ -1,19 +1,25 @@
 import { getPaletteSync } from "colorthief";
 import { encodeCanvas } from "./imageCanvas";
-import { type Drawable, loadDrawable, throwIfAborted, getDrawableSize, closeDrawable } from "./imageLoader";
+import {
+  type Drawable,
+  loadDrawable,
+  throwIfAborted,
+  getDrawableSize,
+  closeDrawable,
+} from "./imageLoader";
 import type { Locale } from "@/hooks/useLocale";
 
-export type FrameBackground = { type: "solid" | "gradient"; colors: string[]; angleDeg?: number };
+export type FrameBackground = {
+  type: "solid" | "gradient";
+  colors: string[];
+  angleDeg?: number;
+};
 export type FrameStyle = "macos" | "browser" | "plain";
 
 export type FrameOptions = {
-  /** Tỷ lệ khoảng đệm quanh cửa sổ, theo cạnh dài hơn của destWidth/destHeight. 0.04–0.16, mặc định 0.08. */
   paddingRatio?: number;
-  /** Cường độ đổ bóng, 0 (tắt hẳn) – 1 (mặc định gốc). */
   shadowIntensity?: number;
   frameStyle?: FrameStyle;
-  /** Chỉ áp dụng khi frameStyle = "browser" — chữ hiển thị trong thanh địa
-   * chỉ giả lập. Bỏ trống thì thanh địa chỉ để trắng trơn. */
   addressBarText?: string;
 };
 
@@ -21,17 +27,19 @@ const DEFAULT_PADDING_RATIO = 0.08;
 const DEFAULT_SHADOW_INTENSITY = 1;
 const DEFAULT_FRAME_STYLE: FrameStyle = "macos";
 
-const CORNER_RADIUS_RATIO = 0.02; // × cạnh ngắn hơn của destWidth/destHeight
-const TITLEBAR_RATIO = 0.05; // × destWidth
-const SHADOW_BLUR_RATIO = 0.03; // × cạnh dài hơn
+const CORNER_RADIUS_RATIO = 0.02;
+const TITLEBAR_RATIO = 0.05;
+const SHADOW_BLUR_RATIO = 0.03;
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
-/** Cắt bớt text + thêm "…" nếu vượt quá maxWidth — ctx.font phải được set
- * trước khi gọi để measureText đo đúng. */
-function truncateToWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+function truncateToWidth(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string {
   if (ctx.measureText(text).width <= maxWidth) return text;
   let low = 0;
   let high = text.length;
@@ -56,22 +64,39 @@ function resolveOptions(options?: FrameOptions) {
   };
 }
 
-function computeFrameLayout(destWidth: number, destHeight: number, options?: FrameOptions) {
-  const { paddingRatio, shadowIntensity, frameStyle, addressBarText } = resolveOptions(options);
+function computeFrameLayout(
+  destWidth: number,
+  destHeight: number,
+  options?: FrameOptions
+) {
+  const { paddingRatio, shadowIntensity, frameStyle, addressBarText } =
+    resolveOptions(options);
   const padding = Math.round(Math.max(destWidth, destHeight) * paddingRatio);
-  const cornerRadius = clamp(Math.min(destWidth, destHeight) * CORNER_RADIUS_RATIO, 10, 32);
-  // Kiểu "plain" (không khung) bỏ hẳn dải titlebar — ảnh chụp màn hình bắt
-  // đầu ngay sau padding, chỉ còn bo góc + đổ bóng.
-  const titlebarHeight = frameStyle === "plain" ? 0 : clamp(destWidth * TITLEBAR_RATIO, 28, 56);
-  const shadowBlur = Math.max(destWidth, destHeight) * SHADOW_BLUR_RATIO * shadowIntensity;
-  return { padding, cornerRadius, titlebarHeight, shadowBlur, shadowIntensity, frameStyle, addressBarText };
+  const cornerRadius = clamp(
+    Math.min(destWidth, destHeight) * CORNER_RADIUS_RATIO,
+    10,
+    32
+  );
+  const titlebarHeight =
+    frameStyle === "plain" ? 0 : clamp(destWidth * TITLEBAR_RATIO, 28, 56);
+  const shadowBlur =
+    Math.max(destWidth, destHeight) * SHADOW_BLUR_RATIO * shadowIntensity;
+  return {
+    padding,
+    cornerRadius,
+    titlebarHeight,
+    shadowBlur,
+    shadowIntensity,
+    frameStyle,
+    addressBarText,
+  };
 }
 
-/** Kích thước canvas cần dựng cho 1 ảnh chụp màn hình có kích thước hiển thị
- * (destWidth × destHeight) — dùng để cấp phát canvas TRƯỚC khi gọi
- * paintScreenshotFrame, cho cả live preview (destWidth/Height đã downscale)
- * lẫn export thật (destWidth/Height = độ phân giải gốc). */
-export function computeFrameCanvasSize(destWidth: number, destHeight: number, options?: FrameOptions) {
+export function computeFrameCanvasSize(
+  destWidth: number,
+  destHeight: number,
+  options?: FrameOptions
+) {
   const { padding, titlebarHeight } = computeFrameLayout(destWidth, destHeight, options);
   return {
     width: destWidth + padding * 2,
@@ -79,10 +104,6 @@ export function computeFrameCanvasSize(destWidth: number, destHeight: number, op
   };
 }
 
-/** Pure/đồng bộ — dùng chung cho cả live preview canvas lẫn export thật.
- * naturalWidth/naturalHeight là kích thước THẬT của drawable (dùng làm vùng
- * nguồn cho drawImage); destWidth/destHeight là kích thước MUỐN vẽ ra (có thể
- * nhỏ hơn để preview rẻ, hoặc bằng natural để export đầy đủ chất lượng). */
 export function paintScreenshotFrame(
   ctx: CanvasRenderingContext2D,
   canvasWidth: number,
@@ -95,8 +116,15 @@ export function paintScreenshotFrame(
   background: FrameBackground,
   options?: FrameOptions
 ): void {
-  const { padding, cornerRadius, titlebarHeight, shadowBlur, shadowIntensity, frameStyle, addressBarText } =
-    computeFrameLayout(destWidth, destHeight, options);
+  const {
+    padding,
+    cornerRadius,
+    titlebarHeight,
+    shadowBlur,
+    shadowIntensity,
+    frameStyle,
+    addressBarText,
+  } = computeFrameLayout(destWidth, destHeight, options);
   const windowX = padding;
   const windowY = padding;
   const windowWidth = destWidth;
@@ -124,9 +152,7 @@ export function paintScreenshotFrame(
   }
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-  // 2. Đế đổ bóng — vẽ 1 rounded-rect đặc trong lúc bật shadow để tạo bóng đổ
-  // sạch viền, thay vì đổ bóng trực tiếp lên nội dung cửa sổ. Bỏ hẳn bước này
-  // khi shadowIntensity = 0 (người dùng kéo slider về 0).
+  // 2. Đế đổ bóng
   if (shadowIntensity > 0) {
     ctx.save();
     ctx.shadowColor = `rgba(0, 0, 0, ${(0.25 * shadowIntensity).toFixed(3)})`;
@@ -139,8 +165,7 @@ export function paintScreenshotFrame(
     ctx.restore();
   }
 
-  // 3. Titlebar (nếu có) + ảnh chụp màn hình trong 1 clip path CHUNG — bo tròn
-  // đúng cả 4 góc cửa sổ mà không cần tính riêng từng góc.
+  // 3. Titlebar (nếu có) + ảnh chụp màn hình trong 1 clip path CHUNG c.
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(windowX, windowY, windowWidth, windowHeight, cornerRadius);
@@ -161,8 +186,7 @@ export function paintScreenshotFrame(
       ctx.fill();
     });
 
-    // Kiểu "browser": thêm 1 thanh địa chỉ (pill bo tròn) bên phải 3 chấm —
-    // chỉ là hình dạng gợi nhớ thanh URL, không cần chữ (tránh phụ thuộc font).
+    // Kiểu "browser": thêm 1 thanh địa chỉ (pill bo tròn) bên phải 3 chấm
     if (frameStyle === "browser") {
       const dotsEndX = windowX + titlebarHeight * 0.7 + 3 * dotRadius * 3;
       const barHeight = titlebarHeight * 0.55;
@@ -216,10 +240,6 @@ export function paintScreenshotFrame(
   ctx.restore();
 }
 
-/** Full pipeline: load → dựng canvas đúng kích thước → vẽ khung → encode.
- * Luôn xuất PNG (màu phẳng/UI — tránh artifact JPEG), luôn ở độ phân giải gốc
- * (destWidth/Height = naturalWidth/Height), không bao giờ export từ canvas
- * preview đã downscale. */
 export async function compositeScreenshotFrameToBlob(
   file: File,
   background: FrameBackground,
@@ -235,7 +255,11 @@ export async function compositeScreenshotFrameToBlob(
   }
 
   const { width: sw, height: sh } = getDrawableSize(drawable);
-  const { width: canvasWidth, height: canvasHeight } = computeFrameCanvasSize(sw, sh, options);
+  const { width: canvasWidth, height: canvasHeight } = computeFrameCanvasSize(
+    sw,
+    sh,
+    options
+  );
 
   const canvas = document.createElement("canvas");
   canvas.width = canvasWidth;
@@ -250,7 +274,18 @@ export async function compositeScreenshotFrameToBlob(
     );
   }
 
-  paintScreenshotFrame(ctx, canvasWidth, canvasHeight, drawable, sw, sh, sw, sh, background, options);
+  paintScreenshotFrame(
+    ctx,
+    canvasWidth,
+    canvasHeight,
+    drawable,
+    sw,
+    sh,
+    sw,
+    sh,
+    background,
+    options
+  );
   closeDrawable(drawable);
 
   return encodeCanvas(canvas, "png", 100, signal, locale);
@@ -285,7 +320,10 @@ function hslToHex(h: number, sPercent: number, lPercent: number): string {
   else if (h < 240) [r, g, b] = [0, x, c];
   else if (h < 300) [r, g, b] = [x, 0, c];
   else [r, g, b] = [c, 0, x];
-  const toHex = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+  const toHex = (v: number) =>
+    Math.round((v + m) * 255)
+      .toString(16)
+      .padStart(2, "0");
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
@@ -313,7 +351,11 @@ export function computeAutoBackground(drawable: Drawable): FrameBackground {
 
     const colors = palette.slice(0, 2).map((color) => {
       const { h, s, l } = color.hsl();
-      return hslToHex(h, Math.max(s, AUTO_MIN_SATURATION), clamp(l, AUTO_MIN_LIGHTNESS, AUTO_MAX_LIGHTNESS));
+      return hslToHex(
+        h,
+        Math.max(s, AUTO_MIN_SATURATION),
+        clamp(l, AUTO_MIN_LIGHTNESS, AUTO_MAX_LIGHTNESS)
+      );
     });
     return { type: "gradient", colors, angleDeg: 135 };
   } catch {

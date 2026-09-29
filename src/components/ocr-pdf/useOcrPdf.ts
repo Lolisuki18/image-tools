@@ -3,17 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { loadPdfDocument } from "@/lib/pdf/thumbnail";
-import { rasterPdfPageForOcr, buildSearchablePdf, type PageOcrResult } from "@/lib/pdf/ocrPdf";
+import {
+  rasterPdfPageForOcr,
+  buildSearchablePdf,
+  type PageOcrResult,
+} from "@/lib/pdf/ocrPdf";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { OcrLang } from "@/components/ocr/types";
 
-// Type tối giản, tự khai báo — cùng lý do với useOcr.ts: không import type
-// tĩnh từ "tesseract.js", chỉ dynamic import() bên trong. Khác useOcr.ts:
-// cần thêm bbox từng từ để biết vị trí, phục vụ nhúng text ẩn. tesseract.js
-// v5+ không còn trả `data.words` phẳng — words nằm lồng trong
-// `data.blocks[].paragraphs[].lines[].words[]`, và `blocks` mặc định là
-// `null` trừ khi truyền output option `{ blocks: true }` cho recognize().
 type OcrWord = { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } };
 type OcrPdfWorker = {
   recognize: (
@@ -22,15 +20,15 @@ type OcrPdfWorker = {
     output?: { blocks: boolean }
   ) => Promise<{
     data: {
-      blocks:
-        | { paragraphs: { lines: { words: OcrWord[] }[] }[] }[]
-        | null;
+      blocks: { paragraphs: { lines: { words: OcrWord[] }[] }[] }[] | null;
     };
   }>;
   terminate: () => Promise<unknown>;
 };
 
-function flattenWords(blocks: { paragraphs: { lines: { words: OcrWord[] }[] }[] }[] | null): OcrWord[] {
+function flattenWords(
+  blocks: { paragraphs: { lines: { words: OcrWord[] }[] }[] }[] | null
+): OcrWord[] {
   if (!blocks) return [];
   const words: OcrWord[] = [];
   for (const block of blocks) {
@@ -45,7 +43,7 @@ function flattenWords(blocks: { paragraphs: { lines: { words: OcrWord[] }[] }[] 
 
 type ProgressLog = { status: string; progress: number };
 
-const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30MB — thấp hơn các tool khác vì mỗi trang raster + OCR khá nặng
+const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024;
 const MAX_OCR_PAGES = 30;
 
 const STATUS_LABEL_VI: Record<string, string> = {
@@ -71,8 +69,12 @@ export function useOcrPdf() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileBytes, setFileBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [status, setStatus] = useState<"idle" | "loading" | "processing" | "done" | "error">("idle");
-  const [progress, setProgress] = useState<{ processed: number; total: number } | null>(null);
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "processing" | "done" | "error"
+  >("idle");
+  const [progress, setProgress] = useState<{ processed: number; total: number } | null>(
+    null
+  );
   const [progressLabel, setProgressLabel] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -85,29 +87,32 @@ export function useOcrPdf() {
     };
   }, []);
 
-  const getWorker = useCallback(async (lang: OcrLang) => {
-    if (workerRef.current && workerRef.current.lang === lang) {
-      return workerRef.current.worker;
-    }
-    if (workerRef.current) {
-      await workerRef.current.worker.terminate();
-      workerRef.current = null;
-    }
+  const getWorker = useCallback(
+    async (lang: OcrLang) => {
+      if (workerRef.current && workerRef.current.lang === lang) {
+        return workerRef.current.worker;
+      }
+      if (workerRef.current) {
+        await workerRef.current.worker.terminate();
+        workerRef.current = null;
+      }
 
-    const { createWorker } = await import("tesseract.js");
-    const worker = (await createWorker(lang, undefined, {
-      workerPath: tesseractAssetUrl("worker.min.js"),
-      corePath: tesseractAssetUrl("core"),
-      langPath: tesseractAssetUrl("lang-data"),
-      logger: (log: ProgressLog) => {
-        const statusLabel = locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL_VI;
-        setProgressLabel(statusLabel[log.status] ?? log.status);
-      },
-    })) as unknown as OcrPdfWorker;
+      const { createWorker } = await import("tesseract.js");
+      const worker = (await createWorker(lang, undefined, {
+        workerPath: tesseractAssetUrl("worker.min.js"),
+        corePath: tesseractAssetUrl("core"),
+        langPath: tesseractAssetUrl("lang-data"),
+        logger: (log: ProgressLog) => {
+          const statusLabel = locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL_VI;
+          setProgressLabel(statusLabel[log.status] ?? log.status);
+        },
+      })) as unknown as OcrPdfWorker;
 
-    workerRef.current = { worker, lang };
-    return worker;
-  }, [locale]);
+      workerRef.current = { worker, lang };
+      return worker;
+    },
+    [locale]
+  );
 
   const loadFile = useCallback(
     async (files: File[]) => {
@@ -135,7 +140,9 @@ export function useOcrPdf() {
       } catch {
         setStatus("error");
         setErrorMessage(
-          locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
         );
         return;
       }
@@ -227,7 +234,9 @@ export function useOcrPdf() {
         }
 
         if (token !== tokenRef.current) return;
-        setProgressLabel(locale === "en" ? "Embedding text layer..." : "Đang nhúng lớp văn bản...");
+        setProgressLabel(
+          locale === "en" ? "Embedding text layer..." : "Đang nhúng lớp văn bản..."
+        );
         const blob = await buildSearchablePdf(fileBytes, pagesWords, locale);
         if (token !== tokenRef.current) return;
 

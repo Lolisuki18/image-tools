@@ -8,16 +8,43 @@ import { useLocale } from "@/hooks/useLocale";
 const availableTools = tools.filter((tool) => tool.available);
 
 const accentMap: Record<string, { icon: string; bg: string }> = {
-  indigo:  { icon: "text-indigo-600 dark:text-indigo-400",  bg: "bg-indigo-50 dark:bg-indigo-950/60"  },
-  sky:     { icon: "text-sky-600 dark:text-sky-400",     bg: "bg-sky-50 dark:bg-sky-950/60"     },
-  emerald: { icon: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/60" },
-  amber:   { icon: "text-amber-600 dark:text-amber-400",   bg: "bg-amber-50 dark:bg-amber-950/60"   },
-  fuchsia: { icon: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-50 dark:bg-fuchsia-950/60" },
-  rose:    { icon: "text-rose-600 dark:text-rose-400",    bg: "bg-rose-50 dark:bg-rose-950/60"    },
-  orange:  { icon: "text-orange-600 dark:text-orange-400",  bg: "bg-orange-50 dark:bg-orange-950/60"  },
-  violet:  { icon: "text-violet-600 dark:text-violet-400",  bg: "bg-violet-50 dark:bg-violet-950/60"  },
-  pink:    { icon: "text-pink-600 dark:text-pink-400",    bg: "bg-pink-50 dark:bg-pink-950/60"    },
-  slate:   { icon: "text-slate-600 dark:text-slate-400",   bg: "bg-slate-100 dark:bg-slate-800/60"  },
+  indigo: {
+    icon: "text-indigo-600 dark:text-indigo-400",
+    bg: "bg-indigo-50 dark:bg-indigo-950/60",
+  },
+  sky: { icon: "text-sky-600 dark:text-sky-400", bg: "bg-sky-50 dark:bg-sky-950/60" },
+  emerald: {
+    icon: "text-emerald-600 dark:text-emerald-400",
+    bg: "bg-emerald-50 dark:bg-emerald-950/60",
+  },
+  amber: {
+    icon: "text-amber-600 dark:text-amber-400",
+    bg: "bg-amber-50 dark:bg-amber-950/60",
+  },
+  fuchsia: {
+    icon: "text-fuchsia-600 dark:text-fuchsia-400",
+    bg: "bg-fuchsia-50 dark:bg-fuchsia-950/60",
+  },
+  rose: {
+    icon: "text-rose-600 dark:text-rose-400",
+    bg: "bg-rose-50 dark:bg-rose-950/60",
+  },
+  orange: {
+    icon: "text-orange-600 dark:text-orange-400",
+    bg: "bg-orange-50 dark:bg-orange-950/60",
+  },
+  violet: {
+    icon: "text-violet-600 dark:text-violet-400",
+    bg: "bg-violet-50 dark:bg-violet-950/60",
+  },
+  pink: {
+    icon: "text-pink-600 dark:text-pink-400",
+    bg: "bg-pink-50 dark:bg-pink-950/60",
+  },
+  slate: {
+    icon: "text-slate-600 dark:text-slate-400",
+    bg: "bg-slate-100 dark:bg-slate-800/60",
+  },
 };
 
 const T = {
@@ -39,7 +66,10 @@ const T = {
     vi: "Tất cả các thuật toán tính toán chạy trực tiếp trong chính bộ nhớ RAM và CPU/GPU máy bạn thông qua công nghệ Canvas 2D, WebGL và AI ONNX WebAssembly. File ảnh hay tài liệu gốc của bạn không bao giờ rời khỏi thiết bị.",
     en: "Every computation runs directly in your device's own RAM and CPU/GPU using Canvas 2D, WebGL, and ONNX WebAssembly AI technology. Your original image or document file never leaves your device.",
   },
-  whyTitle: { vi: "Vì sao xử lý trên trình duyệt (Client-side) là tương lai?", en: "Why is browser-side (client-side) processing the future?" },
+  whyTitle: {
+    vi: "Vì sao xử lý trên trình duyệt (Client-side) là tương lai?",
+    en: "Why is browser-side (client-side) processing the future?",
+  },
   whyIntro: {
     vi: "Phần lớn công cụ trực tuyến hiện nay yêu cầu bạn tải file lên máy chủ đám mây của họ để xử lý rồi mới tải kết quả về. Chúng tôi chọn hướng đi bảo mật tối đa:",
     en: "Most online tools today require you to upload your file to their cloud server for processing before downloading the result. We chose the maximum-security path instead:",
@@ -80,7 +110,7 @@ export default function AboutContent() {
       <div className="max-w-3xl">
         <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
           {T.heroTitle[locale]}{" "}
-          <span className="text-gradient bg-gradient-to-r from-primary via-blue-500 to-sky-400">
+          <span className="text-gradient bg-linear-to-r from-primary via-blue-500 to-sky-400">
             Hub Xử Lý Ảnh
           </span>
         </h1>
@@ -106,7 +136,8 @@ export default function AboutContent() {
               {T.whatPara1[locale]}{" "}
               <strong className="font-semibold text-slate-900 dark:text-white">
                 {T.whatPara1Strong[locale]}
-              </strong>.
+              </strong>
+              .
             </p>
             <p>{T.whatPara2[locale]}</p>
           </div>
@@ -180,7 +211,9 @@ export default function AboutContent() {
                   href={`/${tool.slug}`}
                   className="group flex items-start gap-3 rounded-2xl border border-slate-100 p-3 transition-all duration-200 hover:border-primary/30 hover:bg-slate-50/80 hover:shadow-xs dark:border-slate-800/80 dark:hover:border-blue-500/30 dark:hover:bg-slate-900/60"
                 >
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accent.bg}`}>
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accent.bg}`}
+                  >
                     <Icon size={17} className={accent.icon} />
                   </span>
                   <div className="min-w-0 flex-1">

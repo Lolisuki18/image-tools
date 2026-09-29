@@ -7,8 +7,6 @@ type NodePaletteProps = {
   onAdd: (defId: PipelineNodeId) => void;
 };
 
-/** Danh sách các loại node có thể thêm vào Quy trình ảnh — bấm để nối tiếp
- * vào cuối chuỗi hiện tại (xem PipelineCanvas cho cách sắp xếp lại thứ tự). */
 export default function NodePalette({ onAdd }: NodePaletteProps) {
   const locale = useLocale();
   return (

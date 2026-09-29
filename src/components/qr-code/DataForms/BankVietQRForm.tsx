@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { VIETNAM_BANKS } from "@/lib/qr/banks";
 import type { VietQRData } from "../types";
-import { Building2, CreditCard, DollarSign, MessageSquare } from "lucide-react";
+import { Building2, CreditCard, DollarSign, Lightbulb, MessageSquare } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
 
 type BankVietQRFormProps = {
@@ -152,17 +152,18 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
         </div>
       </div>
 
-      <div className="rounded-xl border border-blue-100 dark:border-blue-900/40 bg-blue-50/70 dark:bg-blue-950/40 p-3.5 text-xs text-blue-700 dark:text-blue-200 leading-relaxed">
+      <div className="flex items-start gap-2 rounded-xl border border-blue-100 dark:border-blue-900/40 bg-blue-50/70 dark:bg-blue-950/40 p-3.5 text-xs text-blue-700 dark:text-blue-200 leading-relaxed">
+        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {locale === "en" ? (
-          <>
-            💡 <strong>VietQR (NAPAS) standard:</strong> the generated code is 100% compatible with every
+          <span>
+            <strong>VietQR (NAPAS) standard:</strong> the generated code is 100% compatible with every
             banking app in Vietnam (Vietcombank, MB, Techcombank, etc.).
-          </>
+          </span>
         ) : (
-          <>
-            💡 <strong>Chuẩn VietQR (NAPAS):</strong> Mã sinh ra tương thích 100% với ứng dụng tất cả các
+          <span>
+            <strong>Chuẩn VietQR (NAPAS):</strong> Mã sinh ra tương thích 100% với ứng dụng tất cả các
             ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, v.v.).
-          </>
+          </span>
         )}
       </div>
     </div>

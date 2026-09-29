@@ -19,12 +19,6 @@ const T = {
   close: { vi: "Đóng", en: "Close" },
 } as const;
 
-/** Banner "Cài ứng dụng" — chỉ Chrome/Edge/Android bắn ra sự kiện
- * beforeinstallprompt khi trang đạt tiêu chuẩn PWA (manifest + icons hợp lệ).
- * Hiện sau 30s kể từ khi sự kiện đó bắn ra, trừ khi người dùng đã bấm "Để sau"
- * ở lần trước (lưu localStorage) hoặc đã cài đặt (appinstalled). Bấm "Để sau"
- * chỉ ẩn banner này — nút icon cài đặt trên Header (InstallButton) vẫn còn
- * đó để cài đặt lại bất cứ lúc nào, vì cùng đọc chung useInstallPrompt(). */
 export default function InstallPrompt() {
   const locale = useLocale();
   const { canInstall, promptInstall } = useInstallPrompt();
@@ -57,7 +51,9 @@ export default function InstallPrompt() {
           <Download size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-slate-900 dark:text-white">{T.title[locale]}</p>
+          <p className="text-sm font-bold text-slate-900 dark:text-white">
+            {T.title[locale]}
+          </p>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             {T.desc[locale]}
           </p>

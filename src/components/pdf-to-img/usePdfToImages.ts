@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { formatBytes } from "@/lib/format";
-import { loadPdfDocument, renderPageThumbnail, type LoadedPdfDocument } from "@/lib/pdf/thumbnail";
+import {
+  loadPdfDocument,
+  renderPageThumbnail,
+  type LoadedPdfDocument,
+} from "@/lib/pdf/thumbnail";
 import { renderPageForExport, type PdfExportFormat } from "@/lib/pdf/renderPageForExport";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
@@ -13,17 +17,11 @@ function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-// Giới hạn an toàn — có thể điều chỉnh nếu cần.
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
-// Thấp hơn nhiều so với 200 trang của Ghép PDF: export giữ nhiều Blob độ
-// phân giải cao (~0.5-3MB/trang) cùng lúc trước khi zip, cần giới hạn chặt
-// hơn để tránh phình bộ nhớ.
+
 const MAX_EXPORT_PAGES = 60;
 const THUMBNAIL_MAX_DIMENSION = 400;
 
-// Nhường 1 nhịp cho trình duyệt sau mỗi trang trong vòng lặp export nặng
-// (canvas.convertToBlob + sau đó JSZip nén) — tránh cảnh báo "Trang không
-// phản hồi" khi xử lý nhiều trang liên tiếp trên main thread.
 function yieldToBrowser() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
@@ -36,19 +34,17 @@ export function usePdfToImages() {
   const [exportFormat, setExportFormat] = useState<PdfExportFormat>("jpeg");
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
-  const [exportProgress, setExportProgress] = useState<{ processed: number; total: number } | null>(
-    null
-  );
+  const [exportProgress, setExportProgress] = useState<{
+    processed: number;
+    total: number;
+  } | null>(null);
 
   const pagesRef = useRef<PdfToImagePageItem[]>([]);
   useEffect(() => {
     pagesRef.current = pages;
   }, [pages]);
-  // Cùng kỷ luật với usePdfMerger — check đồng bộ trong callback async render
-  // thumbnail, không bao giờ dùng positive check qua pagesRef (lag 1 nhịp).
   const removedIdsRef = useRef<Set<string>>(new Set());
-  // Giữ doc đã parse xuyên suốt từ lúc render thumbnail tới lúc export — export
-  // dùng lại đúng doc này, không parse lại file.
+
   const docRef = useRef<LoadedPdfDocument | null>(null);
 
   useEffect(() => {
@@ -57,108 +53,123 @@ export function usePdfToImages() {
     };
   }, []);
 
-  const loadFile = useCallback(async (files: File[]) => {
-    setRejectionError(
-      files.length > 1
-        ? locale === "en"
-          ? "Only 1 PDF file is processed at a time — the other files were skipped."
-          : "Chỉ xử lý 1 file PDF mỗi lần — các file khác đã bị bỏ qua."
-        : null
-    );
-    const file = files[0];
-    if (!file) return;
-
-    if (file.size > MAX_FILE_SIZE_BYTES) {
+  const loadFile = useCallback(
+    async (files: File[]) => {
       setRejectionError(
-        locale === "en"
-          ? `File exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
-          : `File vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`
+        files.length > 1
+          ? locale === "en"
+            ? "Only 1 PDF file is processed at a time — the other files were skipped."
+            : "Chỉ xử lý 1 file PDF mỗi lần — các file khác đã bị bỏ qua."
+          : null
       );
-      return;
-    }
+      const file = files[0];
+      if (!file) return;
 
-    // Thay thế file trước đó (nếu có).
-    pagesRef.current.forEach((p) => removedIdsRef.current.add(p.id));
-    await docRef.current?.destroy();
-    docRef.current = null;
-    setPages([]);
-    setExportState("idle");
-    setExportErrorMessage(null);
-    setFileName(file.name);
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        setRejectionError(
+          locale === "en"
+            ? `File exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
+            : `File vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`
+        );
+        return;
+      }
 
-    let bytes: ArrayBuffer;
-    try {
-      bytes = await file.arrayBuffer();
-    } catch {
-      setRejectionError(
-        locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
-      );
-      return;
-    }
+      // Thay thế file trước đó (nếu có).
+      pagesRef.current.forEach((p) => removedIdsRef.current.add(p.id));
+      await docRef.current?.destroy();
+      docRef.current = null;
+      setPages([]);
+      setExportState("idle");
+      setExportErrorMessage(null);
+      setFileName(file.name);
 
-    let loaded: LoadedPdfDocument;
-    try {
-      loaded = await loadPdfDocument(bytes, file.name, locale);
-    } catch (error) {
-      setRejectionError(
-        error instanceof Error
-          ? error.message
-          : locale === "en"
+      let bytes: ArrayBuffer;
+      try {
+        bytes = await file.arrayBuffer();
+      } catch {
+        setRejectionError(
+          locale === "en"
             ? `Couldn't read file "${file.name}".`
             : `Không thể đọc file "${file.name}".`
-      );
-      return;
-    }
-
-    if (loaded.doc.numPages > MAX_EXPORT_PAGES) {
-      await loaded.destroy();
-      setRejectionError(
-        locale === "en"
-          ? `The file has ${loaded.doc.numPages} pages, exceeding the ${MAX_EXPORT_PAGES}-page limit.`
-          : `File có ${loaded.doc.numPages} trang, vượt quá giới hạn ${MAX_EXPORT_PAGES} trang.`
-      );
-      return;
-    }
-
-    docRef.current = loaded;
-    removedIdsRef.current = new Set();
-    const newPages: PdfToImagePageItem[] = Array.from({ length: loaded.doc.numPages }, (_, i) => ({
-      id: createId(),
-      pageNumber: i + 1,
-      status: "loading",
-    }));
-    setPages(newPages);
-    pagesRef.current = newPages;
-
-    for (const item of newPages) {
-      if (removedIdsRef.current.has(item.id)) continue;
-      try {
-        const { dataUrl } = await renderPageThumbnail(loaded.doc, item.pageNumber, 0, THUMBNAIL_MAX_DIMENSION);
-        if (removedIdsRef.current.has(item.id)) continue;
-        setPages((prev) =>
-          prev.map((p) => (p.id === item.id ? { ...p, status: "ready", thumbnailUrl: dataUrl } : p))
         );
-      } catch (error) {
-        if (removedIdsRef.current.has(item.id)) continue;
-        setPages((prev) =>
-          prev.map((p) =>
-            p.id === item.id
-              ? {
-                  ...p,
-                  status: "error",
-                  errorMessage:
-                    error instanceof Error
-                      ? error.message
-                      : locale === "en"
-                        ? "Error rendering the page"
-                        : "Lỗi khi hiển thị trang",
-                }
-              : p
-          )
-        );
+        return;
       }
-    }
-  }, [locale]);
+
+      let loaded: LoadedPdfDocument;
+      try {
+        loaded = await loadPdfDocument(bytes, file.name, locale);
+      } catch (error) {
+        setRejectionError(
+          error instanceof Error
+            ? error.message
+            : locale === "en"
+              ? `Couldn't read file "${file.name}".`
+              : `Không thể đọc file "${file.name}".`
+        );
+        return;
+      }
+
+      if (loaded.doc.numPages > MAX_EXPORT_PAGES) {
+        await loaded.destroy();
+        setRejectionError(
+          locale === "en"
+            ? `The file has ${loaded.doc.numPages} pages, exceeding the ${MAX_EXPORT_PAGES}-page limit.`
+            : `File có ${loaded.doc.numPages} trang, vượt quá giới hạn ${MAX_EXPORT_PAGES} trang.`
+        );
+        return;
+      }
+
+      docRef.current = loaded;
+      removedIdsRef.current = new Set();
+      const newPages: PdfToImagePageItem[] = Array.from(
+        { length: loaded.doc.numPages },
+        (_, i) => ({
+          id: createId(),
+          pageNumber: i + 1,
+          status: "loading",
+        })
+      );
+      setPages(newPages);
+      pagesRef.current = newPages;
+
+      for (const item of newPages) {
+        if (removedIdsRef.current.has(item.id)) continue;
+        try {
+          const { dataUrl } = await renderPageThumbnail(
+            loaded.doc,
+            item.pageNumber,
+            0,
+            THUMBNAIL_MAX_DIMENSION
+          );
+          if (removedIdsRef.current.has(item.id)) continue;
+          setPages((prev) =>
+            prev.map((p) =>
+              p.id === item.id ? { ...p, status: "ready", thumbnailUrl: dataUrl } : p
+            )
+          );
+        } catch (error) {
+          if (removedIdsRef.current.has(item.id)) continue;
+          setPages((prev) =>
+            prev.map((p) =>
+              p.id === item.id
+                ? {
+                    ...p,
+                    status: "error",
+                    errorMessage:
+                      error instanceof Error
+                        ? error.message
+                        : locale === "en"
+                          ? "Error rendering the page"
+                          : "Lỗi khi hiển thị trang",
+                  }
+                : p
+            )
+          );
+        }
+      }
+    },
+    [locale]
+  );
 
   const removePage = useCallback((id: string) => {
     removedIdsRef.current.add(id);
@@ -204,13 +215,14 @@ export function usePdfToImages() {
         const blob = await renderPageForExport(doc, p.pageNumber, exportFormat);
         results.push({ pageNumber: p.pageNumber, blob });
         setExportProgress({ processed: results.length, total: remaining.length });
-        // Nhường 1 nhịp cho trình duyệt kịp vẽ lại ProgressBar và tránh cảnh
-        // báo "Trang không phản hồi" khi xử lý nhiều trang liên tiếp.
         await yieldToBrowser();
       }
 
       if (results.length === 1) {
-        await saveBlob(results[0].blob, `${baseName}-page-${results[0].pageNumber}.${ext}`);
+        await saveBlob(
+          results[0].blob,
+          `${baseName}-page-${results[0].pageNumber}.${ext}`
+        );
       } else {
         const zip = new JSZip();
         results.forEach(({ pageNumber, blob }) => {

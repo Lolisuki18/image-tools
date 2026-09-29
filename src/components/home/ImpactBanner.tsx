@@ -5,9 +5,6 @@ import { useImpactStats } from "@/lib/impactStats";
 import { formatBytes } from "@/lib/format";
 import { useLocale } from "@/hooks/useLocale";
 
-/** "Your Impact" — nhắc lại giá trị đã tạo ra từ lịch sử cục bộ (số ảnh đã xử
- * lý + dung lượng tiết kiệm), chỉ hiện khi đã có dữ liệu thật (không hiện "0
- * ảnh" gây cảm giác trống trải cho người dùng mới). */
 export default function ImpactBanner() {
   const locale = useLocale();
   const stats = useImpactStats();
@@ -20,10 +17,13 @@ export default function ImpactBanner() {
       {locale === "en" ? (
         <span>
           You&apos;ve processed{" "}
-          <strong className="font-bold">{stats.imagesProcessed} image{stats.imagesProcessed === 1 ? "" : "s"}</strong>
+          <strong className="font-bold">
+            {stats.imagesProcessed} image{stats.imagesProcessed === 1 ? "" : "s"}
+          </strong>
           {stats.bytesSaved > 0 && (
             <>
-              {" "}and saved{" "}
+              {" "}
+              and saved{" "}
               <strong className="font-bold">{formatBytes(stats.bytesSaved)}</strong>
             </>
           )}{" "}
@@ -31,8 +31,7 @@ export default function ImpactBanner() {
         </span>
       ) : (
         <span>
-          Bạn đã xử lý{" "}
-          <strong className="font-bold">{stats.imagesProcessed} ảnh</strong>
+          Bạn đã xử lý <strong className="font-bold">{stats.imagesProcessed} ảnh</strong>
           {stats.bytesSaved > 0 && (
             <>
               {" "}

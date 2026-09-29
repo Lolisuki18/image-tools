@@ -67,7 +67,7 @@ export default function RotatePdfPageContent() {
     <>
       <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
         {T.heroLine1[locale]}{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
+        <span className="text-gradient bg-linear-to-r from-primary to-sky-400">
           {T.heroLine2[locale]}
         </span>
       </h1>
@@ -78,7 +78,9 @@ export default function RotatePdfPageContent() {
       </div>
 
       <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">{T.aboutHeading[locale]}</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          {T.aboutHeading[locale]}
+        </h2>
         <ToolFeatureGrid features={features} />
       </section>
 
@@ -86,7 +88,11 @@ export default function RotatePdfPageContent() {
       <ToolFaqSection
         faqs={faqs}
         title={locale === "en" ? "Frequently Asked Questions" : undefined}
-        description={locale === "en" ? "Common questions about features, safety, and how to use this tool" : undefined}
+        description={
+          locale === "en"
+            ? "Common questions about features, safety, and how to use this tool"
+            : undefined
+        }
       />
       <RelatedToolsSection tools={otherTools} />
     </>

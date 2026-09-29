@@ -9,8 +9,6 @@ const ACCOUNT_NO = process.env.NEXT_PUBLIC_DONATE_ACCOUNT_NO;
 const ACCOUNT_NAME = process.env.NEXT_PUBLIC_DONATE_ACCOUNT_NAME;
 
 type DonateButtonProps = {
-  /** "link" = văn bản đơn giản (mặc định, dùng trong Footer/Header desktop).
-   * "prominent" = nút CTA nổi bật hơn, dùng cho drawer mobile. */
   variant?: "link" | "prominent";
 };
 
@@ -42,8 +40,6 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  // Donate feature isn't configured yet (no bank info set in .env.local) —
-  // hide the button rather than show a broken/empty QR to real users.
   if (!BANK_ID || !ACCOUNT_NO || !ACCOUNT_NAME) return null;
 
   const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NO}-compact2.png?accountName=${encodeURIComponent(
@@ -55,10 +51,7 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
       await navigator.clipboard.writeText(ACCOUNT_NO);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable (e.g. insecure context) — the number is
-      // already visible on screen for the user to copy manually.
-    }
+    } catch {}
   };
 
   return (
@@ -104,9 +97,7 @@ export default function DonateButton({ variant = "link" }: DonateButtonProps) {
               </button>
             </div>
 
-            <p className="mt-2 text-sm text-slate-500">
-              {T.modalDesc[locale]}
-            </p>
+            <p className="mt-2 text-sm text-slate-500">{T.modalDesc[locale]}</p>
 
             {/* eslint-disable-next-line @next/next/no-img-element -- external QR image from img.vietqr.io, not a local/optimizable asset */}
             <img

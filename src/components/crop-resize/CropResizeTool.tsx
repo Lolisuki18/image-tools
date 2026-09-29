@@ -62,26 +62,19 @@ export default function CropResizeTool() {
   const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
-  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
-  // Kích thước HIỂN THỊ của <img> lúc load — chỉ dùng để hiện chữ "kích thước
-  // xuất ra" trong UI, không dùng cho phép tính export thật (export luôn đọc
-  // trực tiếp imgRef.current trong event handler để có giá trị mới nhất).
-  const [displaySize, setDisplaySize] = useState<{ width: number; height: number } | null>(null);
-  // Chỉ {aspect, completedCrop} đi vào lịch sử Undo/Redo — mỗi lần commit là 1
-  // bước hoàn chỉnh (đổi tỷ lệ, hoặc kéo xong 1 vùng chọn). `crop` (vị trí %
-  // của khung ReactCrop khi đang kéo) CỐ TÌNH nằm ngoài lịch sử: nếu ghi mọi
-  // khung hình trong lúc kéo, Undo sẽ phải bấm hàng chục lần mới lùi được 1
-  // thao tác — chỉ ghi nhận lúc kéo XONG (onComplete).
+  const [naturalSize, setNaturalSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+  const [displaySize, setDisplaySize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const cropStepHistory = useUndoableState<{
     aspect: number | undefined;
     completedCrop: PixelCrop | undefined;
   }>({ aspect: undefined, completedCrop: undefined });
   const { aspect, completedCrop } = cropStepHistory.state;
-  // Vị trí khung TẠM THỜI trong lúc đang kéo (percent) — null nghĩa là "không
-  // kéo dở", khi đó khung hiển thị suy thẳng từ completedCrop (xem
-  // `displayCrop` bên dưới). Nhờ vậy Undo/Redo chỉ cần đổi completedCrop là
-  // khung tự động di chuyển theo, KHÔNG cần 1 useEffect đồng bộ 2 state với
-  // nhau (react-hooks/set-state-in-effect cấm setState đồng bộ trong effect).
   const [liveCrop, setLiveCrop] = useState<Crop | null>(null);
   const displayCrop: Crop | undefined = liveCrop ?? completedCrop;
   const [maxDimension, setMaxDimension] = useState<number | null>(null);
@@ -90,7 +83,6 @@ export default function CropResizeTool() {
   const [resultBlob, setResultBlob] = useState<Blob | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  // Chặn kết quả cũ ghi đè khi bấm "Cắt & Xử lý" nhiều lần liên tiếp.
   const exportTokenRef = useRef(0);
   const {
     containerRef: zoomContainerRef,
@@ -104,7 +96,6 @@ export default function CropResizeTool() {
     togglePanMode,
   } = useZoomPan();
 
-  // Revoke các object URL khi thay ảnh/kết quả mới hoặc khi unmount.
   useEffect(() => {
     return () => {
       if (imgSrc) URL.revokeObjectURL(imgSrc);
@@ -138,8 +129,6 @@ export default function CropResizeTool() {
 
   const handleRawFilesSelected = useCallback(
     (files: File[]) => {
-      // Tool này chỉ xử lý 1 ảnh/lần — nếu người dùng chọn/kéo nhiều ảnh, chỉ
-      // lấy ảnh đầu tiên.
       const [selected] = files;
       if (!selected) return;
       reset();
@@ -149,30 +138,25 @@ export default function CropResizeTool() {
     [reset]
   );
 
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
-
-  // Trả về PixelCrop đã seed thay vì tự setState — để lời gọi quyết định ghi
-  // vào lịch sử Undo bằng reset() (khởi tạo) hay setState() (1 bước có thể lùi).
-  const seedCrop = useCallback((displayWidth: number, displayHeight: number, nextAspect: number | undefined) => {
-    const next = centerCrop(
-      makeAspectCrop(
-        { unit: "%", width: 90 },
-        nextAspect ?? displayWidth / displayHeight,
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(handleRawFilesSelected);
+  const seedCrop = useCallback(
+    (displayWidth: number, displayHeight: number, nextAspect: number | undefined) => {
+      const next = centerCrop(
+        makeAspectCrop(
+          { unit: "%", width: 90 },
+          nextAspect ?? displayWidth / displayHeight,
+          displayWidth,
+          displayHeight
+        ),
         displayWidth,
         displayHeight
-      ),
-      displayWidth,
-      displayHeight
-    );
-    // Xóa mọi vị trí kéo dở còn sót — khung hiển thị sẽ suy thẳng từ
-    // completedCrop mới seed (xem displayCrop).
-    setLiveCrop(null);
-    // ReactCrop chỉ gọi onComplete sau khi người dùng thực sự kéo/nudge —
-    // vùng cắt mặc định vừa seed sẽ không có completedCrop nếu không tự
-    // quy đổi ngay ở đây, khiến nút xuất bị disable dù đã có vùng chọn
-    // hiển thị sẵn trên UI.
-    return convertToPixelCrop(next, displayWidth, displayHeight);
-  }, []);
+      );
+      setLiveCrop(null);
+      return convertToPixelCrop(next, displayWidth, displayHeight);
+    },
+    []
+  );
 
   const onImageLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -180,14 +164,10 @@ export default function CropResizeTool() {
       setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
       setDisplaySize({ width: img.width, height: img.height });
       const seeded = seedCrop(img.width, img.height, aspect);
-      // reset() (không phải setState()) — đây là điểm khởi tạo lịch sử cho
-      // ảnh MỚI, không phải 1 bước có thể Undo về ảnh cũ.
       cropStepHistory.reset({ aspect, completedCrop: seeded });
     },
     [aspect, seedCrop, cropStepHistory]
   );
-
-  // react-image-crop không tự reflow crop cũ sang tỷ lệ mới — phải tự tính lại.
   const handleAspectChange = useCallback(
     (nextAspect: number | undefined) => {
       if (imgRef.current?.width && imgRef.current?.height) {
@@ -216,8 +196,6 @@ export default function CropResizeTool() {
   );
 
   const handleExport = useCallback(async () => {
-    // Guard chia-cho-0: ở nhịp render đầu, layout có thể chưa xong nên
-    // width/height của <img> có thể = 0 — tránh tạo Infinity/NaN truyền vào Canvas.
     if (
       !file ||
       !completedCrop ||
@@ -291,7 +269,13 @@ export default function CropResizeTool() {
 
   return (
     <div className="space-y-5">
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
@@ -331,7 +315,9 @@ export default function CropResizeTool() {
         sidebar={
           <div className="space-y-5">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-700">{T.cropRatio[locale]}</p>
+              <p className="text-sm font-semibold text-slate-700">
+                {T.cropRatio[locale]}
+              </p>
               <AspectRatioPicker
                 value={aspect}
                 onChange={handleAspectChange}
@@ -340,7 +326,9 @@ export default function CropResizeTool() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-slate-700">{T.resizeOptional[locale]}</p>
+              <p className="text-sm font-semibold text-slate-700">
+                {T.resizeOptional[locale]}
+              </p>
               <ResizePresetPicker
                 value={maxDimension}
                 onChange={setMaxDimension}
@@ -355,7 +343,13 @@ export default function CropResizeTool() {
               </div>
             )}
 
-            <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport} className="w-full">
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={handleExport}
+              disabled={!canExport}
+              className="w-full"
+            >
               {status === "exporting" ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
@@ -371,7 +365,11 @@ export default function CropResizeTool() {
                 <div className="flex flex-col gap-4">
                   <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-checkerboard">
                     {/* eslint-disable-next-line @next/next/no-img-element -- blob URL result preview */}
-                    <img src={resultUrl} alt={T.result[locale]} className="h-full w-full object-contain" />
+                    <img
+                      src={resultUrl}
+                      alt={T.result[locale]}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="text-sm text-slate-500">
@@ -389,7 +387,9 @@ export default function CropResizeTool() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-cropped", outputExt))}
+                    onClick={() =>
+                      saveBlob(resultBlob, withSuffix(file.name, "-cropped", outputExt))
+                    }
                     className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
                   >
                     <Download size={15} />
@@ -405,7 +405,10 @@ export default function CropResizeTool() {
           ref={zoomContainerRef}
           className="relative h-[70vh] w-full touch-none overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard"
         >
-          <div ref={zoomContentRef} className="flex h-full w-full origin-top-left items-center justify-center">
+          <div
+            ref={zoomContentRef}
+            className="flex h-full w-full origin-top-left items-center justify-center"
+          >
             <ReactCrop
               crop={displayCrop}
               aspect={aspect}
@@ -420,7 +423,7 @@ export default function CropResizeTool() {
                 cropStepHistory.setState({ aspect, completedCrop: c });
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview; phải là <img> thường để react-image-crop và phép quy đổi natural-size hoạt động đúng */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview; */}
               <img
                 ref={imgRef}
                 src={imgSrc}

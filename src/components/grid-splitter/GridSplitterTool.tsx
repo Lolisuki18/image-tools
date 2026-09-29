@@ -27,12 +27,16 @@ export default function GridSplitterTool() {
   const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
-  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
+  const [naturalSize, setNaturalSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
   const [preset, setPreset] = useState<GridPresetId>("3x3");
   const imgRef = useRef<HTMLImageElement>(null);
-  const { exportState, exportErrorMessage, exportProgress, exportAndDownload } = useGridSplitter();
+  const { exportState, exportErrorMessage, exportProgress, exportAndDownload } =
+    useGridSplitter();
 
   useEffect(() => {
     return () => {
@@ -64,7 +68,8 @@ export default function GridSplitterTool() {
     [reset]
   );
 
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(handleRawFilesSelected);
 
   const seedCrop = useCallback((displayWidth: number, displayHeight: number) => {
     const next = centerCrop(
@@ -73,8 +78,6 @@ export default function GridSplitterTool() {
       displayHeight
     );
     setCrop(next);
-    // ReactCrop chỉ gọi onComplete sau khi người dùng thực sự kéo/nudge — quy
-    // đổi ngay ở đây để có completedCrop mặc định, tránh nút chia ảnh bị disable.
     setCompletedCrop(convertToPixelCrop(next, displayWidth, displayHeight));
   }, []);
 
@@ -88,9 +91,6 @@ export default function GridSplitterTool() {
   );
 
   const handleSplit = useCallback(() => {
-    // Bước crop vuông không thể bị bỏ qua về mặt cấu trúc — hàm này chỉ được
-    // gọi với cropRect lấy từ completedCrop, không bao giờ dùng kích thước
-    // ảnh gốc trực tiếp.
     if (
       !file ||
       !completedCrop ||
@@ -124,11 +124,18 @@ export default function GridSplitterTool() {
     exportState !== "exporting";
 
   const { cols, rows } = GRID_LAYOUTS[preset];
-  const showGridOverlay = completedCrop && completedCrop.width > 0 && completedCrop.height > 0;
+  const showGridOverlay =
+    completedCrop && completedCrop.width > 0 && completedCrop.height > 0;
 
   return (
     <div className="space-y-5">
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
@@ -149,7 +156,7 @@ export default function GridSplitterTool() {
             onChange={(_, percentCrop) => setCrop(percentCrop)}
             onComplete={(c) => setCompletedCrop(c)}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview; phải là <img> thường để react-image-crop hoạt động đúng */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview*/}
             <img
               ref={imgRef}
               src={imgSrc}
@@ -158,9 +165,6 @@ export default function GridSplitterTool() {
               className="max-h-[70vh] w-auto"
             />
           </ReactCrop>
-          {/* Overlay đường kẻ lưới CSS thuần, vẽ đè đúng lên vùng đã chọn —
-              chỉ để xem trước, không ảnh hưởng phép tính chia ảnh thật (luôn
-              dựa trên completedCrop trong handleSplit). */}
           {showGridOverlay && completedCrop && (
             <div
               className="pointer-events-none absolute grid"
@@ -185,15 +189,19 @@ export default function GridSplitterTool() {
         <p className="text-sm font-semibold text-slate-700">
           {locale === "en" ? "Step 2: Choose a grid pattern" : "Bước 2: Chọn mẫu lưới"}
         </p>
-        <GridPresetPicker value={preset} onChange={setPreset} disabled={exportState === "exporting"} />
+        <GridPresetPicker
+          value={preset}
+          onChange={setPreset}
+          disabled={exportState === "exporting"}
+        />
       </div>
 
       {exportState === "exporting" && exportProgress && (
         <div className="space-y-2">
           <ProgressBar value={(exportProgress.processed / exportProgress.total) * 100} />
           <p className="text-xs text-slate-500">
-            {locale === "en" ? "Processing" : "Đang xử lý"} {exportProgress.processed}/{exportProgress.total}{" "}
-            {locale === "en" ? "pieces..." : "mảnh..."}
+            {locale === "en" ? "Processing" : "Đang xử lý"} {exportProgress.processed}/
+            {exportProgress.total} {locale === "en" ? "pieces..." : "mảnh..."}
           </p>
         </div>
       )}

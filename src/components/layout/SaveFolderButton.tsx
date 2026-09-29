@@ -12,10 +12,6 @@ import {
   disconnectSaveFolder,
 } from "@/lib/fsAccess";
 
-/** Nút icon "thư mục lưu ảnh" trên Header (Phase 14.1) — chọn 1 thư mục 1 lần,
- * từ đó mọi export trong toàn site ghi thẳng vào đó qua saveBlob(), không cần
- * hộp thoại tải xuống của trình duyệt nữa. Tự ẩn ở trình duyệt không hỗ trợ
- * File System Access API (Firefox/Safari). */
 export default function SaveFolderButton() {
   const locale = useLocale();
   const status = useSaveFolderStatus();
@@ -33,7 +29,7 @@ export default function SaveFolderButton() {
       if (!ok) await connectSaveFolder();
       return;
     }
-    // connected → mở menu "Đổi thư mục khác" / "Ngắt kết nối"
+    // connected --> mở menu "Đổi thư mục khác" / "Ngắt kết nối"
     menu.open(e);
   };
 

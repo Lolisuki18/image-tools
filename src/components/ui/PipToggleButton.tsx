@@ -7,9 +7,6 @@ type PipToggleButtonProps = {
   onToggle: () => void;
 };
 
-/** Nút bật/tắt cửa sổ Picture-in-Picture — chỉ được render khi trình duyệt
- * hỗ trợ Document PiP API (xem `useDocumentPictureInPicture`'s `isSupported`,
- * kiểm tra ở nơi gọi component này). */
 export default function PipToggleButton({ isOpen, onToggle }: PipToggleButtonProps) {
   return (
     <button

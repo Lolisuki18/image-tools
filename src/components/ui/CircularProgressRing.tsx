@@ -1,7 +1,3 @@
-/** Vòng tròn SVG xoay bao quanh thumbnail vuông (kiểu vòng story Instagram) —
- * đặt trong 1 wrapper `relative` KHÔNG có overflow-hidden (khác với div chứa
- * <img> bên trong, vốn cần overflow-hidden để bo góc ảnh), vì vòng tròn cố
- * tình vẽ tràn ra ngoài rìa thumbnail vài pixel. */
 export default function CircularProgressRing() {
   return (
     <svg
@@ -10,7 +6,14 @@ export default function CircularProgressRing() {
       viewBox="0 0 40 40"
       fill="none"
     >
-      <circle cx="20" cy="20" r="17" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3" />
+      <circle
+        cx="20"
+        cy="20"
+        r="17"
+        stroke="currentColor"
+        strokeOpacity="0.15"
+        strokeWidth="3"
+      />
       <circle
         cx="20"
         cy="20"

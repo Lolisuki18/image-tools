@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown, CheckCircle2, CircleAlert, Loader2, GripVertical } from "lucide-react";
+import {
+  ChevronDown,
+  CheckCircle2,
+  CircleAlert,
+  Loader2,
+  GripVertical,
+} from "lucide-react";
 import { getPipelineNodeDef } from "@/lib/pipelineNodes";
 import { useLocale } from "@/hooks/useLocale";
 import type { AnyPipelineNodeInstance, PipelineNodeStatus } from "./usePipelineRunner";
@@ -21,11 +27,13 @@ const STATUS_ICON: Record<PipelineNodeStatus, ReactNode> = {
   error: <CircleAlert size={15} className="text-red-500" />,
 };
 
-/** Canvas quy trình tự viết (không thư viện ngoài) — vì chuỗi luôn tuyến
- * tính, "kết nối" giữa các node chỉ là thứ tự trong mảng `order`, thể hiện
- * bằng 1 mũi tên nối giữa 2 card liên tiếp. Sắp xếp lại bằng kéo-thả HTML5
- * Drag & Drop (đơn giản, không cần tính toán tọa độ port-to-port). */
-export default function PipelineCanvas({ order, selectedId, statuses, onSelect, onReorder }: PipelineCanvasProps) {
+export default function PipelineCanvas({
+  order,
+  selectedId,
+  statuses,
+  onSelect,
+  onReorder,
+}: PipelineCanvasProps) {
   const locale = useLocale();
   const [draggedId, setDraggedId] = useState<string | null>(null);
 
@@ -83,7 +91,10 @@ export default function PipelineCanvas({ order, selectedId, statuses, onSelect, 
                   : "border-slate-200 bg-white hover:border-primary/30 dark:border-slate-800 dark:bg-[#111726]"
               } ${draggedId === instance.instanceId ? "opacity-50" : ""}`}
             >
-              <GripVertical size={14} className="shrink-0 cursor-grab text-slate-300 dark:text-slate-600" />
+              <GripVertical
+                size={14}
+                className="shrink-0 cursor-grab text-slate-300 dark:text-slate-600"
+              />
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                 {index + 1}
               </span>

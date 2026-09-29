@@ -46,7 +46,11 @@ type PositionGridPickerProps = {
   disabled?: boolean;
 };
 
-export default function PositionGridPicker({ value, onChange, disabled }: PositionGridPickerProps) {
+export default function PositionGridPicker({
+  value,
+  onChange,
+  disabled,
+}: PositionGridPickerProps) {
   const locale = useLocale();
   const LABEL = locale === "en" ? LABEL_EN : LABEL_VI;
   return (
@@ -64,7 +68,9 @@ export default function PositionGridPicker({ value, onChange, disabled }: Positi
                 active ? "bg-primary shadow-sm" : "bg-white hover:bg-slate-200"
               }`}
             >
-              <span className={`block h-2 w-2 rounded-full ${active ? "bg-white" : "bg-slate-400"}`} />
+              <span
+                className={`block h-2 w-2 rounded-full ${active ? "bg-white" : "bg-slate-400"}`}
+              />
             </button>
           </Tooltip>
         );

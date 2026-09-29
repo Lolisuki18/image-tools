@@ -6,9 +6,6 @@ import type { WatermarkConfig, GridPosition } from "@/lib/imageCanvas";
 import PositionGridPicker from "./PositionGridPicker";
 import { useLocale } from "@/hooks/useLocale";
 
-// Track CSS của input[type="range"] đọc biến --range-progress để tô phần đã
-// trượt qua — không truyền thì mặc định tô hết (xem globals.css), nên phải
-// tự tính % theo min/max thực tế để track phản ánh đúng giá trị hiện tại.
 function rangeProgressStyle(value: number, min: number, max: number): CSSProperties {
   const percent = ((value - min) / (max - min)) * 100;
   return { "--range-progress": `${percent}%` } as CSSProperties;
@@ -86,7 +83,9 @@ export default function WatermarkConfigPanel({
       {config.mode === "logo" ? (
         <div className="space-y-3">
           <p className="text-sm font-semibold text-slate-700">
-            {locale === "en" ? "Logo (a transparent PNG is recommended)" : "Logo (nên dùng PNG nền trong suốt)"}
+            {locale === "en"
+              ? "Logo (a transparent PNG is recommended)"
+              : "Logo (nên dùng PNG nền trong suốt)"}
           </p>
           {logoFile ? (
             <div className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600">
@@ -136,7 +135,9 @@ export default function WatermarkConfigPanel({
               max={60}
               value={config.scalePercent}
               disabled={disabled}
-              onChange={(e) => onConfigChange({ ...config, scalePercent: Number(e.target.value) })}
+              onChange={(e) =>
+                onConfigChange({ ...config, scalePercent: Number(e.target.value) })
+              }
               style={rangeProgressStyle(config.scalePercent, 5, 60)}
               className="w-full"
             />
@@ -183,7 +184,9 @@ export default function WatermarkConfigPanel({
               max={15}
               value={config.fontSizePercent}
               disabled={disabled}
-              onChange={(e) => onConfigChange({ ...config, fontSizePercent: Number(e.target.value) })}
+              onChange={(e) =>
+                onConfigChange({ ...config, fontSizePercent: Number(e.target.value) })
+              }
               style={rangeProgressStyle(config.fontSizePercent, 2, 15)}
               className="w-full"
             />
@@ -208,7 +211,9 @@ export default function WatermarkConfigPanel({
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-sm font-semibold text-slate-700">{locale === "en" ? "Position" : "Vị trí"}</p>
+        <p className="text-sm font-semibold text-slate-700">
+          {locale === "en" ? "Position" : "Vị trí"}
+        </p>
         <PositionGridPicker
           value={config.position}
           onChange={(position: GridPosition) => onConfigChange({ ...config, position })}

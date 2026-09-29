@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Loader2, Trash2, TriangleAlert, CheckCircle2, Columns2, Copy, Check, ExternalLink } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  Trash2,
+  TriangleAlert,
+  CheckCircle2,
+  Columns2,
+  Copy,
+  Check,
+  ExternalLink,
+} from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
@@ -21,7 +31,10 @@ type WatermarkResultCardProps = {
   onRemove: (id: string) => void;
 };
 
-export default function WatermarkResultCard({ item, onRemove }: WatermarkResultCardProps) {
+export default function WatermarkResultCard({
+  item,
+  onRemove,
+}: WatermarkResultCardProps) {
   const locale = useLocale();
   const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [showCompare, setShowCompare] = useState(false);
@@ -56,7 +69,9 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           <img
             src={previewSrc}
             alt={item.file.name}
-            onContextMenu={item.status === "done" && item.resultUrl ? contextMenu.open : undefined}
+            onContextMenu={
+              item.status === "done" && item.resultUrl ? contextMenu.open : undefined
+            }
             className="h-full w-full object-cover"
           />
           {item.status === "processing" && (
@@ -81,7 +96,9 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           <span className="text-xs text-slate-400">{formatBytes(item.originalSize)}</span>
 
           {item.status === "pending" && (
-            <span className="text-xs text-slate-400">{locale === "en" ? "Waiting to apply" : "Chờ áp dụng"}</span>
+            <span className="text-xs text-slate-400">
+              {locale === "en" ? "Waiting to apply" : "Chờ áp dụng"}
+            </span>
           )}
           {item.status === "processing" && (
             <span className="flex items-center gap-1 text-xs text-primary">
@@ -92,7 +109,8 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
           {item.status === "error" && (
             <span className="flex items-center gap-1 text-xs text-red-500">
               <TriangleAlert size={11} />
-              {item.errorMessage ?? (locale === "en" ? "Processing error" : "Lỗi khi xử lý")}
+              {item.errorMessage ??
+                (locale === "en" ? "Processing error" : "Lỗi khi xử lý")}
             </span>
           )}
         </div>
@@ -102,13 +120,17 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
       <div className="flex shrink-0 items-center gap-1.5">
         {item.status === "done" && item.resultUrl && (
           <>
-            <Tooltip label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}>
+            <Tooltip
+              label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}
+            >
               <Button
                 variant="ghost"
                 size="sm"
                 className="!px-1.5"
                 onClick={() => setShowCompare(true)}
-                aria-label={locale === "en" ? "Compare before/after" : "So sánh trước/sau"}
+                aria-label={
+                  locale === "en" ? "Compare before/after" : "So sánh trước/sau"
+                }
               >
                 <Columns2 size={14} />
               </Button>
@@ -116,8 +138,12 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
             <Tooltip
               label={
                 copied
-                  ? locale === "en" ? "Copied" : "Đã sao chép"
-                  : locale === "en" ? "Copy image" : "Sao chép ảnh"
+                  ? locale === "en"
+                    ? "Copied"
+                    : "Đã sao chép"
+                  : locale === "en"
+                    ? "Copy image"
+                    : "Sao chép ảnh"
               }
             >
               <Button
@@ -125,14 +151,24 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
                 size="sm"
                 className="!px-1.5"
                 onClick={handleCopy}
-                aria-label={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào clipboard"}
+                aria-label={
+                  locale === "en"
+                    ? "Copy image to clipboard"
+                    : "Sao chép ảnh vào clipboard"
+                }
               >
-                {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                {copied ? (
+                  <Check size={14} className="text-emerald-600" />
+                ) : (
+                  <Copy size={14} />
+                )}
               </Button>
             </Tooltip>
             <button
               type="button"
-              onClick={() => saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name)}
+              onClick={() =>
+                saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name)
+              }
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
@@ -168,15 +204,25 @@ export default function WatermarkResultCard({ item, onRemove }: WatermarkResultC
             {
               label: locale === "en" ? "Download" : "Tải về",
               icon: Download,
-              onClick: () => saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name),
+              onClick: () =>
+                saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name),
             },
-            { label: locale === "en" ? "Copy image" : "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            {
+              label: locale === "en" ? "Copy image" : "Sao chép ảnh",
+              icon: Copy,
+              onClick: handleCopy,
+            },
             {
               label: locale === "en" ? "Open in new tab" : "Mở trong tab mới",
               icon: ExternalLink,
               onClick: () => window.open(item.resultUrl, "_blank", "noopener,noreferrer"),
             },
-            { label: locale === "en" ? "Remove" : "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+            {
+              label: locale === "en" ? "Remove" : "Xóa",
+              icon: Trash2,
+              onClick: requestRemove,
+              danger: true,
+            },
           ]}
         />
       )}

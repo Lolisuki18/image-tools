@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Loader2, Trash2, TriangleAlert, ShieldCheck, Copy, Check, ExternalLink } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  Trash2,
+  TriangleAlert,
+  ShieldCheck,
+  Copy,
+  Check,
+  ExternalLink,
+} from "lucide-react";
 import { formatBytes } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -57,7 +66,9 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
           <img
             src={item.previewUrl}
             alt={item.file.name}
-            onContextMenu={item.status === "done" && item.resultUrl ? contextMenu.open : undefined}
+            onContextMenu={
+              item.status === "done" && item.resultUrl ? contextMenu.open : undefined
+            }
             className="h-full w-full object-cover"
           />
           {item.status === "processing" && (
@@ -87,7 +98,9 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
               <span className="text-xs font-medium text-slate-700">
                 {formatBytes(item.resultSize)}
               </span>
-              <Badge variant="success">{locale === "en" ? "Metadata removed" : "Đã xóa metadata"}</Badge>
+              <Badge variant="success">
+                {locale === "en" ? "Metadata removed" : "Đã xóa metadata"}
+              </Badge>
             </>
           )}
 
@@ -101,7 +114,8 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
           {item.status === "error" && (
             <span className="flex items-center gap-1 text-xs text-red-500">
               <TriangleAlert size={11} />
-              {item.errorMessage ?? (locale === "en" ? "Processing error" : "Lỗi khi xử lý")}
+              {item.errorMessage ??
+                (locale === "en" ? "Processing error" : "Lỗi khi xử lý")}
             </span>
           )}
         </div>
@@ -114,8 +128,12 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
             <Tooltip
               label={
                 copied
-                  ? locale === "en" ? "Copied" : "Đã sao chép"
-                  : locale === "en" ? "Copy image" : "Sao chép ảnh"
+                  ? locale === "en"
+                    ? "Copied"
+                    : "Đã sao chép"
+                  : locale === "en"
+                    ? "Copy image"
+                    : "Sao chép ảnh"
               }
             >
               <Button
@@ -123,15 +141,25 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
                 size="sm"
                 className="!px-1.5"
                 onClick={handleCopy}
-                aria-label={locale === "en" ? "Copy image to clipboard" : "Sao chép ảnh vào clipboard"}
+                aria-label={
+                  locale === "en"
+                    ? "Copy image to clipboard"
+                    : "Sao chép ảnh vào clipboard"
+                }
               >
-                {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                {copied ? (
+                  <Check size={14} className="text-emerald-600" />
+                ) : (
+                  <Copy size={14} />
+                )}
               </Button>
             </Tooltip>
             <button
               type="button"
-              onClick={() => saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+              onClick={() =>
+                saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name)
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={13} />
               {locale === "en" ? "Download" : "Tải về"}
@@ -158,15 +186,25 @@ export default function MetadataResultCard({ item, onRemove }: MetadataResultCar
             {
               label: locale === "en" ? "Download" : "Tải về",
               icon: Download,
-              onClick: () => saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name),
+              onClick: () =>
+                saveBlob(item.resultBlob!, item.outputFileName ?? item.file.name),
             },
-            { label: locale === "en" ? "Copy image" : "Sao chép ảnh", icon: Copy, onClick: handleCopy },
+            {
+              label: locale === "en" ? "Copy image" : "Sao chép ảnh",
+              icon: Copy,
+              onClick: handleCopy,
+            },
             {
               label: locale === "en" ? "Open in new tab" : "Mở trong tab mới",
               icon: ExternalLink,
               onClick: () => window.open(item.resultUrl, "_blank", "noopener,noreferrer"),
             },
-            { label: locale === "en" ? "Remove" : "Xóa", icon: Trash2, onClick: requestRemove, danger: true },
+            {
+              label: locale === "en" ? "Remove" : "Xóa",
+              icon: Trash2,
+              onClick: requestRemove,
+              danger: true,
+            },
           ]}
         />
       )}

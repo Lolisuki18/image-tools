@@ -4,11 +4,6 @@ import { useEffect, useState } from "react";
 import { UploadCloud } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
 
-/** Overlay toàn màn hình báo hiệu vị trí thả file khi người dùng kéo file vào
- * trang, ở bất kỳ đâu ngoài vùng UploadZone. Dùng counter dragenter/dragleave
- * (giống UploadZone) để tránh nhấp nháy khi con trỏ đi qua các phần tử con.
- * `pointer-events-none` để không chặn sự kiện drop thật sự đến UploadZone bên
- * dưới — overlay này chỉ mang tính hiển thị. */
 export default function GlobalDropOverlay() {
   const locale = useLocale();
   const [isDragging, setIsDragging] = useState(false);
@@ -16,7 +11,8 @@ export default function GlobalDropOverlay() {
   useEffect(() => {
     let dragCounter = 0;
 
-    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    const hasFiles = (e: DragEvent) =>
+      Array.from(e.dataTransfer?.types ?? []).includes("Files");
 
     const handleDragEnter = (e: DragEvent) => {
       if (!hasFiles(e)) return;
@@ -61,10 +57,14 @@ export default function GlobalDropOverlay() {
       <div className="mx-4 flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-white/70 px-10 py-12 text-center">
         <UploadCloud size={48} className="text-white motion-safe:animate-bounce" />
         <p className="text-lg font-bold text-white">
-          {locale === "en" ? "Drop your image here to process" : "Thả ảnh vào đây để xử lý"}
+          {locale === "en"
+            ? "Drop your image here to process"
+            : "Thả ảnh vào đây để xử lý"}
         </p>
         <p className="text-sm text-white/70">
-          {locale === "en" ? "Your image will be processed right in your browser" : "Ảnh sẽ được xử lý ngay trên trình duyệt của bạn"}
+          {locale === "en"
+            ? "Your image will be processed right in your browser"
+            : "Ảnh sẽ được xử lý ngay trên trình duyệt của bạn"}
         </p>
       </div>
     </div>

@@ -7,9 +7,6 @@ type PipProgressViewProps = {
   itemLabel?: string;
 };
 
-/** Nội dung rút gọn hiển thị bên trong cửa sổ Picture-in-Picture (Phase
- * 15.3) — render qua `createPortal` vào document của cửa sổ PiP, tách biệt
- * hoàn toàn với `FloatingQueuePanel` trong trang chính. */
 export default function PipProgressView({
   total,
   done,
@@ -27,7 +24,9 @@ export default function PipProgressView({
           <PackageCheck size={15} className="shrink-0 text-success" />
         )}
         <p className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
-          {processing ? `Đang xử lý ${done}/${total} ${itemLabel}...` : `Hoàn tất ${done}/${total} ${itemLabel}`}
+          {processing
+            ? `Đang xử lý ${done}/${total} ${itemLabel}...`
+            : `Hoàn tất ${done}/${total} ${itemLabel}`}
         </p>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">

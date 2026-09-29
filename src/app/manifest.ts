@@ -14,11 +14,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon", sizes: "192x192", type: "image/png" },
       { src: "/icon-512", sizes: "512x512", type: "image/png" },
     ],
-    // Phase 14.2 — cho phép chia sẻ ảnh từ Thư viện/Gallery của hệ điều hành
-    // thẳng vào app (chỉ hoạt động khi PWA đã được cài). Request POST tới
-    // action này PHẢI được service worker (public/sw.js) chặn trước — không
-    // bao giờ để lọt tới server Next.js thật, giữ đúng cam kết "ảnh không rời
-    // khỏi thiết bị" của toàn site.
     share_target: {
       action: "/api/share-target",
       method: "POST",

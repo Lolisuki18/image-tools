@@ -4,11 +4,6 @@ import { useEffect, useRef } from "react";
 
 const MAX_TILT_DEG = 8;
 
-/** Hiệu ứng nghiêng 3D + glare cầu vồng theo chuột cho ToolCard (Phase 15.1).
- * Ghi thẳng vào inline style qua ref trên mỗi lần mousemove — KHÔNG dùng
- * setState — để tránh re-render toàn bộ lưới tool theo từng pixel chuột di
- * chuyển. Chỉ kích hoạt trên desktop có chuột thật; bỏ qua hoàn toàn trên
- * touch/coarse-pointer và khi prefers-reduced-motion. */
 export function useTiltCard<T extends HTMLElement>() {
   const cardRef = useRef<T>(null);
   const glareRef = useRef<HTMLSpanElement>(null);
@@ -18,7 +13,9 @@ export function useTiltCard<T extends HTMLElement>() {
     if (!card) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const hasFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
     if (reduceMotion || !hasFinePointer) return;
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -29,8 +26,6 @@ export function useTiltCard<T extends HTMLElement>() {
       const rotateY = (px - 0.5) * MAX_TILT_DEG * 2;
       const rotateX = (0.5 - py) * MAX_TILT_DEG * 2;
 
-      // translateY(-6px) tương đương hover:-translate-y-1.5 (Tailwind) —
-      // inline style ghi đè hoàn toàn class :hover nên phải giữ lại thủ công.
       card.style.transform = `perspective(800px) translateY(-6px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
 
       const glare = glareRef.current;

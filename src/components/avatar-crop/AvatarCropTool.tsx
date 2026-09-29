@@ -15,7 +15,11 @@ import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
 import { Button } from "@/components/ui/Button";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { formatBytes } from "@/lib/format";
-import { computeOutputDimensions, encodeCanvas, type CropRectPx } from "@/lib/imageCanvas";
+import {
+  computeOutputDimensions,
+  encodeCanvas,
+  type CropRectPx,
+} from "@/lib/imageCanvas";
 import { saveBlob } from "@/lib/saveBlob";
 import { loadDrawable, closeDrawable, type Drawable } from "@/lib/imageLoader";
 import AvatarBackgroundPicker from "./AvatarBackgroundPicker";
@@ -23,8 +27,8 @@ import { useLocale } from "@/hooks/useLocale";
 import type { AvatarConfig, AvatarOutputSize } from "./types";
 
 const AVATAR_ASPECT = 1;
-const BORDER_WIDTH_RATIO = 0.03; // theo đường kính output D
-const BG_PADDING_RATIO = 0.06; // chỉ áp khi có bgColor
+const BORDER_WIDTH_RATIO = 0.03;
+const BG_PADDING_RATIO = 0.06;
 const DEFAULT_BORDER_COLOR = "#ffffff";
 const SIZE_OPTIONS: AvatarOutputSize[] = [256, 512, 1024];
 const PREVIEW_SIZE = 280;
@@ -35,8 +39,6 @@ function withSuffix(name: string, suffix: string, ext: string) {
   return `${base}${suffix}.${ext}`;
 }
 
-/** Vẽ thuần/đồng bộ — dùng chung cho cả live preview canvas lẫn export thật,
- * đảm bảo preview không bao giờ lệch với ảnh tải về. */
 function paintCircularAvatar(
   ctx: CanvasRenderingContext2D,
   D: number,
@@ -51,14 +53,12 @@ function paintCircularAvatar(
   }
 
   const strokeWidth = D * BORDER_WIDTH_RATIO;
-  // outerPadding = khoảng cách từ mép canvas đến mép NGOÀI của viền (hoặc của
-  // ảnh nếu không có viền) — chỉ áp dụng khi có bgColor (để lộ 1 vòng màu nền
-  // quanh viền); nếu không có bgColor thì = 0 để viền luôn chạm sát mép canvas
-  // thay vì tràn ra ngoài (viền luôn vẽ ở photoRadius+strokeWidth/2 bất kể có
-  // bgColor hay không sẽ khiến viền lồi ra ngoài canvas khi không có bgColor).
   const outerPadding = config.bgColor ? (D / 2) * BG_PADDING_RATIO : 0;
-  const borderCenterRadius = D / 2 - outerPadding - (config.borderColor ? strokeWidth / 2 : 0);
-  const photoRadius = config.borderColor ? borderCenterRadius - strokeWidth / 2 : borderCenterRadius;
+  const borderCenterRadius =
+    D / 2 - outerPadding - (config.borderColor ? strokeWidth / 2 : 0);
+  const photoRadius = config.borderColor
+    ? borderCenterRadius - strokeWidth / 2
+    : borderCenterRadius;
 
   ctx.save();
   ctx.beginPath();
@@ -91,7 +91,10 @@ export default function AvatarCropTool() {
   const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
-  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
+  const [naturalSize, setNaturalSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
   const [bgColor, setBgColor] = useState<string | null>(null);
@@ -152,17 +155,22 @@ export default function AvatarCropTool() {
     [reset]
   );
 
-  const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(handleRawFilesSelected);
+  const { suggestion, handleFilesSelected, accept, dismiss } =
+    useSmartSuggestion(handleRawFilesSelected);
 
   const seedCrop = useCallback((displayWidth: number, displayHeight: number) => {
     const next = centerCrop(
-      makeAspectCrop({ unit: "%", width: 90 }, AVATAR_ASPECT, displayWidth, displayHeight),
+      makeAspectCrop(
+        { unit: "%", width: 90 },
+        AVATAR_ASPECT,
+        displayWidth,
+        displayHeight
+      ),
       displayWidth,
       displayHeight
     );
     setCrop(next);
-    // ReactCrop chỉ gọi onComplete sau khi người dùng thực sự kéo/nudge — quy
-    // đổi ngay ở đây để có completedCrop mặc định, tránh nút xử lý bị disable.
+
     setCompletedCrop(convertToPixelCrop(next, displayWidth, displayHeight));
   }, []);
 
@@ -175,9 +183,6 @@ export default function AvatarCropTool() {
     [seedCrop]
   );
 
-  // Live preview: vẽ lại canvas nhỏ mỗi khi vùng crop/nền/viền đổi — dùng
-  // trực tiếp <img> đang hiển thị trong ReactCrop làm nguồn vẽ, không decode
-  // lại, vì chỉ cần xem trước rẻ tiền (export thật decode riêng qua loadDrawable).
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     const img = imgRef.current;
@@ -242,7 +247,11 @@ export default function AvatarCropTool() {
     let drawable: Drawable | null = null;
     try {
       drawable = await loadDrawable(file);
-      const { width: D } = computeOutputDimensions(cropRect.width, cropRect.height, outputSize);
+      const { width: D } = computeOutputDimensions(
+        cropRect.width,
+        cropRect.height,
+        outputSize
+      );
 
       const canvas = document.createElement("canvas");
       canvas.width = D;
@@ -299,7 +308,13 @@ export default function AvatarCropTool() {
 
   return (
     <div className="space-y-5">
-      {suggestion && <SmartSuggestBanner suggestion={suggestion} onAccept={accept} onDismiss={dismiss} />}
+      {suggestion && (
+        <SmartSuggestBanner
+          suggestion={suggestion}
+          onAccept={accept}
+          onDismiss={dismiss}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="truncate text-sm font-medium text-slate-600">{file.name}</p>
@@ -334,7 +349,9 @@ export default function AvatarCropTool() {
 
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <p className="text-sm font-semibold text-slate-700">
-          {locale === "en" ? "Step 2: Customize the circle" : "Bước 2: Tùy chỉnh vòng tròn"}
+          {locale === "en"
+            ? "Step 2: Customize the circle"
+            : "Bước 2: Tùy chỉnh vòng tròn"}
         </p>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <div className="h-40 w-40 shrink-0 overflow-hidden rounded-full bg-checkerboard">
@@ -414,13 +431,17 @@ export default function AvatarCropTool() {
               </p>
               <p className="text-sm text-slate-500">
                 {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
-                <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
+                <span className="font-medium text-slate-800">
+                  {formatBytes(resultBlob.size)}
+                </span>
               </p>
             </div>
             <button
               type="button"
-              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-avatar", "png"))}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+              onClick={() =>
+                saveBlob(resultBlob, withSuffix(file.name, "-avatar", "png"))
+              }
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />
               {locale === "en" ? "Download" : "Tải về"}

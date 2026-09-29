@@ -12,10 +12,8 @@ import type { PdfPageItem, PdfRotation, PdfSourceFile } from "./types";
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
-
-// Giới hạn an toàn — có thể điều chỉnh nếu cần.
-const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB / file
-const MAX_TOTAL_PAGES = 200; // tổng số trang trên toàn bộ lưới
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+const MAX_TOTAL_PAGES = 200;
 const THUMBNAIL_MAX_DIMENSION = 400;
 
 export function usePdfMerger() {
@@ -30,16 +28,16 @@ export function usePdfMerger() {
   useEffect(() => {
     pagesRef.current = pages;
   }, [pages]);
-  // Tracks page ids removed via removePage/clearAll, checked synchronously
-  // inside async render-completion callbacks — never a positive existence
-  // check against pagesRef, which can lag one render behind a just-added
-  // page (the exact regression fixed earlier in the compress/convert tools).
   const removedIdsRef = useRef<Set<string>>(new Set());
 
   const renderThumbnailsForSource = useCallback(
     async (source: PdfSourceFile, pageItems: PdfPageItem[]) => {
       try {
-        const { doc, destroy } = await loadPdfDocument(source.fileBytes, source.file.name, locale);
+        const { doc, destroy } = await loadPdfDocument(
+          source.fileBytes,
+          source.file.name,
+          locale
+        );
         try {
           for (const item of pageItems) {
             if (removedIdsRef.current.has(item.id)) continue;
@@ -82,8 +80,6 @@ export function usePdfMerger() {
           await destroy();
         }
       } catch (error) {
-        // Toàn bộ file lỗi (hiếm gặp vì đã validate ở addFiles) — đánh dấu
-        // lỗi cho mọi trang thuộc file này thay vì để kẹt ở "loading".
         const message =
           error instanceof Error
             ? error.message
@@ -123,7 +119,9 @@ export function usePdfMerger() {
           fileBytes = await file.arrayBuffer();
         } catch {
           setRejectionError(
-            locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+            locale === "en"
+              ? `Couldn't read file "${file.name}".`
+              : `Không thể đọc file "${file.name}".`
           );
           continue;
         }
@@ -169,8 +167,6 @@ export function usePdfMerger() {
         toRender.push({ source, pageItems });
       }
 
-      // Render tuần tự theo từng file (không song song) để giới hạn bộ nhớ
-      // đỉnh khi người dùng tải nhiều file lớn cùng lúc.
       for (const { source, pageItems } of toRender) {
         await renderThumbnailsForSource(source, pageItems);
       }
@@ -195,7 +191,7 @@ export function usePdfMerger() {
   const rotatePage = useCallback((id: string) => {
     setPages((prev) =>
       prev.map((p) =>
-        p.id === id ? { ...p, rotation: (((p.rotation + 90) % 360) as PdfRotation) } : p
+        p.id === id ? { ...p, rotation: ((p.rotation + 90) % 360) as PdfRotation } : p
       )
     );
   }, []);
@@ -236,7 +232,10 @@ export function usePdfMerger() {
     setMergeState("merging");
     setMergeErrorMessage(null);
     try {
-      const mergeSources = sources.map((s) => ({ sourceId: s.sourceId, fileBytes: s.fileBytes }));
+      const mergeSources = sources.map((s) => ({
+        sourceId: s.sourceId,
+        fileBytes: s.fileBytes,
+      }));
       const pageSpecs = pages
         .filter((p) => p.status !== "error")
         .map((p) => ({

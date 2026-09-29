@@ -2,7 +2,16 @@
 
 import type { CSSProperties } from "react";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
-import { Search, X, Sparkles, SlidersHorizontal, Image as ImageIcon, FileText, Cpu, Wrench } from "lucide-react";
+import {
+  Search,
+  X,
+  Sparkles,
+  SlidersHorizontal,
+  Image as ImageIcon,
+  FileText,
+  Cpu,
+  Wrench,
+} from "lucide-react";
 import type { ToolCategory } from "@/lib/tools";
 import { tools as defaultTools } from "@/lib/tools";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
@@ -43,9 +52,15 @@ const T = {
     en: "Pick the tool you need, or type a keyword to search quickly",
   },
   searchSr: { vi: "Tìm công cụ", en: "Search tools" },
-  searchPlaceholder: { vi: "Tìm công cụ (nén ảnh, qr, pdf...)", en: "Search tools (compress, qr, pdf...)" },
+  searchPlaceholder: {
+    vi: "Tìm công cụ (nén ảnh, qr, pdf...)",
+    en: "Search tools (compress, qr, pdf...)",
+  },
   clearSearch: { vi: "Xóa từ khóa tìm kiếm", en: "Clear search" },
-  slashHint: { vi: "Nhấn phím / để focus nhanh vào ô tìm kiếm", en: "Press / to quickly focus the search box" },
+  slashHint: {
+    vi: "Nhấn phím / để focus nhanh vào ô tìm kiếm",
+    en: "Press / to quickly focus the search box",
+  },
   showingPrefix: { vi: "Đang hiển thị", en: "Showing" },
   showingMiddle: { vi: "trên tổng số", en: "of" },
   showingSuffix: { vi: "công cụ", en: "tools" },
@@ -63,8 +78,6 @@ const T = {
   seeAll: { vi: "Xem tất cả công cụ", en: "View all tools" },
 } as const;
 
-// Mỗi category có màu nhận diện riêng khi active — khớp với categoryStyles
-// trong ToolCard.tsx để nhất quán xuyên suốt trang.
 const ACTIVE_TAB_STYLES: Record<CategoryOption["id"], string> = {
   all: "bg-primary text-white shadow-md shadow-primary/25",
   image: "bg-indigo-600 text-white shadow-md shadow-indigo-500/25",
@@ -73,7 +86,9 @@ const ACTIVE_TAB_STYLES: Record<CategoryOption["id"], string> = {
   utility: "bg-amber-500 text-white shadow-md shadow-amber-500/25",
 };
 
-export default function ToolDirectory({ initialTools = defaultTools }: ToolDirectoryProps = {}) {
+export default function ToolDirectory({
+  initialTools = defaultTools,
+}: ToolDirectoryProps = {}) {
   const locale = useLocale();
   const CATEGORIES = locale === "en" ? CATEGORIES_EN : CATEGORIES_VI;
   const tools = initialTools;
@@ -82,7 +97,6 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
   const searchInputId = useId();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Phím tắt "/" focus vào ô tìm kiếm; Escape xóa từ khóa khi đang focus ô đó.
   useKeyboardShortcut(
     "/",
     useCallback((e: KeyboardEvent) => {
@@ -100,7 +114,6 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
     { allowInInputs: true }
   );
 
-  // Đếm số lượng theo category
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {
       all: tools.length,
@@ -135,7 +148,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
 
   return (
     <section id="tools-explorer" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      {/* ── Control Bar: Search & Category Filter ── */}
+      {/*Control Bar: Search & Category Filter  */}
       <div className="mb-8 space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -188,7 +201,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
           </div>
         </div>
 
-        {/* ── Category Tabs ── */}
+        {/*  Category Tabs  */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1 scrollbar-none">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
@@ -206,7 +219,12 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
                     : "border border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111726] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/80"
                 }`}
               >
-                <Icon size={14} className={isActive ? "text-white" : "text-slate-500 dark:text-slate-400"} />
+                <Icon
+                  size={14}
+                  className={
+                    isActive ? "text-white" : "text-slate-500 dark:text-slate-400"
+                  }
+                />
                 <span>{cat.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
@@ -223,14 +241,22 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
         </div>
       </div>
 
-      {/* ── Results Info Bar ── */}
+      {/*  Results Info Bar  */}
       <div className="mb-6 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <div>
-          {T.showingPrefix[locale]} <span className="font-semibold text-slate-800 dark:text-slate-200">{filteredTools.length}</span>{" "}
+          {T.showingPrefix[locale]}{" "}
+          <span className="font-semibold text-slate-800 dark:text-slate-200">
+            {filteredTools.length}
+          </span>{" "}
           {T.showingMiddle[locale]} {tools.length} {T.showingSuffix[locale]}
           {searchQuery && (
             <span>
-              {" "}{T.forKeyword[locale]} &ldquo;<span className="font-semibold text-primary dark:text-blue-400">{searchQuery}</span>&rdquo;
+              {" "}
+              {T.forKeyword[locale]} &ldquo;
+              <span className="font-semibold text-primary dark:text-blue-400">
+                {searchQuery}
+              </span>
+              &rdquo;
             </span>
           )}
         </div>
@@ -246,7 +272,7 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
         )}
       </div>
 
-      {/* ── Tool Grid ── */}
+      {/*  Tool Grid  */}
       {filteredTools.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredTools.map((tool, index) => (
@@ -269,7 +295,8 @@ export default function ToolDirectory({ initialTools = defaultTools }: ToolDirec
             {T.emptyTitle[locale]}
           </h3>
           <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            {T.emptyDescPrefix[locale]} &ldquo;{searchQuery}&rdquo;. {T.emptyDescSuffix[locale]}
+            {T.emptyDescPrefix[locale]} &ldquo;{searchQuery}&rdquo;.{" "}
+            {T.emptyDescSuffix[locale]}
           </p>
           <button
             type="button"

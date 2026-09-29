@@ -1,4 +1,5 @@
-export type HoverDemoKind = "shrink" | "wipe-reveal" | "grid-split" | "transform-cycle" | "sparkle-highlight";
+export type HoverDemoKind =
+  "shrink" | "wipe-reveal" | "grid-split" | "transform-cycle" | "sparkle-highlight";
 
 const KIND_BY_SLUG: Record<string, HoverDemoKind> = {
   "compress-image": "shrink",

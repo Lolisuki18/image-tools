@@ -3,13 +3,7 @@ import type { ReactNode } from "react";
 type TooltipProps = {
   label: string;
   children: ReactNode;
-  /** Vị trí tooltip so với children. Mặc định "bottom" — phù hợp cho các nút
-   * nằm trên thanh Header. */
   side?: "bottom" | "top";
-  /** Canh ngang tooltip so với children. "center" (mặc định) canh giữa —
-   * phù hợp khi trigger không quá gần mép màn hình. "start" neo mép trái
-   * tooltip theo mép trái trigger — dùng cho nút nổi sát mép trái viewport
-   * (vd ZenModeToggle) để nhãn dài không bị tràn ra ngoài màn hình. */
   align?: "center" | "start";
 };
 
@@ -33,10 +27,12 @@ const arrowAlignStyles: Record<NonNullable<TooltipProps["align"]>, string> = {
   start: "left-4",
 };
 
-/** Tooltip CSS-thuần (group-hover), không dùng thư viện định vị — đủ dùng cho
- * các nút cố định trên Header. Ẩn khỏi luồng đọc của screen reader
- * (aria-hidden) vì tên truy cập đã có qua aria-label của chính children. */
-export default function Tooltip({ label, children, side = "bottom", align = "center" }: TooltipProps) {
+export default function Tooltip({
+  label,
+  children,
+  side = "bottom",
+  align = "center",
+}: TooltipProps) {
   return (
     <span className="group/tooltip relative inline-flex">
       {children}

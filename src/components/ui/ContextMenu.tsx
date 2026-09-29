@@ -16,9 +16,6 @@ type ContextMenuProps = {
   onClose: () => void;
 };
 
-/** Menu chuột phải tùy chỉnh (glassmorphism) thay cho menu mặc định của trình
- * duyệt trên ảnh kết quả — tự kẹp trong viewport, đóng khi click ra ngoài,
- * cuộn trang hoặc nhấn Escape. */
 export default function ContextMenu({ position, items, onClose }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [adjusted, setAdjusted] = useState(position);
@@ -42,7 +39,6 @@ export default function ContextMenu({ position, items, onClose }: ContextMenuPro
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    // capture:true để bắt được cả cuộn bên trong container con (vd danh sách ảnh dài)
     window.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("scroll", onClose, true);
@@ -58,7 +54,7 @@ export default function ContextMenu({ position, items, onClose }: ContextMenuPro
       ref={menuRef}
       role="menu"
       style={{ left: adjusted.x, top: adjusted.y }}
-      className="fixed z-[110] min-w-[180px] overflow-hidden rounded-xl border border-white/40 bg-white/85 py-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-slate-900/5 animate-in fade-in-50 zoom-in-95 duration-100 dark:border-white/10 dark:bg-slate-900/85 dark:ring-white/10"
+      className="fixed z-110 min-w-45 overflow-hidden rounded-xl border border-white/40 bg-white/85 py-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-slate-900/5 animate-in fade-in-50 zoom-in-95 duration-100 dark:border-white/10 dark:bg-slate-900/85 dark:ring-white/10"
     >
       {items.map((item) => (
         <button

@@ -15,16 +15,14 @@ export function useSignPdf() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileBytes, setFileBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  // 0-based, không trùng lặp — trang nào được chọn thì trang đó nhận chữ ký,
-  // các trang còn lại giữ nguyên (xem signPdfPages).
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
-  // Trang đang xem trước — độc lập với selectedPages để người dùng có thể
-  // lướt qua các trang KHÔNG được chọn và thấy rõ chúng không có chữ ký.
   const [previewPageIndex, setPreviewPageIndex] = useState(0);
   const [position, setPosition] = useState<GridPosition>("bottom-right");
   const [scalePercent, setScalePercent] = useState(25);
   const [signatureFile, setSignatureFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "exporting" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "ready" | "exporting" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isAllPagesSelected = pageCount > 0 && selectedPages.length === pageCount;
@@ -55,7 +53,9 @@ export function useSignPdf() {
       } catch {
         setStatus("error");
         setErrorMessage(
-          locale === "en" ? `Couldn't read file "${file.name}".` : `Không thể đọc file "${file.name}".`
+          locale === "en"
+            ? `Couldn't read file "${file.name}".`
+            : `Không thể đọc file "${file.name}".`
         );
         return;
       }
@@ -92,9 +92,6 @@ export function useSignPdf() {
     setErrorMessage(null);
   }, []);
 
-  // Bật/tắt 1 trang trong danh sách chọn — luôn giữ lại ít nhất 1 trang, và
-  // chọn thêm/bớt cũng đồng thời đưa preview sang đúng trang đó để người
-  // dùng thấy ngay hiệu ứng vừa bật/tắt.
   const togglePage = useCallback((index: number) => {
     setSelectedPages((prev) => {
       const isSelected = prev.includes(index);
@@ -107,7 +104,6 @@ export function useSignPdf() {
     setPreviewPageIndex(index);
   }, []);
 
-  // true -> chọn hết toàn bộ trang; false -> quay về chỉ chọn trang cuối.
   const setAllPagesSelected = useCallback(
     (all: boolean) => {
       if (all) {
@@ -125,8 +121,15 @@ export function useSignPdf() {
     setStatus("exporting");
     setErrorMessage(null);
     try {
-      const config: SignPdfConfig = { position, scalePercent, pageIndices: selectedPages };
-      const signature = { bytes: await signatureFile.arrayBuffer(), mimeType: signatureFile.type };
+      const config: SignPdfConfig = {
+        position,
+        scalePercent,
+        pageIndices: selectedPages,
+      };
+      const signature = {
+        bytes: await signatureFile.arrayBuffer(),
+        mimeType: signatureFile.type,
+      };
       const blob = await signPdfPages(fileBytes, signature, config, locale);
       const baseName = (fileName ?? "pdf").replace(/\.pdf$/i, "");
       await saveBlob(blob, `${baseName}-signed.pdf`);
@@ -141,7 +144,16 @@ export function useSignPdf() {
             : "Không thể chèn chữ ký vào file PDF này"
       );
     }
-  }, [fileBytes, signatureFile, position, scalePercent, selectedPages, fileName, status, locale]);
+  }, [
+    fileBytes,
+    signatureFile,
+    position,
+    scalePercent,
+    selectedPages,
+    fileName,
+    status,
+    locale,
+  ]);
 
   return {
     fileName,

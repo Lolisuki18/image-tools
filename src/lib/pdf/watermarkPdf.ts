@@ -2,11 +2,16 @@ import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
 
 export type WatermarkPdfConfig =
-  | { mode: "text"; position: GridPosition; opacity: number; text: string; color: string; fontSizePercent: number }
+  | {
+      mode: "text";
+      position: GridPosition;
+      opacity: number;
+      text: string;
+      color: string;
+      fontSizePercent: number;
+    }
   | { mode: "logo"; position: GridPosition; opacity: number; scalePercent: number };
 
-// Tính theo % kích thước trang thay vì point cố định — giữ đúng tỷ lệ vị trí
-// dù các trang trong file có kích thước khác nhau (A4, Letter, khổ tùy chỉnh...).
 const MARGIN_FRAC = 0.04;
 
 function hexToRgbFraction(hex: string) {
@@ -18,9 +23,6 @@ function hexToRgbFraction(hex: string) {
   };
 }
 
-/** Đóng dấu chữ/logo mờ lên mọi trang PDF — mirror cấu hình WatermarkConfig
- * của watermark ảnh (imageCanvas.ts) để UI 2 tool nhất quán, chỉ khác cách
- * vẽ (pdf-lib drawText/drawImage trên hệ tọa độ điểm PDF, gốc dưới-trái). */
 export async function compositeWatermarkToPdf(
   fileBytes: ArrayBuffer,
   config: WatermarkPdfConfig,
@@ -43,14 +45,31 @@ export async function compositeWatermarkToPdf(
       const marginX = width * MARGIN_FRAC;
       const marginY = height * MARGIN_FRAC;
       const x =
-        col === "left" ? marginX : col === "right" ? width - marginX - textWidth : (width - textWidth) / 2;
+        col === "left"
+          ? marginX
+          : col === "right"
+            ? width - marginX - textWidth
+            : (width - textWidth) / 2;
       const y =
-        row === "bottom" ? marginY : row === "top" ? height - marginY - fontSize : (height - fontSize) / 2;
-      page.drawText(config.text, { x, y, size: fontSize, font, color: rgb(r, g, b), opacity: opacityFrac });
+        row === "bottom"
+          ? marginY
+          : row === "top"
+            ? height - marginY - fontSize
+            : (height - fontSize) / 2;
+      page.drawText(config.text, {
+        x,
+        y,
+        size: fontSize,
+        font,
+        color: rgb(r, g, b),
+        opacity: opacityFrac,
+      });
     }
   } else {
     if (!logo) {
-      throw new Error(locale === "en" ? "Please choose a logo image" : "Vui lòng chọn ảnh logo");
+      throw new Error(
+        locale === "en" ? "Please choose a logo image" : "Vui lòng chọn ảnh logo"
+      );
     }
     if (logo.mimeType !== "image/png" && logo.mimeType !== "image/jpeg") {
       throw new Error(
@@ -60,7 +79,9 @@ export async function compositeWatermarkToPdf(
       );
     }
     const embeddedImage =
-      logo.mimeType === "image/png" ? await doc.embedPng(logo.bytes) : await doc.embedJpg(logo.bytes);
+      logo.mimeType === "image/png"
+        ? await doc.embedPng(logo.bytes)
+        : await doc.embedJpg(logo.bytes);
 
     for (const page of doc.getPages()) {
       const { width, height } = page.getSize();
@@ -70,10 +91,24 @@ export async function compositeWatermarkToPdf(
       const marginX = width * MARGIN_FRAC;
       const marginY = height * MARGIN_FRAC;
       const x =
-        col === "left" ? marginX : col === "right" ? width - marginX - drawWidth : (width - drawWidth) / 2;
+        col === "left"
+          ? marginX
+          : col === "right"
+            ? width - marginX - drawWidth
+            : (width - drawWidth) / 2;
       const y =
-        row === "bottom" ? marginY : row === "top" ? height - marginY - drawHeight : (height - drawHeight) / 2;
-      page.drawImage(embeddedImage, { x, y, width: drawWidth, height: drawHeight, opacity: opacityFrac });
+        row === "bottom"
+          ? marginY
+          : row === "top"
+            ? height - marginY - drawHeight
+            : (height - drawHeight) / 2;
+      page.drawImage(embeddedImage, {
+        x,
+        y,
+        width: drawWidth,
+        height: drawHeight,
+        opacity: opacityFrac,
+      });
     }
   }
 

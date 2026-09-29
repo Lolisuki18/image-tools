@@ -11,7 +11,6 @@ function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-// Giới hạn an toàn — có thể điều chỉnh nếu cần.
 const MAX_IMAGE_COUNT = 100;
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30MB / ảnh
 
@@ -21,46 +20,47 @@ export function useImagesToPdf() {
   const [rejectionError, setRejectionError] = useState<string | null>(null);
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
-  const [exportProgress, setExportProgress] = useState<{ processed: number; total: number } | null>(
-    null
+  const [exportProgress, setExportProgress] = useState<{
+    processed: number;
+    total: number;
+  } | null>(null);
+
+  const addFiles = useCallback(
+    (files: File[]) => {
+      setRejectionError(null);
+      setItems((prev) => {
+        const accepted: ImagePageItem[] = [];
+        let rejectMessage: string | null = null;
+
+        for (const file of files) {
+          if (prev.length + accepted.length >= MAX_IMAGE_COUNT) {
+            rejectMessage =
+              locale === "en"
+                ? `Only up to ${MAX_IMAGE_COUNT} images are supported — the rest were skipped.`
+                : `Chỉ hỗ trợ tối đa ${MAX_IMAGE_COUNT} ảnh — các ảnh còn lại đã bị bỏ qua.`;
+            break;
+          }
+          if (file.size > MAX_FILE_SIZE_BYTES) {
+            rejectMessage =
+              locale === "en"
+                ? `File "${file.name}" exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
+                : `File "${file.name}" vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`;
+            continue;
+          }
+          accepted.push({
+            id: createId(),
+            file,
+            previewUrl: URL.createObjectURL(file),
+            rotation: 0,
+          });
+        }
+
+        if (rejectMessage) setRejectionError(rejectMessage);
+        return [...prev, ...accepted];
+      });
+    },
+    [locale]
   );
-
-  // Ảnh hiển thị preview ngay qua URL.createObjectURL — không có tác vụ nền
-  // bất đồng bộ nào ghi state sau khi item có thể đã bị xóa (khác pdf-merge),
-  // nên không cần removedIdsRef ở đây.
-  const addFiles = useCallback((files: File[]) => {
-    setRejectionError(null);
-    setItems((prev) => {
-      const accepted: ImagePageItem[] = [];
-      let rejectMessage: string | null = null;
-
-      for (const file of files) {
-        if (prev.length + accepted.length >= MAX_IMAGE_COUNT) {
-          rejectMessage =
-            locale === "en"
-              ? `Only up to ${MAX_IMAGE_COUNT} images are supported — the rest were skipped.`
-              : `Chỉ hỗ trợ tối đa ${MAX_IMAGE_COUNT} ảnh — các ảnh còn lại đã bị bỏ qua.`;
-          break;
-        }
-        if (file.size > MAX_FILE_SIZE_BYTES) {
-          rejectMessage =
-            locale === "en"
-              ? `File "${file.name}" exceeds the ${formatBytes(MAX_FILE_SIZE_BYTES)} limit.`
-              : `File "${file.name}" vượt quá giới hạn ${formatBytes(MAX_FILE_SIZE_BYTES)}.`;
-          continue;
-        }
-        accepted.push({
-          id: createId(),
-          file,
-          previewUrl: URL.createObjectURL(file),
-          rotation: 0,
-        });
-      }
-
-      if (rejectMessage) setRejectionError(rejectMessage);
-      return [...prev, ...accepted];
-    });
-  }, [locale]);
 
   const removeItem = useCallback((id: string) => {
     setItems((prev) => {
@@ -74,7 +74,7 @@ export function useImagesToPdf() {
     setItems((prev) =>
       prev.map((item) =>
         item.id === id
-          ? { ...item, rotation: (((item.rotation + 90) % 360) as ImageToPdfRotation) }
+          ? { ...item, rotation: ((item.rotation + 90) % 360) as ImageToPdfRotation }
           : item
       )
     );

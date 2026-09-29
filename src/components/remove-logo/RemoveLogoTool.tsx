@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Eraser, Loader2, RefreshCw, TriangleAlert, Undo2, Redo2, Wand2 } from "lucide-react";
+import {
+  Download,
+  Eraser,
+  Loader2,
+  RefreshCw,
+  TriangleAlert,
+  Undo2,
+  Redo2,
+  Wand2,
+} from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
@@ -30,7 +39,10 @@ export default function RemoveLogoTool() {
   const [file, setFile] = useState<File | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
-  const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
+  const [previewSize, setPreviewSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const rectsHistory = useUndoableState<RectPx[]>([]);
   const rects = rectsHistory.state;
   const setRects = rectsHistory.setState;
@@ -58,7 +70,11 @@ export default function RemoveLogoTool() {
     const img = new Image();
     img.onload = () => {
       if (cancelled) return;
-      const scale = Math.min(1, MAX_PREVIEW_WIDTH / img.naturalWidth, MAX_PREVIEW_HEIGHT / img.naturalHeight);
+      const scale = Math.min(
+        1,
+        MAX_PREVIEW_WIDTH / img.naturalWidth,
+        MAX_PREVIEW_HEIGHT / img.naturalHeight
+      );
       setBaseImg(img);
       setPreviewSize({
         width: Math.round(img.naturalWidth * scale),
@@ -71,9 +87,6 @@ export default function RemoveLogoTool() {
     };
   }, [imgSrc]);
 
-  // Vẽ preview — khác CensorBlurTool: chỉ vẽ khung nét đứt (RectSelectOverlay
-  // tự vẽ), KHÔNG áp hiệu ứng lên canvas preview vì inpainting cần chạy AI
-  // thật, không thể xem trước tức thời như blur/pixelate.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !baseImg || !previewSize) return;
@@ -205,7 +218,12 @@ export default function RemoveLogoTool() {
               <Redo2 size={14} />
             </Button>
           </Tooltip>
-          <Button variant="ghost" size="sm" onClick={reset} disabled={status === "exporting"}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={reset}
+            disabled={status === "exporting"}
+          >
             <RefreshCw size={14} />
             {locale === "en" ? "Choose another image" : "Chọn ảnh khác"}
           </Button>
@@ -234,7 +252,10 @@ export default function RemoveLogoTool() {
             : "Mẹo: kéo khung sát vào vật thể cần xóa — khung quá rộng (phần lớn là nền trống) sẽ cho kết quả thay đổi mờ nhạt hơn."}
         </p>
         <div className="relative inline-block overflow-hidden rounded-2xl border border-slate-200 bg-checkerboard">
-          <canvas ref={canvasRef} className="block h-auto max-h-[70vh] w-auto max-w-full" />
+          <canvas
+            ref={canvasRef}
+            className="block h-auto max-h-[70vh] w-auto max-w-full"
+          />
           {previewSize && (
             <RectSelectOverlay
               rects={rects}
@@ -255,7 +276,13 @@ export default function RemoveLogoTool() {
       )}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <Button variant="primary" size="lg" onClick={handleExport} disabled={!canExport} className="w-full justify-center">
+        <Button
+          variant="primary"
+          size="lg"
+          onClick={handleExport}
+          disabled={!canExport}
+          className="w-full justify-center"
+        >
           {status === "exporting" ? (
             <>
               <Loader2 size={16} className="animate-spin" />
@@ -289,12 +316,16 @@ export default function RemoveLogoTool() {
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm text-slate-500">
                 {locale === "en" ? "File size:" : "Dung lượng:"}{" "}
-                <span className="font-medium text-slate-800">{formatBytes(resultBlob.size)}</span>
+                <span className="font-medium text-slate-800">
+                  {formatBytes(resultBlob.size)}
+                </span>
               </p>
             </div>
             <button
               type="button"
-              onClick={() => saveBlob(resultBlob, withSuffix(file.name, "-removed", outputExt))}
+              onClick={() =>
+                saveBlob(resultBlob, withSuffix(file.name, "-removed", outputExt))
+              }
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />

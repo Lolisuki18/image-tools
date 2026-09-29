@@ -11,9 +11,6 @@ import { GRID_LAYOUTS, type GridPresetId } from "./types";
 
 const OUTPUT_QUALITY = 92;
 
-// Nhường 1 nhịp cho trình duyệt sau mỗi tile trong vòng lặp export nặng —
-// tránh cảnh báo "Trang không phản hồi" khi xử lý nhiều tile liên tiếp trên
-// main thread (giống usePdfToImages.ts).
 function yieldToBrowser() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
@@ -22,9 +19,10 @@ export function useGridSplitter() {
   const locale = useLocale();
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
-  const [exportProgress, setExportProgress] = useState<{ processed: number; total: number } | null>(
-    null
-  );
+  const [exportProgress, setExportProgress] = useState<{
+    processed: number;
+    total: number;
+  } | null>(null);
 
   const exportAndDownload = useCallback(
     async (file: File, cropRect: CropRectPx, preset: GridPresetId) => {
@@ -75,9 +73,6 @@ export function useGridSplitter() {
         }
 
         const zip = new JSZip();
-        // Thứ tự row-major (hàng 0 trái→phải rồi hàng 1...) đã đúng thứ tự đọc
-        // tự nhiên cho mọi preset kể cả 1x3/3x1 — không cần sắp xếp lại.
-        // padStart(2,"0") đủ dùng vì preset lớn nhất (3x3) chỉ có tối đa 9 tile.
         results.forEach((blob, i) => {
           zip.file(`tile-${String(i + 1).padStart(2, "0")}.${ext}`, blob);
         });

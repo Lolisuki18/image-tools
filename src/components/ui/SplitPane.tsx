@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type KeyboardEvent,
+} from "react";
 
 const ARROW_STEP_PX = 16;
 
@@ -10,12 +17,11 @@ type UseResizableSplitOptions = {
   maxWidth?: number;
 };
 
-/** Thanh chia sidebar/preview có thể kéo (Giai đoạn 1). Trong lúc kéo, width
- * ghi thẳng vào `containerRef.current.style.gridTemplateColumns` — KHÔNG
- * setState mỗi lần pointermove, chỉ commit vào React state 1 lần lúc buông
- * chuột. Cơ chế window-level pointermove/pointerup mượn từ
- * ImageCompareModal.tsx (đã có trong repo), không phát minh idiom kéo mới. */
-export function useResizableSplit({ defaultWidth, minWidth = 240, maxWidth = 480 }: UseResizableSplitOptions) {
+export function useResizableSplit({
+  defaultWidth,
+  minWidth = 240,
+  maxWidth = 480,
+}: UseResizableSplitOptions) {
   const [sidebarWidth, setSidebarWidth] = useState(defaultWidth);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,7 +30,10 @@ export function useResizableSplit({ defaultWidth, minWidth = 240, maxWidth = 480
   const startXRef = useRef(0);
   const startWidthRef = useRef(defaultWidth);
 
-  const clamp = useCallback((w: number) => Math.min(maxWidth, Math.max(minWidth, w)), [minWidth, maxWidth]);
+  const clamp = useCallback(
+    (w: number) => Math.min(maxWidth, Math.max(minWidth, w)),
+    [minWidth, maxWidth]
+  );
 
   const applyWidth = useCallback((w: number) => {
     if (containerRef.current) {
@@ -82,7 +91,16 @@ export function useResizableSplit({ defaultWidth, minWidth = 240, maxWidth = 480
     [clamp]
   );
 
-  return { sidebarWidth, containerRef, handleRef, isDragging, resetWidth, minWidth, maxWidth, handleKeyDown };
+  return {
+    sidebarWidth,
+    containerRef,
+    handleRef,
+    isDragging,
+    resetWidth,
+    minWidth,
+    maxWidth,
+    handleKeyDown,
+  };
 }
 
 type SplitPaneProps = {
@@ -94,9 +112,6 @@ type SplitPaneProps = {
   className?: string;
 };
 
-/** Layout sidebar/preview có thể kéo giãn (desktop, từ breakpoint `lg`) —
- * dưới `lg` tự chuyển về xếp dọc 1 cột, ẩn hẳn thanh kéo, giữ nguyên trải
- * nghiệm mobile hiện có (không có gì nửa vời). */
 export default function SplitPane({
   sidebar,
   children,
@@ -105,8 +120,15 @@ export default function SplitPane({
   maxWidth = 480,
   className = "",
 }: SplitPaneProps) {
-  const { sidebarWidth, containerRef, handleRef, isDragging, minWidth: min, maxWidth: max, handleKeyDown } =
-    useResizableSplit({ defaultWidth, minWidth, maxWidth });
+  const {
+    sidebarWidth,
+    containerRef,
+    handleRef,
+    isDragging,
+    minWidth: min,
+    maxWidth: max,
+    handleKeyDown,
+  } = useResizableSplit({ defaultWidth, minWidth, maxWidth });
 
   return (
     <div

@@ -23,10 +23,7 @@ export function useCopyToClipboard(resetMs = 2000) {
           () => setCopiedValue((v) => (v === value ? null : v)),
           resetMs
         );
-      } catch {
-        // Clipboard API không khả dụng (vd. context không an toàn) — giá trị
-        // vẫn hiển thị sẵn trên màn hình để người dùng copy tay.
-      }
+      } catch {}
     },
     [resetMs]
   );
