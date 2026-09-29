@@ -26,6 +26,8 @@ import {
   FileSearch,
   Focus,
   Wand2,
+  IdCard,
+  Maximize2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -354,6 +356,28 @@ export const tools: Tool[] = [
     available: true,
     category: "ai",
     accentColor: "fuchsia",
+  },
+  {
+    slug: "upscale-image",
+    name: "Làm nét & Tăng độ phân giải ảnh (AI)",
+    shortDescription: "AI Real-ESRGAN tăng độ phân giải ảnh lên 4 lần và tái tạo chi tiết sắc nét hơn — hữu ích khi cần in ấn hoặc phóng to xem chi tiết.",
+    nameEn: "AI Sharpen & Upscale",
+    shortDescriptionEn: "Real-ESRGAN AI quadruples resolution and reconstructs sharper detail — useful for printing or zooming in.",
+    icon: Maximize2,
+    available: true,
+    category: "ai",
+    accentColor: "indigo",
+  },
+  {
+    slug: "id-photo-kit",
+    name: "Bộ ảnh hồ sơ / CCCD",
+    shortDescription: "Nén ảnh, xóa metadata ẩn và tùy chọn đóng dấu ghi chú — chuẩn bị ảnh nộp hồ sơ chỉ 1 lần bấm.",
+    nameEn: "ID Photo Kit",
+    shortDescriptionEn: "Compress, strip hidden metadata, and optionally stamp a note — prep an application photo in one click.",
+    icon: IdCard,
+    available: true,
+    category: "utility",
+    accentColor: "emerald",
   },
 ];
 

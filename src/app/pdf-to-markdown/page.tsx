@@ -4,9 +4,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import PdfToMarkdownPageContent from "@/components/pdf-to-markdown/PdfToMarkdownPageContent";
 
 export const metadata: Metadata = {
-  title: "Chuyển PDF sang Markdown online miễn phí — Trích văn bản có cấu trúc",
+  title: "Chuyển PDF sang Markdown miễn phí — Chuẩn dữ liệu cho AI/LLM",
   description:
-    "Trích văn bản từ file PDF và chuyển thành Markdown có cấu trúc (heading, danh sách), ngay trên trình duyệt. Miễn phí, không upload lên máy chủ.",
+    "Trích văn bản từ file PDF và chuyển thành Markdown có cấu trúc (heading, danh sách) — định dạng lý tưởng để đưa vào ChatGPT, Claude hay các công cụ AI khác. Xử lý ngay trên trình duyệt, không upload lên máy chủ, không giới hạn số file.",
 };
 
 export default function PdfToMarkdownPage() {

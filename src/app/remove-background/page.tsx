@@ -4,9 +4,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import BgRemovePageContent from "@/components/bg-remove/BgRemovePageContent";
 
 export const metadata: Metadata = {
-  title: "Xóa nền ảnh online miễn phí — AI tự động, không upload server",
+  title: "Xóa nền ảnh bằng AI online miễn phí — Không giới hạn, không watermark",
   description:
-    "Xóa phông nền ảnh tự động bằng AI ngay trên trình duyệt. Miễn phí, bảo mật tuyệt đối — ảnh không rời khỏi thiết bị của bạn.",
+    "Xóa phông nền ảnh tự động bằng AI chạy thẳng trên trình duyệt — không cần tài khoản, không giới hạn số ảnh, không chèn watermark quảng cáo như nhiều dịch vụ khác. Ảnh không rời khỏi thiết bị của bạn, bảo mật tuyệt đối.",
 };
 
 export default function XoaNenAnhPage() {

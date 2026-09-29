@@ -4,9 +4,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import BlurBackgroundPageContent from "@/components/blur-background/BlurBackgroundPageContent";
 
 export const metadata: Metadata = {
-  title: "Làm mờ nền ảnh online miễn phí — Hiệu ứng chụp chân dung bằng AI",
+  title: "Làm mờ nền ảnh bằng AI — Chỉnh lại tức thì, không cần upload lại",
   description:
-    "AI tự động nhận diện chủ thể và làm mờ nền phía sau như ảnh chụp chân dung chuyên nghiệp, ngay trên trình duyệt. Miễn phí, không upload lên máy chủ.",
+    "AI tự nhận diện chủ thể và làm mờ nền như ảnh chụp chân dung chuyên nghiệp, chạy thẳng trên trình duyệt bằng WebAssembly — không gửi ảnh lên server AI nào. Đổi cường độ mờ hay chọn thêm vùng giữ nét đều xử lý lại tức thì, không cần chạy lại AI. Miễn phí, không giới hạn.",
 };
 
 export default function BlurBackgroundPage() {
