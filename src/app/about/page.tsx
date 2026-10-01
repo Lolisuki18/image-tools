@@ -3,9 +3,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import AboutContent from "@/components/about/AboutContent";
 
 export const metadata: Metadata = {
-  title: "Giới thiệu — Hub Xử Lý Ảnh & File Trực Tuyến",
+  title: "Giới thiệu — PixForge",
   description:
-    "Hub Xử Lý Ảnh là bộ công cụ xử lý ảnh và file miễn phí, chạy hoàn toàn trên trình duyệt của bạn — không upload, không máy chủ, không giới hạn lượt dùng.",
+    "PixForge là bộ công cụ xử lý ảnh và file miễn phí, chạy hoàn toàn trên trình duyệt của bạn — không upload, không máy chủ, không giới hạn lượt dùng.",
 };
 
 export default function GioiThieuPage() {

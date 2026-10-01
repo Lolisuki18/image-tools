@@ -13,9 +13,9 @@ type DonateButtonProps = {
 };
 
 const T = {
-  donateProminent: { vi: "Ủng hộ Hub Xử Lý Ảnh", en: "Support Hub Xử Lý Ảnh" },
+  donateProminent: { vi: "Ủng hộ PixForge", en: "Support PixForge" },
   donate: { vi: "Ủng hộ", en: "Donate" },
-  modalTitle: { vi: "Ủng hộ Hub Xử Lý Ảnh", en: "Support Hub Xử Lý Ảnh" },
+  modalTitle: { vi: "Ủng hộ PixForge", en: "Support PixForge" },
   close: { vi: "Đóng", en: "Close" },
   modalDesc: {
     vi: "Quét mã QR bằng app ngân hàng để ủng hộ, giúp mình duy trì và phát triển thêm công cụ mới. Cảm ơn bạn!",

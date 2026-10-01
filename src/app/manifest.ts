@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Hub Xử Lý Ảnh & File",
-    short_name: "Hub Xử Lý Ảnh",
+    name: "PixForge",
+    short_name: "PixForge",
     description:
       "Bộ công cụ xử lý ảnh và file miễn phí, chạy trực tiếp trên trình duyệt, không cần upload lên server.",
     start_url: "/",

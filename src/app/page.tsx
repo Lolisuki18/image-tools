@@ -107,7 +107,7 @@ const T = {
     vi: "Không bắt đăng ký tài khoản, không chèn watermark quảng cáo, dùng không giới hạn lượt.",
     en: "No account required, no ad watermarks, unlimited use.",
   },
-  useCasesTitle: { vi: "Ai dùng Hub Xử Lý Ảnh?", en: "Who uses Hub Xử Lý Ảnh?" },
+  useCasesTitle: { vi: "Ai dùng PixForge?", en: "Who uses PixForge?" },
   useCasesSubtitle: {
     vi: "Từ dân văn phòng đến chủ kinh doanh — đều có công cụ phù hợp",
     en: "From office workers to business owners — there's a tool for everyone",
@@ -137,7 +137,7 @@ const T = {
       "Often limits usage count, file size, or pushes a paid upgrade.",
     ],
   },
-  modernTitle: { vi: "Hub Xử Lý Ảnh (Hiện đại)", en: "Hub Xử Lý Ảnh (Modern)" },
+  modernTitle: { vi: "PixForge (Hiện đại)", en: "PixForge (Modern)" },
   modernItems: {
     vi: [
       {
@@ -553,7 +553,7 @@ export default function Home() {
               <ArrowRight size={16} />
             </span>
 
-            {/* Hub Xử Lý Ảnh */}
+            {/* PixForge */}
             <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5 shadow-[0_0_36px_-14px_rgba(16,185,129,0.5)] ring-1 ring-emerald-300/40 dark:border-emerald-800/60 dark:bg-emerald-950/20 dark:ring-emerald-700/30">
               <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2

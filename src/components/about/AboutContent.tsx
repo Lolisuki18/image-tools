@@ -55,8 +55,8 @@ const T = {
   },
   whatTitle: { vi: "Chúng tôi làm gì?", en: "What do we do?" },
   whatPara1: {
-    vi: "Hub Xử Lý Ảnh ra đời nhằm giải quyết những tác vụ hàng ngày của mọi người — nén ảnh trước khi đăng lên mạng xã hội, chuyển định dạng WebP/PNG, tách phông nền AI, tạo mã QR ngân hàng VietQR, hoặc ghép nối các tài liệu PDF — mà",
-    en: "Hub Xử Lý Ảnh was built to handle everyday tasks — compressing images before posting on social media, converting between WebP/PNG, removing backgrounds with AI, generating VietQR bank codes, or merging PDF documents —",
+    vi: "PixForge ra đời nhằm giải quyết những tác vụ hàng ngày của mọi người — nén ảnh trước khi đăng lên mạng xã hội, chuyển định dạng WebP/PNG, tách phông nền AI, tạo mã QR ngân hàng VietQR, hoặc ghép nối các tài liệu PDF — mà",
+    en: "PixForge was built to handle everyday tasks — compressing images before posting on social media, converting between WebP/PNG, removing backgrounds with AI, generating VietQR bank codes, or merging PDF documents —",
   },
   whatPara1Strong: {
     vi: "hoàn toàn không cần cài phần mềm nặng nề, không cần đăng ký tài khoản, không phải xem quảng cáo bắt buộc",
@@ -111,7 +111,7 @@ export default function AboutContent() {
         <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
           {T.heroTitle[locale]}{" "}
           <span className="text-gradient bg-linear-to-r from-primary via-blue-500 to-sky-400">
-            Hub Xử Lý Ảnh
+            PixForge
           </span>
         </h1>
         <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">

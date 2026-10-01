@@ -222,7 +222,7 @@ export default function Header() {
           >
             <Image
               src="/logo.jpg"
-              alt="Hub Xử Lý Ảnh"
+              alt="PixForge"
               width={36}
               height={36}
               priority
@@ -230,13 +230,8 @@ export default function Header() {
             />
             <div className="flex flex-col">
               <span className="text-base font-extrabold leading-none sm:text-lg">
-                Hub Xử Lý{" "}
                 <span className="text-gradient bg-linear-to-r from-primary via-blue-500 to-sky-500">
-                  Ảnh
-                </span>{" "}
-                &{" "}
-                <span className="text-gradient bg-linear-to-r from-primary via-blue-500 to-sky-500">
-                  File
+                  PixForge
                 </span>
               </span>
               <span className="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
@@ -512,13 +507,13 @@ export default function Header() {
               <div className="flex items-center gap-2">
                 <Image
                   src="/logo.jpg"
-                  alt="Hub Xử Lý Ảnh"
+                  alt="PixForge"
                   width={32}
                   height={32}
                   className="h-8 w-8 rounded-lg shadow-sm"
                 />
                 <span className="font-bold text-slate-900 dark:text-white">
-                  Hub Xử Lý Ảnh & File
+                  PixForge
                 </span>
               </div>
               <button

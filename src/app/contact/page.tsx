@@ -3,9 +3,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ContactContent from "@/components/legal/ContactContent";
 
 export const metadata: Metadata = {
-  title: "Liên hệ & Góp ý — Hub Xử Lý Ảnh & File",
+  title: "Liên hệ & Góp ý — PixForge",
   description:
-    "Thông tin liên hệ, gửi phản hồi, báo lỗi hoặc đề xuất tính năng mới cho bộ công cụ Hub Xử Lý Ảnh.",
+    "Thông tin liên hệ, gửi phản hồi, báo lỗi hoặc đề xuất tính năng mới cho bộ công cụ PixForge.",
 };
 
 export default function LienHePage() {
