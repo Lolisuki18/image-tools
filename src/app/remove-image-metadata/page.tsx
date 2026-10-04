@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import MetadataStripPageContent from "@/components/metadata-strip/MetadataStripPageContent";
 
-export const metadata: Metadata = {
-  title: "Xóa metadata ảnh online miễn phí — Xóa EXIF, GPS ẩn trong ảnh",
+export const metadata: Metadata = buildMetadata({
+  title: "Xóa metadata ảnh online — Xóa EXIF, GPS ẩn",
   description:
-    "Xóa sạch dữ liệu ẩn EXIF (GPS, model máy, ngày giờ chụp) khỏi ảnh trước khi đăng lên mạng, ngay trên trình duyệt. Miễn phí, không upload lên server.",
-};
+    "Xóa sạch dữ liệu ẩn EXIF (GPS, model máy, ngày giờ chụp) khỏi ảnh trước khi đăng lên mạng, ngay trên trình duyệt. Miễn phí, không upload ảnh lên server.",
+  path: "/remove-image-metadata",
+});
 
 export default function XoaMetadataPage() {
   return (

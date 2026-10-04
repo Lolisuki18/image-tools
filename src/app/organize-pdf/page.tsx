@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import OrganizePdfPageContent from "@/components/organize-pdf/OrganizePdfPageContent";
 
-export const metadata: Metadata = {
-  title: "Sắp xếp trang PDF online miễn phí — Xoay, xóa, đổi thứ tự trang",
+export const metadata: Metadata = buildMetadata({
+  title: "Sắp xếp trang PDF online — Xoay, xóa, đổi thứ tự",
   description:
-    "Sắp xếp lại thứ tự trang, xoay và xóa trang PDF ngay trên trình duyệt. Miễn phí, không upload lên máy chủ.",
-};
+    "Sắp xếp lại thứ tự trang, xoay và xóa trang PDF ngay trên trình duyệt. Miễn phí, không giới hạn số lần dùng, không upload file lên máy chủ.",
+  path: "/organize-pdf",
+});
 
 export default function OrganizePdfPage() {
   return (

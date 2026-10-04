@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import PipelinePageContent from "@/components/pipeline-builder/PipelinePageContent";
 
-export const metadata: Metadata = {
-  title: "Quy trình xử lý ảnh tự động (Pipeline) — Kéo-thả nhiều bước, chạy 1 lần",
+export const metadata: Metadata = buildMetadata({
+  title: "Quy trình xử lý ảnh tự động — Kéo thả nhiều bước",
   description:
-    "Tính năng hiếm có ở các công cụ ảnh miễn phí: ghép nhiều bước xử lý (nén, đổi định dạng, watermark, che mờ...) thành 1 quy trình tự động, kéo-thả cấu hình rồi chạy 1 lần thay vì lặp lại thủ công qua từng tool riêng lẻ. Chạy trực tiếp trên trình duyệt, không upload, không giới hạn.",
-};
+    "Ghép nhiều bước xử lý ảnh (nén, đổi định dạng, watermark, che mờ...) thành 1 quy trình tự động, kéo thả rồi chạy 1 lần. Chạy trên trình duyệt, không upload.",
+  path: "/image-pipeline-builder",
+});
 
 export default function QuyTrinhAnhPage() {
   return (

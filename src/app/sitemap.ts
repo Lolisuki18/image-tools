@@ -1,53 +1,23 @@
 import type { MetadataRoute } from "next";
 import { tools } from "@/lib/tools";
+import { SITE_URL } from "@/lib/seo";
 
+// Không khai báo lastModified: trước đây mọi URL đều lấy giờ hiện tại nên Google
+// thấy lastmod luôn "vừa đổi" và bỏ qua tín hiệu này — không có ngày thật theo
+// từng trang thì để trống tốt hơn là đặt ngày sai.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://imagetools.app").replace(
-    /\/$/,
-    ""
-  );
-  const now = new Date();
-
-  // Trang tĩnh chính
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${siteUrl}`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${siteUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/privacy-policy`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/terms-of-use`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
+    { url: SITE_URL, changeFrequency: "weekly", priority: 1.0 },
+    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/privacy-policy`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/terms-of-use`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  // Danh sách toàn bộ các trang công cụ
   const toolRoutes: MetadataRoute.Sitemap = tools
     .filter((tool) => tool.available)
     .map((tool) => ({
-      url: `${siteUrl}/${tool.slug}`,
-      lastModified: now,
+      url: `${SITE_URL}/${tool.slug}`,
       changeFrequency: "weekly",
       priority: 0.9,
     }));

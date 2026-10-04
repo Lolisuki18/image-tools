@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import CropPdfPageContent from "@/components/crop-pdf/CropPdfPageContent";
 
-export const metadata: Metadata = {
-  title: "Cắt trang PDF online miễn phí — Cắt lề, chọn vùng hiển thị",
+export const metadata: Metadata = buildMetadata({
+  title: "Cắt trang PDF online miễn phí — Cắt lề, chọn vùng",
   description:
-    "Kéo khung để chọn vùng muốn giữ lại trên mọi trang PDF, ngay trên trình duyệt. Miễn phí, không upload lên máy chủ.",
-};
+    "Kéo khung để chọn vùng muốn giữ lại trên mọi trang PDF, cắt lề ngay trên trình duyệt. Miễn phí, không cần đăng ký, không upload file lên máy chủ.",
+  path: "/crop-pdf",
+});
 
 export default function CropPdfPage() {
   return (

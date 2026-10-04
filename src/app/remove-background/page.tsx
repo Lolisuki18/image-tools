@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import BgRemovePageContent from "@/components/bg-remove/BgRemovePageContent";
 
-export const metadata: Metadata = {
-  title: "Xóa nền ảnh bằng AI online miễn phí — Không giới hạn, không watermark",
+export const metadata: Metadata = buildMetadata({
+  title: "Xóa nền ảnh bằng AI — Miễn phí, không watermark",
   description:
-    "Xóa phông nền ảnh tự động bằng AI chạy thẳng trên trình duyệt — không cần tài khoản, không giới hạn số ảnh, không chèn watermark quảng cáo như nhiều dịch vụ khác. Ảnh không rời khỏi thiết bị của bạn, bảo mật tuyệt đối.",
-};
+    "Xóa phông nền ảnh tự động bằng AI chạy ngay trên trình duyệt: không cần tài khoản, không giới hạn số ảnh, không watermark. Ảnh không rời khỏi thiết bị của bạn.",
+  path: "/remove-background",
+});
 
 export default function XoaNenAnhPage() {
   return (

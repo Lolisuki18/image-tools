@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import RemoveLogoPageContent from "@/components/remove-logo/RemoveLogoPageContent";
 
-export const metadata: Metadata = {
-  title: "Xóa Logo / Vật thể bằng AI Inpainting — Chạy thẳng trên trình duyệt, miễn phí",
+export const metadata: Metadata = buildMetadata({
+  title: "Xóa logo, vật thể khỏi ảnh bằng AI — Miễn phí",
   description:
-    "Công cụ hiếm hoi chạy AI inpainting (vẽ lại nền) hoàn toàn trên trình duyệt bằng WebAssembly — không cần gửi ảnh lên server AI trả phí nào. Kéo khung lên logo/vật thể cần xóa, AI tự tái tạo nền hòa hợp. Miễn phí, không giới hạn, ảnh không rời khỏi máy bạn.",
-};
+    "AI inpainting chạy ngay trên trình duyệt: kéo khung lên logo hoặc vật thể cần xóa, AI tự vẽ lại nền hòa hợp. Miễn phí, không giới hạn, ảnh không rời máy bạn.",
+  path: "/remove-logo",
+});
 
 export default function RemoveLogoPage() {
   return (

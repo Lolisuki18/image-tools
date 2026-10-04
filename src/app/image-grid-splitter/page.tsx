@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import GridSplitterPageContent from "@/components/grid-splitter/GridSplitterPageContent";
 
-export const metadata: Metadata = {
-  title: "Chia lưới ảnh cho Social (Carousel) online miễn phí — 1x3, 3x3, tải .zip",
+export const metadata: Metadata = buildMetadata({
+  title: "Chia lưới ảnh Instagram, carousel — 1x3, 3x3, ZIP",
   description:
-    "Cắt vuông và chia ảnh thành nhiều mảnh lưới (1x3, 3x1, 2x2, 3x3) để đăng carousel/grid Instagram, Facebook, tải về 1 file .zip. Xử lý hoàn toàn trên trình duyệt.",
-};
+    "Cắt vuông và chia ảnh thành lưới (1x3, 3x1, 2x2, 3x3) để đăng carousel Instagram, Facebook, tải về 1 file .zip. Xử lý hoàn toàn trên trình duyệt.",
+  path: "/image-grid-splitter",
+});
 
 export default function ChiaLuoiAnhPage() {
   return (

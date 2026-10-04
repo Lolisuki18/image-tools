@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import PdfToImagesPageContent from "@/components/pdf-to-img/PdfToImagesPageContent";
 
-export const metadata: Metadata = {
-  title: "Chuyển PDF sang ảnh online miễn phí — Tách trang thành JPG, PNG",
+export const metadata: Metadata = buildMetadata({
+  title: "Chuyển PDF sang ảnh online — Tách trang JPG, PNG",
   description:
-    "Tách từng trang PDF thành ảnh JPG hoặc PNG riêng lẻ ngay trên trình duyệt. Miễn phí, không upload lên máy chủ.",
-};
+    "Tách từng trang file PDF thành ảnh JPG hoặc PNG riêng lẻ ngay trên trình duyệt. Miễn phí, không cần đăng ký, không upload file lên máy chủ.",
+  path: "/pdf-to-images",
+});
 
 export default function PdfSangAnhPage() {
   return (

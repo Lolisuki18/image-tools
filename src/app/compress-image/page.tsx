@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import CompressPageContent from "@/components/compress/CompressPageContent";
 
-export const metadata: Metadata = {
-  title: "Nén ảnh online miễn phí — Giảm dung lượng JPG, PNG, WebP",
+export const metadata: Metadata = buildMetadata({
+  title: "Nén ảnh online miễn phí, giảm dung lượng JPG PNG",
   description:
-    "Nén ảnh JPG, PNG, WebP miễn phí ngay trên trình duyệt. Giảm dung lượng nhanh, không upload lên server.",
-};
+    "Nén ảnh JPG, PNG, WebP miễn phí ngay trên trình duyệt, giảm dung lượng nhanh mà vẫn giữ chất lượng. Không upload lên server, không giới hạn số lượng ảnh.",
+  path: "/compress-image",
+});
 
 export default function NenAnhPage() {
   return (

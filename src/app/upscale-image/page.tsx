@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import UpscaleImagePageContent from "@/components/upscale-image/UpscaleImagePageContent";
 
-export const metadata: Metadata = {
-  title: "Làm nét & phóng to ảnh bằng AI online miễn phí — Tăng độ phân giải 4 lần",
+export const metadata: Metadata = buildMetadata({
+  title: "Làm nét, phóng to ảnh bằng AI — Gấp 4 lần",
   description:
-    "Làm nét và tăng độ phân giải ảnh nhỏ/mờ lên 4 lần bằng AI Real-ESRGAN, chạy thẳng trên trình duyệt bằng WebAssembly — không cần gửi ảnh lên server AI trả phí nào. Phù hợp nhất với ảnh cũ, ảnh chụp màn hình, ảnh nén quá nhiều. Miễn phí, không giới hạn, ảnh không rời khỏi máy bạn.",
-};
+    "AI Real-ESRGAN làm nét và tăng độ phân giải ảnh nhỏ, mờ lên 4 lần, chạy ngay trên trình duyệt. Hợp với ảnh cũ, ảnh chụp màn hình. Miễn phí, không upload ảnh.",
+  path: "/upscale-image",
+});
 
 export default function UpscaleImagePage() {
   return (

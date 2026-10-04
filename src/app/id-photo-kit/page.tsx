@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import IdPhotoKitPageContent from "@/components/id-photo-kit/IdPhotoKitPageContent";
 
-export const metadata: Metadata = {
-  title:
-    "Chuẩn bị ảnh hồ sơ / CCCD online miễn phí — Nén, xóa metadata, đóng dấu 1 lần bấm",
+export const metadata: Metadata = buildMetadata({
+  title: "Chuẩn bị ảnh hồ sơ, CCCD — Nén, xóa metadata",
   description:
-    "Chuẩn bị ảnh CCCD, ảnh chân dung hoặc tài liệu trước khi nộp hồ sơ online: nén giảm dung lượng, xóa sạch GPS/thiết bị ẩn trong ảnh, và tùy chọn đóng dấu ghi chú — chỉ 1 lần bấm, xử lý hoàn toàn trên trình duyệt, không upload lên máy chủ.",
-};
+    "Chuẩn bị ảnh CCCD, ảnh chân dung nộp hồ sơ online: nén giảm dung lượng, xóa GPS/thiết bị ẩn trong ảnh, đóng dấu tùy chọn. Chạy trên trình duyệt, không upload.",
+  path: "/id-photo-kit",
+});
 
 export default function IdPhotoKitPage() {
   return (

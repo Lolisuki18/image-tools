@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import PdfToMarkdownPageContent from "@/components/pdf-to-markdown/PdfToMarkdownPageContent";
 
-export const metadata: Metadata = {
-  title: "Chuyển PDF sang Markdown miễn phí — Chuẩn dữ liệu cho AI/LLM",
+export const metadata: Metadata = buildMetadata({
+  title: "Chuyển PDF sang Markdown — Dữ liệu cho AI, LLM",
   description:
-    "Trích văn bản từ file PDF và chuyển thành Markdown có cấu trúc (heading, danh sách) — định dạng lý tưởng để đưa vào ChatGPT, Claude hay các công cụ AI khác. Xử lý ngay trên trình duyệt, không upload lên máy chủ, không giới hạn số file.",
-};
+    "Trích văn bản từ PDF thành Markdown có cấu trúc (heading, danh sách), lý tưởng để đưa vào ChatGPT, Claude. Xử lý trên trình duyệt, không upload lên máy chủ.",
+  path: "/pdf-to-markdown",
+});
 
 export default function PdfToMarkdownPage() {
   return (

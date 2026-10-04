@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import SignPdfPageContent from "@/components/sign-pdf/SignPdfPageContent";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Ký PDF online miễn phí — Vẽ hoặc chèn ảnh chữ ký",
   description:
-    "Vẽ chữ ký hoặc tải ảnh chữ ký có sẵn, chèn vào file PDF ngay trên trình duyệt. Miễn phí, không upload lên máy chủ.",
-};
+    "Vẽ chữ ký hoặc tải ảnh chữ ký có sẵn, chèn vào một hay nhiều trang PDF ngay trên trình duyệt, có xem trước. Miễn phí, không upload file lên máy chủ.",
+  path: "/sign-pdf",
+});
 
 export default function SignPdfPage() {
   return (

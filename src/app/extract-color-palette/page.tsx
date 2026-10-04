@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import PalettePageContent from "@/components/palette/PalettePageContent";
 
-export const metadata: Metadata = {
-  title: "Trích xuất bảng màu từ ảnh online miễn phí — Lấy mã màu HEX, RGB",
+export const metadata: Metadata = buildMetadata({
+  title: "Trích xuất bảng màu từ ảnh — Mã HEX, RGB",
   description:
-    "Lấy bảng màu chủ đạo HEX/RGB từ một tấm ảnh ngay trên trình duyệt. Miễn phí, không upload lên server.",
-};
+    "Lấy bảng màu chủ đạo dạng mã HEX và RGB từ bất kỳ tấm ảnh nào ngay trên trình duyệt. Miễn phí, không cần đăng ký, không upload ảnh lên server.",
+  path: "/extract-color-palette",
+});
 
 export default function TrichXuatMauPage() {
   return (

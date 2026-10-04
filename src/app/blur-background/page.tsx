@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CATEGORY_DISPLAY_NAME } from "@/lib/tools";
 import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import BlurBackgroundPageContent from "@/components/blur-background/BlurBackgroundPageContent";
 
-export const metadata: Metadata = {
-  title: "Làm mờ nền ảnh bằng AI — Chỉnh lại tức thì, không cần upload lại",
+export const metadata: Metadata = buildMetadata({
+  title: "Làm mờ nền ảnh bằng AI, chỉnh lại tức thì",
   description:
-    "AI tự nhận diện chủ thể và làm mờ nền như ảnh chụp chân dung chuyên nghiệp, chạy thẳng trên trình duyệt bằng WebAssembly — không gửi ảnh lên server AI nào. Đổi cường độ mờ hay chọn thêm vùng giữ nét đều xử lý lại tức thì, không cần chạy lại AI. Miễn phí, không giới hạn.",
-};
+    "AI tự nhận diện chủ thể và làm mờ nền như ảnh chân dung, chạy ngay trên trình duyệt. Đổi độ mờ là xử lý lại tức thì, không upload ảnh. Miễn phí, không giới hạn.",
+  path: "/blur-background",
+});
 
 export default function BlurBackgroundPage() {
   return (

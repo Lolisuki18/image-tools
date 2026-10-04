@@ -6,11 +6,21 @@ import { usePathname } from "next/navigation";
 import { ChevronRight, Home, ShieldCheck } from "lucide-react";
 import { recordToolUse } from "@/lib/toolUsage";
 import { useLocale } from "@/hooks/useLocale";
+import { tools } from "@/lib/tools";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 
 interface ToolBreadcrumbProps {
   toolName: string;
   categoryName?: string;
 }
+
+const APPLICATION_CATEGORY = {
+  image: "MultimediaApplication",
+  ai: "MultimediaApplication",
+  document: "BusinessApplication",
+  utility: "UtilitiesApplication",
+} as const;
 
 export default function ToolBreadcrumb({ toolName, categoryName }: ToolBreadcrumbProps) {
   const locale = useLocale();
@@ -20,8 +30,37 @@ export default function ToolBreadcrumb({ toolName, categoryName }: ToolBreadcrum
     if (slug) recordToolUse(slug);
   }, [pathname]);
 
+  const pageUrl = `${SITE_URL}${pathname ?? ""}`;
+  const tool = tools.find((t) => `/${t.slug}` === pathname);
+  const structuredData: Record<string, unknown>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: tool?.name ?? toolName, item: pageUrl },
+      ],
+    },
+  ];
+  if (tool) {
+    structuredData.push({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: tool.name,
+      description: tool.shortDescription,
+      url: pageUrl,
+      applicationCategory: APPLICATION_CATEGORY[tool.category],
+      operatingSystem: "Any (web browser)",
+      inLanguage: "vi",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "VND" },
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    });
+  }
+
   return (
     <nav className="mb-6 flex flex-wrap items-center justify-between gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+      <JsonLd data={structuredData} />
       <div className="flex items-center gap-1.5">
         <Link
           href="/"
