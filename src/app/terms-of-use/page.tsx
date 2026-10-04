@@ -3,9 +3,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import TermsOfUseContent from "@/components/legal/TermsOfUseContent";
 
 export const metadata: Metadata = {
-  title: "Điều khoản sử dụng — PixForge",
+  title: "Điều khoản sử dụng — Picsmith",
   description:
-    "Điều khoản sử dụng dịch vụ của PixForge: quy định bản quyền, quyền riêng tư và cam kết dịch vụ miễn phí client-side.",
+    "Điều khoản sử dụng dịch vụ của Picsmith: quy định bản quyền, quyền riêng tư và cam kết dịch vụ miễn phí client-side.",
 };
 
 export default function DieuKhoanSuDungPage() {

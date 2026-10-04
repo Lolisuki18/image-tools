@@ -47,7 +47,7 @@ export default function Footer() {
           {/* Brand + tagline + trust badges */}
           <div className="space-y-3 sm:col-span-1">
             <p className="text-base font-extrabold text-slate-900 dark:text-white">
-              PixForge
+              Picsmith
             </p>
             <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               {T.tagline[locale]}
@@ -133,7 +133,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
-          © {year} PixForge. {T.copyright[locale]}
+          © {year} Picsmith. {T.copyright[locale]}
         </div>
       </div>
     </footer>

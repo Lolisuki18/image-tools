@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import NotFoundContent from "@/components/layout/NotFoundContent";
 
 export const metadata: Metadata = {
-  title: "Không tìm thấy trang — PixForge",
+  title: "Không tìm thấy trang — Picsmith",
   description: "Trang bạn tìm không tồn tại hoặc đã bị di chuyển.",
 };
 

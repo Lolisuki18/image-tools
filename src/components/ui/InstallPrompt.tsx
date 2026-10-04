@@ -9,7 +9,7 @@ const DISMISS_KEY = "installPromptDismissed";
 const SHOW_DELAY_MS = 30000;
 
 const T = {
-  title: { vi: "Cài PixForge lên máy", en: "Install PixForge" },
+  title: { vi: "Cài Picsmith lên máy", en: "Install Picsmith" },
   desc: {
     vi: "Dùng nhanh hơn như một ứng dụng, không cần mở trình duyệt mỗi lần.",
     en: "Use it faster like an app, without opening the browser every time.",

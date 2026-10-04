@@ -39,11 +39,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://imagetools.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "PixForge",
+  title: "Picsmith",
   description:
     "Bộ công cụ xử lý ảnh và file miễn phí, chạy trực tiếp trên trình duyệt, không cần upload lên server.",
   appleWebApp: {
-    title: "PixForge",
+    title: "Picsmith",
     statusBarStyle: "default",
   },
 };

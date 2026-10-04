@@ -10,8 +10,8 @@ const T = {
   heroTitleGradient: { vi: "bảo mật thông tin", en: "Policy" },
   updatedPrefix: { vi: "Cập nhật lần cuối:", en: "Last updated:" },
   heroSubtitle: {
-    vi: "Chính sách này giải thích cam kết bảo vệ dữ liệu và nguyên lý xử lý file cục bộ của PixForge.",
-    en: "This policy explains PixForge's data-protection commitment and local file-processing principles.",
+    vi: "Chính sách này giải thích cam kết bảo vệ dữ liệu và nguyên lý xử lý file cục bộ của Picsmith.",
+    en: "This policy explains Picsmith's data-protection commitment and local file-processing principles.",
   },
   s1Title: {
     vi: "1. File của bạn được xử lý ở đâu?",

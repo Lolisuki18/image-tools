@@ -17,16 +17,16 @@ const T = {
   heroTitleGradient: { vi: "sử dụng dịch vụ", en: "of Service" },
   updatedPrefix: { vi: "Cập nhật lần cuối:", en: "Last updated:" },
   heroSubtitle: {
-    vi: "Bằng việc truy cập và sử dụng các công cụ tại PixForge, bạn đồng ý tuân thủ các điều khoản dưới đây.",
-    en: "By accessing and using the tools on PixForge, you agree to comply with the terms below.",
+    vi: "Bằng việc truy cập và sử dụng các công cụ tại Picsmith, bạn đồng ý tuân thủ các điều khoản dưới đây.",
+    en: "By accessing and using the tools on Picsmith, you agree to comply with the terms below.",
   },
   s1Title: {
     vi: "1. Bản chất dịch vụ và quyền riêng tư",
     en: "1. Nature of the service and privacy",
   },
   s1Para1: {
-    vi: "PixForge cung cấp các tiện ích xử lý đa phương tiện (nén ảnh, đổi định dạng, xóa phông nền AI, tạo mã QR, ghép tài liệu PDF...) hoạt động 100% trên trình duyệt của người dùng.",
-    en: "PixForge provides media-processing utilities (image compression, format conversion, AI background removal, QR code generation, PDF merging...) that run 100% in the user's browser.",
+    vi: "Picsmith cung cấp các tiện ích xử lý đa phương tiện (nén ảnh, đổi định dạng, xóa phông nền AI, tạo mã QR, ghép tài liệu PDF...) hoạt động 100% trên trình duyệt của người dùng.",
+    en: "Picsmith provides media-processing utilities (image compression, format conversion, AI background removal, QR code generation, PDF merging...) that run 100% in the user's browser.",
   },
   s1Para2: {
     vi: "Chúng tôi không thu thập, không lưu trữ và không truyền tải bất kỳ tệp tin hình ảnh hay tài liệu nào của bạn lên máy chủ. Bạn có toàn quyền kiểm soát dữ liệu của mình tại mọi thời điểm.",
@@ -41,8 +41,8 @@ const T = {
     en: "You retain 100% of the intellectual property rights to all images, documents, and outputs produced by this site. We claim no ownership or usage rights over content you process through our tools.",
   },
   s2Para2: {
-    vi: 'Mã nguồn giao diện và thương hiệu "PixForge" thuộc quyền sở hữu của ban quản trị dự án, được bảo vệ theo quy định pháp luật hiện hành.',
-    en: 'The interface source code and the "PixForge" brand belong to the project\'s administrators and are protected under applicable law.',
+    vi: 'Mã nguồn giao diện và thương hiệu "Picsmith" thuộc quyền sở hữu của ban quản trị dự án, được bảo vệ theo quy định pháp luật hiện hành.',
+    en: 'The interface source code and the "Picsmith" brand belong to the project\'s administrators and are protected under applicable law.',
   },
   s3Title: {
     vi: "3. Quy định sử dụng và hành vi bị cấm",

@@ -3,9 +3,9 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import PrivacyPolicyContent from "@/components/legal/PrivacyPolicyContent";
 
 export const metadata: Metadata = {
-  title: "Chính sách bảo mật — PixForge",
+  title: "Chính sách bảo mật — Picsmith",
   description:
-    "Chính sách bảo mật của PixForge: cam kết 100% Client-side, không lưu trữ ảnh, không thu thập dữ liệu cá nhân.",
+    "Chính sách bảo mật của Picsmith: cam kết 100% Client-side, không lưu trữ ảnh, không thu thập dữ liệu cá nhân.",
 };
 
 export default function ChinhSachBaoMatPage() {
