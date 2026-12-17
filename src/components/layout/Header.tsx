@@ -234,7 +234,7 @@ export default function Header() {
                   Picsmith
                 </span>
               </span>
-              <span className="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+              <span className="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-500 dark:text-slate-500 uppercase">
                 100% Client-side
               </span>
             </div>
@@ -246,11 +246,11 @@ export default function Header() {
               type="button"
               onClick={openCommandPalette}
               title={T.searchTitle[locale]}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400 transition-all hover:border-slate-300 hover:bg-white hover:text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-500 dark:hover:border-slate-700 dark:hover:bg-slate-800/60 dark:hover:text-slate-300"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 transition-all hover:border-slate-300 hover:bg-white hover:text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-500 dark:hover:border-slate-700 dark:hover:bg-slate-800/60 dark:hover:text-slate-300"
             >
               <Search size={15} />
               <span className="hidden lg:inline">{T.searchLabel[locale]}</span>
-              <kbd className="ml-0.5 hidden items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 shadow-[0_1px_0_rgba(0,0,0,0.06)] lg:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+              <kbd className="ml-0.5 hidden items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 shadow-[0_1px_0_rgba(0,0,0,0.06)] lg:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                 Ctrl K
               </kbd>
             </button>
@@ -347,7 +347,7 @@ export default function Header() {
                   {/* Công cụ nổi bật — chỉ hiện khi chưa lọc/tìm gì */}
                   {!menuSearchQuery && selectedCategory === "all" && (
                     <div className="border-b border-slate-100 py-3 dark:border-slate-800">
-                      <p className="flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      <p className="flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-500">
                         <Flame size={12} className="text-amber-500" />
                         {T.popularTools[locale]}
                       </p>
@@ -544,7 +544,7 @@ export default function Header() {
 
             {/* Drawer Tool List */}
             <div className="flex-1 overflow-y-auto px-3 py-3">
-              <p className="px-3 pb-2 text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+              <p className="px-3 pb-2 text-[10px] font-bold tracking-wider text-slate-500 dark:text-slate-500 uppercase">
                 {T.toolsListLabel[locale]} ({filteredDropdownTools.length})
               </p>
               <div className="space-y-1">
@@ -570,7 +570,7 @@ export default function Header() {
                         <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
                           {locale === "en" ? tool.nameEn : tool.name}
                         </p>
-                        <p className="truncate text-[10px] text-slate-400 dark:text-slate-500">
+                        <p className="truncate text-[10px] text-slate-500 dark:text-slate-500">
                           {locale === "en"
                             ? tool.shortDescriptionEn
                             : tool.shortDescription}

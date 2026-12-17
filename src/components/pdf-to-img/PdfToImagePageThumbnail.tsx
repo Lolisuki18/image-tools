@@ -57,7 +57,7 @@ export default function PdfToImagePageThumbnail({
       </div>
 
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-[10px] text-slate-400">
+        <span className="text-[10px] text-slate-500">
           {locale === "en" ? "Page" : "Trang"} {page.pageNumber}
         </span>
         <Tooltip label={locale === "en" ? "Remove this page" : "Xóa trang này"}>

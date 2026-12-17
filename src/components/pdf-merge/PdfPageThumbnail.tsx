@@ -75,7 +75,7 @@ export default function PdfPageThumbnail({
       </div>
 
       <p
-        className="mt-1.5 truncate text-[10px] text-slate-400"
+        className="mt-1.5 truncate text-[10px] text-slate-500"
         title={page.sourceFileName}
       >
         {page.sourceFileName}
