@@ -14,6 +14,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored/generated assets copied into public/ by scripts/copy-*.mjs
+    // (minified third-party code) and the hand-written service worker.
+    "public/pdfjs/**",
+    "public/tesseract/**",
+    "public/onnx/**",
+    "public/sw.js",
   ]),
 ]);
 
