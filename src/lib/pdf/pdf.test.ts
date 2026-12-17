@@ -125,3 +125,56 @@ describe("signPdfPages", () => {
     ).rejects.toThrow("Page 4 doesn't exist");
   });
 });
+
+describe("cropPdfPages", () => {
+  it("đặt CropBox theo tỉ lệ, gốc toạ độ tính từ phía trên", async () => {
+    const { cropPdfPages } = await import("./crop");
+    const out = await load(
+      await cropPdfPages(await makePdf(2, [200, 400]), {
+        xFrac: 0.1,
+        yFracFromTop: 0.25,
+        widthFrac: 0.5,
+        heightFrac: 0.5,
+      })
+    );
+    for (const page of out.getPages()) {
+      const box = page.getCropBox();
+      expect(box.x).toBeCloseTo(20);
+      expect(box.width).toBeCloseTo(100);
+      expect(box.height).toBeCloseTo(200);
+      // 25% từ trên xuống, cao 50% → đáy cách đáy trang 400 - 100 - 200 = 100
+      expect(box.y).toBeCloseTo(100);
+    }
+  });
+});
+
+describe("compositeWatermarkToPdf", () => {
+  it("watermark chữ giữ nguyên số trang và làm file lớn hơn", async () => {
+    const { compositeWatermarkToPdf } = await import("./watermarkPdf");
+    const source = await makePdf(3);
+    const out = await compositeWatermarkToPdf(
+      source,
+      {
+        mode: "text",
+        position: "bottom-right",
+        opacity: 50,
+        text: "CONFIDENTIAL",
+        color: "#ff0000",
+        fontSizePercent: 5,
+      },
+      null
+    );
+    expect((await load(out)).getPageCount()).toBe(3);
+    expect(out.size).toBeGreaterThan(source.byteLength);
+  });
+
+  it("watermark logo nhúng ảnh PNG vào từng trang", async () => {
+    const { compositeWatermarkToPdf } = await import("./watermarkPdf");
+    const out = await compositeWatermarkToPdf(
+      await makePdf(2),
+      { mode: "logo", position: "center", opacity: 40, scalePercent: 20 },
+      { bytes: PNG_1X1, mimeType: "image/png" }
+    );
+    expect((await load(out)).getPageCount()).toBe(2);
+  });
+});

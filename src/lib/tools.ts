@@ -28,6 +28,7 @@ import {
   Wand2,
   IdCard,
   Maximize2,
+  Star,
   Minimize2,
   type LucideIcon,
 } from "lucide-react";
@@ -421,6 +422,19 @@ export const tools: Tool[] = [
     available: true,
     category: "utility",
     accentColor: "emerald",
+  },
+  {
+    slug: "favicon-generator",
+    name: "Tạo favicon",
+    shortDescription:
+      "Tạo favicon.ico, PNG và Apple Touch Icon từ logo cho website của bạn.",
+    nameEn: "Favicon Generator",
+    shortDescriptionEn:
+      "Generate favicon.ico, PNG and Apple Touch icons from your logo for your website.",
+    icon: Star,
+    available: true,
+    category: "utility",
+    accentColor: "violet",
   },
 ];
 
