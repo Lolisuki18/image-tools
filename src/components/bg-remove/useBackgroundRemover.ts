@@ -1,20 +1,11 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { createId, withExtension } from "@/lib/async";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/hooks/useLocale";
 import type { BgRemoveItem, BgRemoveStatus } from "./types";
 
 const MAX_SAFE_DIMENSION = 1920;
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function withExtension(name: string, ext: string) {
-  const dotIndex = name.lastIndexOf(".");
-  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
-  return `${base}.${ext}`;
-}
 
 async function safeScaleFile(file: File): Promise<File> {
   return new Promise((resolve) => {
@@ -45,22 +36,34 @@ async function safeScaleFile(file: File): Promise<File> {
   });
 }
 
+function revokeItemUrls(target: BgRemoveItem) {
+  URL.revokeObjectURL(target.originalUrl);
+  if (target.resultUrl) URL.revokeObjectURL(target.resultUrl);
+}
+
 export function useBackgroundRemover() {
   const locale = useLocale();
   const [item, setItem] = useState<BgRemoveItem | null>(null);
   const removedRef = useRef(false);
+  // Bản sao mới nhất của `item` để revoke URL bên ngoài updater của setState
+  // (updater phải thuần — StrictMode gọi nó 2 lần) và khi unmount.
+  const itemRef = useRef<BgRemoveItem | null>(null);
 
-  function revokeCurrentUrls(target: BgRemoveItem) {
-    URL.revokeObjectURL(target.originalUrl);
-    if (target.resultUrl) URL.revokeObjectURL(target.resultUrl);
-  }
+  useEffect(() => {
+    itemRef.current = item;
+  }, [item]);
+
+  useEffect(() => {
+    return () => {
+      removedRef.current = true;
+      if (itemRef.current) revokeItemUrls(itemRef.current);
+    };
+  }, []);
 
   const processFile = useCallback(
     async (file: File) => {
-      setItem((prev) => {
-        if (prev) revokeCurrentUrls(prev);
-        return null;
-      });
+      if (itemRef.current) revokeItemUrls(itemRef.current);
+      setItem(null);
 
       const id = createId();
       removedRef.current = false;
@@ -112,11 +115,9 @@ export function useBackgroundRemover() {
           },
         });
 
-        if (removedRef.current) {
-          // Stale result — user đã reset, revoke ngay để tránh memory leak
-          URL.revokeObjectURL(URL.createObjectURL(resultBlob));
-          return;
-        }
+        // Kết quả cũ (user đã reset): chưa có URL nào được tạo cho blob này nên
+        // chỉ cần bỏ qua, blob sẽ được GC.
+        if (removedRef.current) return;
 
         const resultUrl = URL.createObjectURL(resultBlob);
         const outputFileName = withExtension(file.name, "png");
@@ -174,10 +175,8 @@ export function useBackgroundRemover() {
    */
   const reset = useCallback(() => {
     removedRef.current = true;
-    setItem((prev) => {
-      if (prev) revokeCurrentUrls(prev);
-      return null;
-    });
+    if (itemRef.current) revokeItemUrls(itemRef.current);
+    setItem(null);
   }, []);
 
   return { item, processFile, reset };
