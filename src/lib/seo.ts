@@ -2,10 +2,18 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "Picsmith";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://imagetools.app").replace(
-  /\/$/,
-  ""
-);
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+// Canonical, sitemap và OG đều dựa vào giá trị này — thiếu biến khi build
+// production sẽ khiến chúng trỏ nhầm sang domain không thuộc về site, nên fail
+// sớm thay vì lặng lẽ dùng domain mặc định.
+if (!configuredSiteUrl && process.env.NODE_ENV === "production") {
+  throw new Error(
+    "NEXT_PUBLIC_SITE_URL must be set for production builds (see .env.example)."
+  );
+}
+
+export const SITE_URL = (configuredSiteUrl || "http://localhost:3000").replace(/\/$/, "");
 
 export const HOME_TITLE = "Picsmith — Công cụ xử lý ảnh & PDF online miễn phí";
 

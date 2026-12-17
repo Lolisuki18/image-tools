@@ -28,6 +28,7 @@ import {
   Wand2,
   IdCard,
   Maximize2,
+  Minimize2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -395,6 +396,18 @@ export const tools: Tool[] = [
     available: true,
     category: "ai",
     accentColor: "indigo",
+  },
+  {
+    slug: "compress-pdf",
+    name: "Nén PDF",
+    shortDescription: "Giảm dung lượng PDF scan/ảnh để gửi email hoặc nộp hồ sơ online.",
+    nameEn: "Compress PDF",
+    shortDescriptionEn:
+      "Shrink scanned/photo PDFs to email them or submit applications online.",
+    icon: Minimize2,
+    available: true,
+    category: "document",
+    accentColor: "rose",
   },
   {
     slug: "id-photo-kit",

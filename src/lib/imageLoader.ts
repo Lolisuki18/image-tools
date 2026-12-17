@@ -1,3 +1,5 @@
+import { heicFileToPng, isHeicLike } from "./heic";
+
 export type Drawable = ImageBitmap | HTMLImageElement;
 
 export function isImageBitmap(drawable: Drawable): drawable is ImageBitmap {
@@ -11,10 +13,12 @@ export function throwIfAborted(signal?: AbortSignal) {
 }
 
 export async function loadDrawable(file: File): Promise<Drawable> {
+  // HEIC/HEIF: giải mã sang PNG trước, các bước còn lại như ảnh bình thường.
+  const source: Blob = isHeicLike(file) ? await heicFileToPng(file) : file;
   try {
-    return await createImageBitmap(file, { imageOrientation: "from-image" });
+    return await createImageBitmap(source, { imageOrientation: "from-image" });
   } catch {
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(source);
     try {
       const img = new Image();
       img.src = url;
