@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "public/tesseract/**",
     "public/onnx/**",
     "public/sw.js",
+    // Chỉ chứa workflow YAML; thư mục con do công cụ ngoài tự sinh ra.
+    ".github/**",
   ]),
 ]);
 
