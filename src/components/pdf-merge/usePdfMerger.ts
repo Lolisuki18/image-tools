@@ -1,5 +1,6 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
@@ -9,9 +10,6 @@ import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { PdfPageItem, PdfRotation, PdfSourceFile } from "./types";
 
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 const MAX_TOTAL_PAGES = 200;
 const THUMBNAIL_MAX_DIMENSION = 400;

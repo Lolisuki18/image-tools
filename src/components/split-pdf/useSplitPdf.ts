@@ -1,5 +1,6 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { formatBytes } from "@/lib/format";
@@ -8,10 +9,6 @@ import { extractPdfPages, splitPdfIntoSinglePages } from "@/lib/pdf/split";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { SplitPdfPageItem } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 const MAX_PAGES = 200;
