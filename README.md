@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Picsmith
 
-## Getting Started
+Bộ công cụ xử lý ảnh và PDF miễn phí chạy **hoàn toàn trên trình duyệt** — file của người dùng không được upload lên máy chủ. Xây dựng bằng Next.js (App Router), React 19 và Tailwind CSS 4.
 
-First, run the development server:
+Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén PDF, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
+
+## Bắt đầu
 
 ```bash
+npm install
+cp .env.example .env.local   # rồi điền giá trị (xem bên dưới)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Next.js trong repo này là phiên bản mới có thay đổi so với kiến thức cũ — xem [AGENTS.md](AGENTS.md) và docs trong `node_modules/next/dist/docs/` trước khi sửa code liên quan tới framework.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Biến môi trường
 
-## Learn More
+Tất cả đều là `NEXT_PUBLIC_*` (đọc ở client) — **không đặt secret** vào đây. Chi tiết trong [`.env.example`](.env.example).
 
-To learn more about Next.js, take a look at the following resources:
+| Biến                                                                            | Ghi chú                                                                                  |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                          | Domain chính thức, dùng cho canonical / sitemap / OG. **Bắt buộc khi build production.** |
+| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_ID`                  | Để trống để tắt quảng cáo.                                                               |
+| `NEXT_PUBLIC_DONATE_BANK_ID`, `NEXT_PUBLIC_DONATE_ACCOUNT_NO`, `…_ACCOUNT_NAME` | Để trống cả ba để ẩn nút donate.                                                         |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Lệnh                | Việc làm                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`       | Chạy dev server (tự chạy `predev` copy asset).                                           |
+| `npm run build`     | Build production (tự chạy `prebuild` copy asset).                                        |
+| `npm run start`     | Chạy bản build.                                                                          |
+| `npm run lint`      | ESLint (bỏ qua asset sinh ra trong `public/`).                                           |
+| `npm run typecheck` | `tsc --noEmit`.                                                                          |
+| `npm test`          | Vitest (unit test cho hàm thuần trong `src/lib`). `npm run test:watch` để chạy liên tục. |
+| `npm run format`    | Prettier ghi đè; `format:check` chỉ kiểm tra.                                            |
 
-## Deploy on Vercel
+`predev` / `prebuild` chạy các script trong [`scripts/`](scripts) để copy asset từ `node_modules` vào `public/` (đã được gitignore):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `public/pdfjs` — worker, wasm và font của `pdfjs-dist`
+- `public/tesseract` — worker, core và dữ liệu ngôn ngữ (en, vi) của tesseract.js
+- `public/onnx` — runtime wasm của `onnxruntime-web`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Cấu trúc
+
+```
+src/app/            Route (mỗi tool một thư mục), sitemap, robots, manifest, icon, OG image
+src/components/     UI theo từng tool: XxxPageContent → XxxTool (→ XxxToolClient) + hook useXxx
+src/lib/            Logic xử lý thuần (ảnh, pdf/, qr/, ai/), SEO, danh sách tool
+src/hooks/          Hook dùng chung (locale, phím tắt, zoom/pan, …)
+public/models/      Model ONNX (migan, upscale) — commit trong git
+public/sw.js        Service worker tối giản, chỉ phục vụ Web Share Target
+```
+
+Ghi chú:
+
+- **Đa ngôn ngữ:** chuỗi vi/en nằm cục bộ trong từng component, locale lưu ở `localStorage` (`useLocale`); chưa có URL riêng cho tiếng Anh.
+- **`serverExternalPackages: ["tesseract.js"]`** trong `next.config.ts` để tránh việc build trace nhầm export dành cho Node của tesseract.js.
+- **Cache:** `next.config.ts` đặt `Cache-Control` 7 ngày cho `/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`. Nếu thay file model, hãy đổi tên file.
+- **Web Share Target:** service worker chặn `POST /api/share-target`, lưu file vào IndexedDB rồi chuyển về `/?shared=1`. Schema IndexedDB trong `sw.js` phải khớp `src/lib/idb.ts`. Route `src/app/api/share-target` chỉ là dự phòng khi service worker chưa active.
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy prettier, lint, typecheck, test và build trên mỗi push/PR. Build production cần `NEXT_PUBLIC_SITE_URL` (workflow đặt giá trị giả).
+- **Suy luận ONNX (upscale, xóa logo)** chạy trong Web Worker ([`src/lib/ai/onnx.worker.ts`](src/lib/ai/onnx.worker.ts)) để không đơ giao diện; nếu không tạo được worker thì tự rơi về main thread ([`onnxClient.ts`](src/lib/ai/onnxClient.ts)). Nén ảnh, OCR và pdf.js vốn đã chạy trong worker của thư viện tương ứng.
+- **HEIC/HEIF (ảnh iPhone):** giải mã sang PNG bằng `heic-to` (libheif WASM, nạp lười khi chọn file HEIC) trong [`src/lib/heic.ts`](src/lib/heic.ts); hiện được nhận ở tool _Đổi định dạng ảnh_. Chưa xuất được AVIF vì trình duyệt không mã hóa AVIF qua canvas.
+- **Nén PDF** ([`src/lib/pdf/compress.ts`](src/lib/pdf/compress.ts)) vẽ từng trang thành JPEG rồi dựng lại PDF — chữ trở thành ảnh, và với PDF chủ yếu là chữ kết quả có thể lớn hơn (UI có cảnh báo).
+- **`onnxruntime-web` ghim ở 1.21.x** vì `@imgly/background-removal` khai báo peer dependency đúng phiên bản này; chỉ nâng khi thư viện đó nâng theo.
