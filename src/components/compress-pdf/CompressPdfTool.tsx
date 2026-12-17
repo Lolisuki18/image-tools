@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, Loader2, Minimize2, RotateCcw, TriangleAlert } from "lucide-react";
+import StickyActions from "@/components/ui/StickyActions";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -226,7 +227,7 @@ export default function CompressPdfTool() {
             </div>
           )}
 
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <StickyActions className="flex flex-col gap-2 sm:flex-row">
             <Button
               variant="primary"
               size="md"
@@ -252,7 +253,7 @@ export default function CompressPdfTool() {
                 {locale === "en" ? "Download" : "Tải về"}
               </Button>
             )}
-          </div>
+          </StickyActions>
         </>
       )}
     </div>

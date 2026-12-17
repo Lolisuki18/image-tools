@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import StickyActions from "@/components/ui/StickyActions";
 import JSZip from "jszip";
 import { Download, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
@@ -227,15 +228,17 @@ export default function ExtractPdfImagesTool() {
                   </li>
                 ))}
               </ul>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={downloadAll}
-                className="w-full justify-center gap-1.5"
-              >
-                <Download size={16} />
-                {t("Tải tất cả (.zip)", "Download all (.zip)")}
-              </Button>
+              <StickyActions>
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={downloadAll}
+                  className="w-full justify-center gap-1.5"
+                >
+                  <Download size={16} />
+                  {t("Tải tất cả (.zip)", "Download all (.zip)")}
+                </Button>
+              </StickyActions>
             </>
           )}
         </>
