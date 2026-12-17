@@ -1,12 +1,9 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useRef, useState } from "react";
 import { useLocale } from "@/hooks/useLocale";
 import type { RectPx } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 type DraftRect = { x: number; y: number; width: number; height: number };
 

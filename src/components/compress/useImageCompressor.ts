@@ -1,5 +1,6 @@
 "use client";
 
+import { createId, withExtension, withTimeout, runWithConcurrency } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
@@ -7,63 +8,11 @@ import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { CompressImageItem } from "./types";
 
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function withExtension(name: string, ext: string) {
-  const dotIndex = name.lastIndexOf(".");
-  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
-  return `${base}.${ext}`;
-}
-
 const COMPRESSION_TIMEOUT_MS = 30_000;
 
 const MAX_WIDTH_OR_HEIGHT = 4096;
 
 const MAX_CONCURRENT_COMPRESSIONS = 3;
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-  onTimeout?: () => void
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      onTimeout?.();
-      reject(new Error(message));
-    }, ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
-}
-
-async function runWithConcurrency<T>(
-  items: T[],
-  limit: number,
-  worker: (item: T) => Promise<void>,
-  globalExecuting: Set<Promise<void>>
-): Promise<void> {
-  const own: Promise<void>[] = [];
-  for (const item of items) {
-    const p = worker(item).finally(() => globalExecuting.delete(p));
-    globalExecuting.add(p);
-    own.push(p);
-    if (globalExecuting.size >= limit) {
-      await Promise.race(globalExecuting);
-    }
-  }
-  await Promise.all(own);
-}
 
 export function useImageCompressor() {
   const locale = useLocale();

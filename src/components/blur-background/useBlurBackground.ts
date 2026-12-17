@@ -1,5 +1,6 @@
 "use client";
 
+import { createId, withExtension } from "@/lib/async";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/hooks/useLocale";
 import { compositeBackgroundBlur, type ProtectRectPx } from "@/lib/imageBackgroundBlur";
@@ -10,16 +11,6 @@ const DEFAULT_BLUR_AMOUNT = 60;
 const RECOMPOSITE_DEBOUNCE_MS = 150;
 const MAX_PREVIEW_WIDTH = 640;
 const MAX_PREVIEW_HEIGHT = 640;
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function withExtension(name: string, ext: string) {
-  const dotIndex = name.lastIndexOf(".");
-  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
-  return `${base}.${ext}`;
-}
 
 async function safeScaleFile(file: File): Promise<File> {
   return new Promise((resolve) => {
