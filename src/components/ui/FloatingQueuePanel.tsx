@@ -84,7 +84,7 @@ export default function FloatingQueuePanel({
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-400">{percent}%</p>
+            <p className="mt-1.5 text-[11px] text-slate-500">{percent}%</p>
           </div>
         )}
       </div>

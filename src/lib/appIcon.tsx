@@ -27,6 +27,8 @@ export function renderAppIcon(size: number) {
           display: "flex",
         }}
       >
+        {/* ImageResponse (satori) chỉ render được <img> thuần, không dùng được next/image */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
           alt=""

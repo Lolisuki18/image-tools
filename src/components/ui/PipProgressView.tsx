@@ -35,7 +35,7 @@ export default function PipProgressView({
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="text-[11px] text-slate-400">{percent}%</p>
+      <p className="text-[11px] text-slate-500">{percent}%</p>
     </div>
   );
 }
