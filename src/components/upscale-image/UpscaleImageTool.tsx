@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Download,
   Loader2,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import BeforeAfterSlider from "@/components/ui/BeforeAfterSlider";
 import { formatBytes } from "@/lib/format";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
@@ -73,14 +74,36 @@ export default function UpscaleImageTool() {
 
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
+  const abortRef = useRef<AbortController | null>(null);
+  const startedAtRef = useRef(0);
+  const [etaSeconds, setEtaSeconds] = useState<number | null>(null);
+
+  const cancelUpscale = useCallback(() => abortRef.current?.abort(), []);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   const handleUpscale = useCallback(async () => {
     if (!file) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    startedAtRef.current = performance.now();
     setStatus("processing");
     setErrorMessage(null);
+    setEtaSeconds(null);
     try {
       setProgress(null);
       const upscaled = await upscaleImage(file, locale, {
-        onProgress: (done, total) => setProgress({ done, total }),
+        signal: controller.signal,
+        onProgress: (done, total) => {
+          setProgress({ done, total });
+          // Ước tính từ tốc độ các ô đã xong; cần ít nhất 1 ô để có số liệu.
+          if (done > 0 && done < total) {
+            const perTile = (performance.now() - startedAtRef.current) / done;
+            setEtaSeconds(Math.max(1, Math.round((perTile * (total - done)) / 1000)));
+          } else {
+            setEtaSeconds(null);
+          }
+        },
       });
       setResult(upscaled);
       setResultUrl((prev) => {
@@ -89,6 +112,11 @@ export default function UpscaleImageTool() {
       });
       setStatus("idle");
     } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setStatus("idle");
+        setProgress(null);
+        return;
+      }
       setStatus("error");
       setErrorMessage(
         error instanceof Error
@@ -212,6 +240,24 @@ export default function UpscaleImageTool() {
                 </>
               )}
             </Button>
+            {status === "processing" && progress && progress.total > 1 && (
+              <div className="mt-3 space-y-1.5">
+                <ProgressBar value={Math.round((progress.done / progress.total) * 100)} />
+                <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+                  {etaSeconds !== null &&
+                    (locale === "en"
+                      ? `About ${etaSeconds}s left`
+                      : `Còn khoảng ${etaSeconds} giây`)}
+                </p>
+              </div>
+            )}
+            {status === "processing" && (
+              <div className="mt-2 flex justify-center">
+                <Button variant="ghost" size="sm" onClick={cancelUpscale}>
+                  {locale === "en" ? "Cancel" : "Hủy"}
+                </Button>
+              </div>
+            )}
             {status === "processing" && (
               <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
                 {locale === "en"

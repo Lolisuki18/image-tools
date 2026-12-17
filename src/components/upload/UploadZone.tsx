@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
 import { isHeicLike } from "@/lib/heic";
@@ -76,6 +77,18 @@ export default function UploadZone({
     },
     [onFilesSelected, acceptedTypes, acceptsHeic]
   );
+
+  // File được chuyển từ nơi khác (thả ảnh ở trang chủ, command palette) cho đúng tool này:
+  // nhận ngay khi vùng tải lên xuất hiện, tool không cần tự xử lý.
+  const handleFilesRef = useRef(handleFiles);
+  useEffect(() => {
+    handleFilesRef.current = handleFiles;
+  }, [handleFiles]);
+  useEffect(() => {
+    const slug = window.location.pathname.replace(/^\/+|\/+$/g, "");
+    const handoff = slug ? consumePendingHandoff(slug) : null;
+    if (handoff) handleFilesRef.current(handoff.files);
+  }, []);
 
   // Clipboard paste listener (global, with guard clause)
   useEffect(() => {
