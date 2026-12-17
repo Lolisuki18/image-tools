@@ -3,12 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { compressPdfByRasterizing, type CompressPdfLevel } from "@/lib/pdf/compress";
+import { compressPdfKeepingText } from "@/lib/pdf/compressKeepText";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
-export type CompressPdfResult = { blob: Blob; size: number };
+export type CompressPdfMode = "keep-text" | "rasterize";
+
+export type CompressPdfResult = {
+  blob: Blob;
+  size: number;
+  /** Chỉ có ở chế độ giữ chữ: số ảnh tìm thấy / đã nén lại. */
+  images?: { found: number; replaced: number };
+  /** Không nhỏ hơn bản gốc nên trả lại nguyên bản gốc (tải về không bao giờ tệ hơn). */
+  unchanged?: boolean;
+};
 
 export function useCompressPdf() {
   const locale = useLocale();
@@ -18,6 +28,7 @@ export function useCompressPdf() {
     bytes: ArrayBuffer;
   } | null>(null);
   const [level, setLevelState] = useState<CompressPdfLevel>("balanced");
+  const [mode, setModeState] = useState<CompressPdfMode>("keep-text");
   const [status, setStatus] = useState<
     "idle" | "loading" | "ready" | "compressing" | "error"
   >("idle");
@@ -84,6 +95,11 @@ export function useCompressPdf() {
     setResult(null); // Kết quả cũ thuộc mức nén khác.
   }, []);
 
+  const setMode = useCallback((next: CompressPdfMode) => {
+    setModeState(next);
+    setResult(null);
+  }, []);
+
   const compress = useCallback(async () => {
     if (!file || status === "compressing") return;
 
@@ -96,13 +112,34 @@ export function useCompressPdf() {
     setResult(null);
     setProgress({ processed: 0, total: 0 });
     try {
-      const blob = await compressPdfByRasterizing(file.bytes, file.name, level, {
-        signal: controller.signal,
-        onProgress: (processed, total) => setProgress({ processed, total }),
-        locale,
-      });
+      const onProgress = (processed: number, total: number) =>
+        setProgress({ processed, total });
+      let next: CompressPdfResult;
+      if (mode === "keep-text") {
+        const { blob, stats } = await compressPdfKeepingText(file.bytes, level, {
+          signal: controller.signal,
+          onProgress,
+        });
+        const images = { found: stats.imagesFound, replaced: stats.imagesReplaced };
+        next =
+          blob.size >= file.size
+            ? {
+                blob: new Blob([file.bytes], { type: "application/pdf" }),
+                size: file.size,
+                images,
+                unchanged: true,
+              }
+            : { blob, size: blob.size, images };
+      } else {
+        const blob = await compressPdfByRasterizing(file.bytes, file.name, level, {
+          signal: controller.signal,
+          onProgress,
+          locale,
+        });
+        next = { blob, size: blob.size };
+      }
       if (controller.signal.aborted) return;
-      setResult({ blob, size: blob.size });
+      setResult(next);
       setStatus("ready");
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -115,7 +152,7 @@ export function useCompressPdf() {
             : "Không thể nén file PDF này"
       );
     }
-  }, [file, level, status, locale]);
+  }, [file, level, mode, status, locale]);
 
   const download = useCallback(async () => {
     if (!file || !result) return;
@@ -127,6 +164,8 @@ export function useCompressPdf() {
     file,
     level,
     setLevel,
+    mode,
+    setMode,
     status,
     progress,
     result,

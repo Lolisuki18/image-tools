@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { formatBytes } from "@/lib/format";
 import { compressionSavedPercent, type CompressPdfLevel } from "@/lib/pdf/compress";
-import { useCompressPdf } from "./useCompressPdf";
+import { useCompressPdf, type CompressPdfMode } from "./useCompressPdf";
 import { useLocale } from "@/hooks/useLocale";
 
 const PDF_ACCEPTED_TYPES = ["application/pdf"];
@@ -34,12 +34,31 @@ const LEVELS: {
   },
 ];
 
+const MODES: {
+  value: CompressPdfMode;
+  vi: { label: string; desc: string };
+  en: { label: string; desc: string };
+}[] = [
+  {
+    value: "keep-text",
+    vi: { label: "Giữ chữ", desc: "Nén lại ảnh nhúng, chữ vẫn chọn được" },
+    en: { label: "Keep text", desc: "Recompress embedded images, text stays selectable" },
+  },
+  {
+    value: "rasterize",
+    vi: { label: "Chuyển thành ảnh", desc: "Nhỏ nhất cho PDF scan" },
+    en: { label: "Convert to images", desc: "Smallest for scanned PDFs" },
+  },
+];
+
 export default function CompressPdfTool() {
   const locale = useLocale();
   const {
     file,
     level,
     setLevel,
+    mode,
+    setMode,
     status,
     progress,
     result,
@@ -101,6 +120,28 @@ export default function CompressPdfTool() {
 
           <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              {locale === "en" ? "Method" : "Cách nén"}
+            </p>
+            <div className="flex gap-2">
+              {MODES.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={mode === item.value}
+                  onClick={() => setMode(item.value)}
+                  className={`flex-1 rounded-lg px-3 py-2 text-center transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                    mode === item.value
+                      ? "bg-primary text-white shadow-sm"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                  }`}
+                >
+                  <span className="block text-sm font-medium">{item[locale].label}</span>
+                  <span className="block text-xs opacity-80">{item[locale].desc}</span>
+                </button>
+              ))}
+            </div>
+            <p className="pt-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
               {locale === "en" ? "Compression level" : "Mức nén"}
             </p>
             <div className="flex gap-2">
@@ -123,9 +164,13 @@ export default function CompressPdfTool() {
               ))}
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {locale === "en"
-                ? "Each page is re-rendered as a JPEG image. Best for scanned/photo PDFs; text will no longer be selectable or searchable."
-                : "Mỗi trang được vẽ lại thành ảnh JPEG. Hiệu quả nhất với PDF scan/ảnh; chữ sẽ không còn chọn hay tìm kiếm được."}
+              {mode === "keep-text"
+                ? locale === "en"
+                  ? "Only JPEG images inside the PDF are recompressed; text, links and forms are untouched. Works best on PDFs with heavy photos."
+                  : "Chỉ nén lại các ảnh JPEG nằm trong PDF; chữ, liên kết, biểu mẫu giữ nguyên. Hiệu quả nhất với PDF có nhiều ảnh nặng."
+                : locale === "en"
+                  ? "Each page is re-rendered as a JPEG image. Best for scanned/photo PDFs; text will no longer be selectable or searchable."
+                  : "Mỗi trang được vẽ lại thành ảnh JPEG. Hiệu quả nhất với PDF scan/ảnh; chữ sẽ không còn chọn hay tìm kiếm được."}
             </p>
           </div>
 
@@ -133,7 +178,13 @@ export default function CompressPdfTool() {
             <div className="space-y-2">
               <ProgressBar value={percent} />
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {locale === "en" ? "Processing page" : "Đang xử lý trang"}{" "}
+                {mode === "keep-text"
+                  ? locale === "en"
+                    ? "Processing image"
+                    : "Đang xử lý ảnh"
+                  : locale === "en"
+                    ? "Processing page"
+                    : "Đang xử lý trang"}{" "}
                 {Math.min(progress?.processed ?? 0, progress?.total ?? 0)}/
                 {progress?.total ?? "…"}
               </p>
@@ -154,11 +205,22 @@ export default function CompressPdfTool() {
                   ? `(${locale === "en" ? "saved" : "giảm"} ${saved}%)`
                   : `(+${Math.abs(saved)}%)`}
               </p>
-              {saved <= 0 && (
+              {result.images && (
                 <p className="mt-1 text-xs">
                   {locale === "en"
-                    ? "The result isn't smaller — this PDF is probably mostly text/vector, which is already compact. Try a stronger level or keep the original."
-                    : "Kết quả không nhỏ hơn bản gốc — PDF này có thể chủ yếu là chữ/vector vốn đã gọn. Hãy thử mức nén mạnh hơn hoặc giữ nguyên bản gốc."}
+                    ? `Recompressed ${result.images.replaced} of ${result.images.found} embedded JPEG images.`
+                    : `Đã nén lại ${result.images.replaced}/${result.images.found} ảnh JPEG nhúng.`}
+                </p>
+              )}
+              {saved <= 0 && (
+                <p className="mt-1 text-xs">
+                  {mode === "keep-text"
+                    ? locale === "en"
+                      ? 'Nothing more could be saved without redrawing pages (images may use another format, or the PDF is mostly text). The original is kept. Try "Convert to images" if you don\'t need selectable text.'
+                      : 'Không giảm thêm được nếu không vẽ lại trang (ảnh có thể dùng định dạng khác, hoặc PDF chủ yếu là chữ). Giữ nguyên bản gốc. Hãy thử "Chuyển thành ảnh" nếu không cần chọn chữ.'
+                    : locale === "en"
+                      ? "The result isn't smaller — this PDF is probably mostly text/vector, which is already compact. Try a stronger level or keep the original."
+                      : "Kết quả không nhỏ hơn bản gốc — PDF này có thể chủ yếu là chữ/vector vốn đã gọn. Hãy thử mức nén mạnh hơn hoặc giữ nguyên bản gốc."}
                 </p>
               )}
             </div>
