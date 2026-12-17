@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./test";
 import { makePdf, makePng } from "./fixtures";
 
 // Các luồng chính của từng nhóm tool: tải file mẫu lên → có kết quả → tải về được.
@@ -107,4 +108,23 @@ test("làm nét ảnh (AI): worker xử lý xong, giao diện không bị đơ",
   );
   // Nếu chạy trên main thread, suy luận WASM sẽ chặn hàng giây.
   expect(maxGap).toBeLessThan(1500);
+});
+
+test("tạo favicon: ra đủ kích thước và tải được gói .zip", async ({ page }) => {
+  await page.goto("/favicon-generator");
+  await upload(page, [{ name: "logo.png", mimeType: "image/png", buffer: makePng() }]);
+
+  await expect(page.getByRole("img", { name: "512×512" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "16×16" })).toBeVisible();
+
+  // Đổi tuỳ chọn → bản xem trước được vẽ lại, không lỗi.
+  await page.getByLabel("Bo góc").fill("50");
+  await page.getByRole("button", { name: "Giữ nguyên toàn ảnh" }).click();
+  await expect(page.getByRole("img", { name: "180×180" })).toBeVisible();
+
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Tải gói favicon/ }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("favicons.zip");
 });

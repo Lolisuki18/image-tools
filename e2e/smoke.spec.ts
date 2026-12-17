@@ -2,6 +2,8 @@ import { expect, test } from "./test";
 
 // Mọi trang trong sitemap phải mở được, có <h1>, không lỗi JS/console.
 test("mọi trang trong sitemap tải được không lỗi", async ({ page, request, baseURL }) => {
+  // Duyệt tuần tự ~40 trang; chạy song song với các test khác có thể mất vài phút.
+  test.setTimeout(300_000);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => {
     // Sitemap dùng NEXT_PUBLIC_SITE_URL; thay về baseURL của server test.
