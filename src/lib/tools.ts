@@ -29,6 +29,8 @@ import {
   IdCard,
   Maximize2,
   Star,
+  LayoutGrid,
+  FileMinus,
   Minimize2,
   type LucideIcon,
 } from "lucide-react";
@@ -435,6 +437,45 @@ export const tools: Tool[] = [
     available: true,
     category: "utility",
     accentColor: "violet",
+  },
+  {
+    slug: "remove-blank-pdf-pages",
+    name: "Xóa trang trống PDF",
+    shortDescription:
+      "Tự động tìm và loại bỏ các trang trắng trong PDF scan hoặc xuất từ phần mềm.",
+    nameEn: "Remove Blank PDF Pages",
+    shortDescriptionEn:
+      "Automatically find and drop blank pages from scanned or exported PDFs.",
+    icon: FileMinus,
+    available: true,
+    category: "document",
+    accentColor: "rose",
+  },
+  {
+    slug: "extract-pdf-images",
+    name: "Trích ảnh từ PDF",
+    shortDescription:
+      "Lấy lại các ảnh JPEG nhúng trong PDF nguyên bản, không giảm chất lượng.",
+    nameEn: "Extract Images from PDF",
+    shortDescriptionEn:
+      "Pull embedded JPEG images out of a PDF in their original quality.",
+    icon: ImageDown,
+    available: true,
+    category: "document",
+    accentColor: "violet",
+  },
+  {
+    slug: "photo-collage",
+    name: "Ghép ảnh",
+    shortDescription:
+      "Ghép nhiều ảnh thành một ảnh dạng lưới, chỉnh cột, khoảng cách và bo góc.",
+    nameEn: "Photo Collage",
+    shortDescriptionEn:
+      "Combine several photos into one grid image with custom spacing and corners.",
+    icon: LayoutGrid,
+    available: true,
+    category: "image",
+    accentColor: "pink",
   },
 ];
 
