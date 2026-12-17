@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import StickyActions from "@/components/ui/StickyActions";
 import {
   ArrowLeft,
   ArrowRight,
@@ -131,6 +132,17 @@ export default function CollageTool() {
       return prev.filter((i) => i.id !== id);
     });
 
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+
+  const moveTo = (from: number, to: number) =>
+    setItems((prev) => {
+      if (from === to || to < 0 || to >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+
   const move = (index: number, delta: -1 | 1) =>
     setItems((prev) => {
       const next = [...prev];
@@ -199,7 +211,20 @@ export default function CollageTool() {
         <>
           <ul className="space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
             {items.map((item, index) => (
-              <li key={item.id} className="flex items-center gap-2 text-sm">
+              <li
+                key={item.id}
+                draggable
+                onDragStart={() => setDragIndex(index)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  if (dragIndex !== null) moveTo(dragIndex, index);
+                  setDragIndex(null);
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                className={`flex cursor-grab items-center gap-2 rounded-lg text-sm ${
+                  dragIndex === index ? "opacity-50" : ""
+                }`}
+              >
                 <span className="w-6 shrink-0 text-center font-mono text-xs text-slate-500">
                   {index + 1}
                 </span>
@@ -217,7 +242,7 @@ export default function CollageTool() {
                   )}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
-                  className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <ArrowLeft size={14} />
                 </button>
@@ -229,7 +254,7 @@ export default function CollageTool() {
                   )}
                   disabled={index === items.length - 1}
                   onClick={() => move(index, 1)}
-                  className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   <ArrowRight size={14} />
                 </button>
@@ -237,7 +262,7 @@ export default function CollageTool() {
                   type="button"
                   aria-label={t(`Xóa ảnh ${index + 1}`, `Remove image ${index + 1}`)}
                   onClick={() => remove(item.id)}
-                  className="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
                 >
                   <X size={14} />
                 </button>
@@ -375,20 +400,22 @@ export default function CollageTool() {
             />
           </div>
 
-          <Button
-            variant="primary"
-            size="md"
-            onClick={download}
-            disabled={busy}
-            className="w-full justify-center gap-1.5"
-          >
-            {busy ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Download size={16} />
-            )}
-            {t("Tải ảnh ghép", "Download collage")}
-          </Button>
+          <StickyActions>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={download}
+              disabled={busy}
+              className="w-full justify-center gap-1.5"
+            >
+              {busy ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Download size={16} />
+              )}
+              {t("Tải ảnh ghép", "Download collage")}
+            </Button>
+          </StickyActions>
         </>
       )}
     </div>

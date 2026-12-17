@@ -7,6 +7,7 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import ImpactBanner from "@/components/home/ImpactBanner";
 import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
 import SharedUploadBanner from "@/components/home/SharedUploadBanner";
+import HeroDropZone from "@/components/home/HeroDropZone";
 import AdSlot from "@/components/ads/AdSlot";
 import { getAvailableTools, getPopularTools } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
@@ -297,6 +298,8 @@ export default function Home() {
               <ArrowRight size={15} />
             </Link>
           </div>
+
+          <HeroDropZone />
 
           {/* Stats Metrics Row */}
           <div className="mt-14 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-10 sm:grid-cols-4 dark:border-white/10">

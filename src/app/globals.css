@@ -809,3 +809,16 @@ input[type="range"]::-moz-range-thumb {
     animation: none !important;
   }
 }
+
+/* Giảm chuyển động toàn cục: người dùng bật "giảm chuyển động" ở hệ điều hành sẽ không còn
+   thấy animation lặp/ping/pulse/ripple; chuyển trạng thái vẫn đổi tức thì. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

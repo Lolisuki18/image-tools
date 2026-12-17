@@ -382,6 +382,33 @@ test("tách PDF: chọn một trang rồi xuất đúng số trang", async ({ pa
   expect(saved.getPageCount()).toBe(1);
 });
 
+test("trang chủ: thả ảnh ở hero rồi chuyển sang tool đã chọn", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .locator('input[type="file"][accept^="image"]')
+    .first()
+    .setInputFiles({ name: "hero.png", mimeType: "image/png", buffer: makePng(120, 90) });
+  await expect(page.getByText("Bạn muốn làm gì với ảnh này?")).toBeVisible();
+  await page.getByRole("button", { name: "Xóa nền ảnh", exact: true }).click();
+  await expect(page).toHaveURL(/\/remove-background$/);
+  await expect(page.getByText("hero.png").first()).toBeVisible({ timeout: 15_000 });
+});
+
+test("yêu thích: ghim tool và hiện ở trang chủ", async ({ page }) => {
+  await page.goto("/");
+  const pin = page.getByRole("button", { name: /^Yêu thích: Nén ảnh/ }).first();
+  await pin.scrollIntoViewIfNeeded();
+  await pin.click();
+  await expect(page.getByRole("heading", { name: "Công cụ yêu thích" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Công cụ yêu thích" })).toBeVisible();
+  await page
+    .getByRole("button", { name: /^Bỏ yêu thích: Nén ảnh/ })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { name: "Công cụ yêu thích" })).toHaveCount(0);
+});
+
 test("tạo favicon: ra đủ kích thước và tải được gói .zip", async ({ page }) => {
   await page.goto("/favicon-generator");
   await upload(page, [{ name: "logo.png", mimeType: "image/png", buffer: makePng() }]);
