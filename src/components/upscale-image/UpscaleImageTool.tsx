@@ -71,12 +71,17 @@ export default function UpscaleImageTool() {
     [reset]
   );
 
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+
   const handleUpscale = useCallback(async () => {
     if (!file) return;
     setStatus("processing");
     setErrorMessage(null);
     try {
-      const upscaled = await upscaleImage(file, locale);
+      setProgress(null);
+      const upscaled = await upscaleImage(file, locale, {
+        onProgress: (done, total) => setProgress({ done, total }),
+      });
       setResult(upscaled);
       setResultUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
@@ -190,7 +195,13 @@ export default function UpscaleImageTool() {
               {status === "processing" ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  {locale === "en" ? "Processing with AI..." : "Đang xử lý bằng AI..."}
+                  {progress && progress.total > 1
+                    ? locale === "en"
+                      ? `Processing with AI... part ${Math.min(progress.done + 1, progress.total)}/${progress.total}`
+                      : `Đang xử lý bằng AI... phần ${Math.min(progress.done + 1, progress.total)}/${progress.total}`
+                    : locale === "en"
+                      ? "Processing with AI..."
+                      : "Đang xử lý bằng AI..."}
                 </>
               ) : (
                 <>
