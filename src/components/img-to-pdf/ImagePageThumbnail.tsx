@@ -47,7 +47,7 @@ export default function ImagePageThumbnail({
         />
       </div>
 
-      <p className="mt-1.5 truncate text-[10px] text-slate-400" title={item.file.name}>
+      <p className="mt-1.5 truncate text-[10px] text-slate-500" title={item.file.name}>
         {item.file.name}
       </p>
 

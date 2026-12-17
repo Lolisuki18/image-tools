@@ -64,7 +64,7 @@ export default function AdSlot({
         <div
           className={`my-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4 text-center dark:border-slate-800 dark:bg-[#0c101c] ${defaultMinHeight} ${className}`}
         >
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-500">
             {label} (AdSense Placeholder)
           </span>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -81,7 +81,7 @@ export default function AdSlot({
     <div
       className={`my-6 flex flex-col items-center justify-center overflow-hidden rounded-2xl transition-all ${defaultMinHeight} ${className}`}
     >
-      <span className="mb-1.5 self-center text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+      <span className="mb-1.5 self-center text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">
         {label}
       </span>
 

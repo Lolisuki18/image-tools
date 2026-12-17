@@ -228,7 +228,7 @@ function CommandPaletteDialog() {
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-800">
+        <div className="flex items-center gap-1.5 border-t border-slate-100 px-4 py-2 text-[11px] text-slate-500 dark:border-slate-800">
           <Command size={11} />
           <span>{T.footerHint[locale]}</span>
         </div>

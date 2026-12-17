@@ -12,7 +12,20 @@ test("mọi trang trong sitemap tải được không lỗi", async ({ page, req
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
   page.on("console", (message) => {
-    if (message.type() === "error") problems.push(`console: ${message.text()}`);
+    if (message.type() !== "error") return;
+    // Lỗi mạng chung chung (vd ERR_QUIC_PROTOCOL_ERROR của quảng cáo/CDN bên ngoài) không mang URL
+    // và hay chập chờn; lỗi tài nguyên của chính app được bắt riêng ở "response" bên dưới.
+    if (/^Failed to load resource: net::ERR_/.test(message.text())) return;
+    problems.push(`console: ${message.text()}`);
+  });
+  page.on("response", (response) => {
+    const url = new URL(response.url());
+    if (
+      url.origin === new URL(baseURL ?? "http://localhost").origin &&
+      response.status() >= 400
+    ) {
+      problems.push(`${response.status()} ${url.pathname}`);
+    }
   });
 
   for (const path of paths) {
