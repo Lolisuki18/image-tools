@@ -3,7 +3,18 @@ import { expect, test } from "./test";
 
 // Quét trợ năng (WCAG 2 A/AA) trên vài trang đại diện. Chỉ chặn lỗi mức
 // critical/serious để test không quá nhạy; xem đầy đủ bằng cách bỏ lọc `impact`.
-const PAGES = ["/", "/compress-image", "/merge-pdf", "/qr-code-generator", "/about"];
+const PAGES = [
+  "/",
+  "/compress-image",
+  "/merge-pdf",
+  "/qr-code-generator",
+  "/about",
+  "/favicon-generator",
+  "/photo-collage",
+  "/remove-blank-pdf-pages",
+  "/extract-pdf-images",
+  "/compress-pdf",
+];
 
 for (const path of PAGES) {
   test(`trợ năng: ${path} không có lỗi nghiêm trọng`, async ({ page }) => {
