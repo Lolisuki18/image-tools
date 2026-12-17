@@ -42,12 +42,15 @@ export async function runWithConcurrency<T>(
 ): Promise<void> {
   const own: Promise<void>[] = [];
   for (const item of items) {
+    // Chờ có chỗ TRƯỚC khi chạy (không phải sau): `globalExecuting` dùng chung giữa
+    // các lần gọi, nên nếu chỉ chờ sau khi đã chạy thì nhiều đợt thêm file liên tiếp
+    // sẽ vượt giới hạn. Đoạn kiểm tra → thêm không có await xen giữa nên không bị chen.
+    while (globalExecuting.size >= limit) {
+      await Promise.race(globalExecuting);
+    }
     const p = worker(item).finally(() => globalExecuting.delete(p));
     globalExecuting.add(p);
     own.push(p);
-    if (globalExecuting.size >= limit) {
-      await Promise.race(globalExecuting);
-    }
   }
   await Promise.all(own);
 }

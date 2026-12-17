@@ -153,10 +153,10 @@ export default function UploadZone({
         </p>
 
         <div className="relative mt-4 flex flex-wrap justify-center gap-3">
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
             {acceptedLabel}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
             <Clipboard size={11} />
             {T.pasteHint[locale]}
           </span>
