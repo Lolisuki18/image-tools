@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // E2E chạy trên BẢN BUILD PRODUCTION (`npm run build` trước) vì có những lỗi chỉ
 // lộ ra ở production (vd worker/chunk của Turbopack). Cổng riêng để không đụng dev server.
-const PORT = 3100;
+const PORT = 3917;
 const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -30,7 +30,8 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- -p ${PORT}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    // Không tái sử dụng server có sẵn: cổng đang chạy có thể là một app khác và test sẽ chạy nhầm.
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });
