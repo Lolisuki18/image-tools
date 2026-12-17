@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { cspHeader } from "./src/lib/csp";
 
 // Heavy static assets (AI models, WASM runtimes, pdf.js, tesseract data) are
 // served from /public, where Next.js defaults to `max-age=0` — meaning the
@@ -25,6 +26,11 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // Mặc định Report-Only (chỉ báo vi phạm ở console); CSP_ENFORCE=1 để chặn thật.
+          cspHeader({
+            isDev: process.env.NODE_ENV !== "production",
+            enforce: process.env.CSP_ENFORCE === "1",
+          }),
         ],
       },
       ...["models", "onnx", "tesseract", "pdfjs", "fonts"].map((dir) => ({
