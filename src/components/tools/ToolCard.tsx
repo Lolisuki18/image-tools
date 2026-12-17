@@ -77,12 +77,12 @@ const categoryLabelEn: Record<string, string> = {
 
 const categoryStyles: Record<string, string> = {
   image:
-    "bg-indigo-50 text-indigo-600 border-indigo-200/60 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60",
+    "bg-indigo-50 text-indigo-700 border-indigo-200/60 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60",
   document:
-    "bg-rose-50 text-rose-600 border-rose-200/60 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60",
-  ai: "bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200/60 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/60",
+    "bg-rose-50 text-rose-700 border-rose-200/60 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60",
+  ai: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/60 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/60",
   utility:
-    "bg-amber-50 text-amber-600 border-amber-200/60 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
+    "bg-amber-50 text-amber-700 border-amber-200/60 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
 };
 
 const categoryGlow: Record<string, string> = {

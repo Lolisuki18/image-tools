@@ -238,7 +238,7 @@ export default function ScreenshotFrameTool() {
           <p className="text-sm font-semibold text-slate-700">
             {locale === "en" ? "Background color" : "Màu nền"}{" "}
             {presetId === AUTO_PRESET_ID && (
-              <span className="font-normal text-slate-400">
+              <span className="font-normal text-slate-500">
                 {locale === "en"
                   ? "(auto-matched to the image)"
                   : "(tự động theo màu ảnh)"}

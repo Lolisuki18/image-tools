@@ -72,7 +72,7 @@ export default function ToolBreadcrumb({ toolName, categoryName }: ToolBreadcrum
         <ChevronRight size={13} className="text-slate-300 dark:text-slate-600" />
         {categoryName && (
           <>
-            <span className="font-medium text-slate-400 dark:text-slate-500">
+            <span className="font-medium text-slate-500 dark:text-slate-500">
               {categoryName}
             </span>
             <ChevronRight size={13} className="text-slate-300 dark:text-slate-600" />

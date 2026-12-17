@@ -70,6 +70,7 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
           />
 
           <select
+            aria-label={locale === "en" ? "Select bank" : "Chọn ngân hàng"}
             value={data.bankBin}
             onChange={(e) => handleBankSelect(e.target.value)}
             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-medium text-slate-800 shadow-sm transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -115,7 +116,7 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
           className="mb-1.5 flex items-center justify-between font-semibold text-slate-700"
         >
           <span>{locale === "en" ? "Account holder name" : "Tên chủ tài khoản"}</span>
-          <span className="text-xs font-normal text-slate-400">
+          <span className="text-xs font-normal text-slate-500">
             {locale === "en" ? "Optional" : "Tùy chọn"}
           </span>
         </label>
