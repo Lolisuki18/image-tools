@@ -1,5 +1,6 @@
 "use client";
 
+import { createId, withTimeout, runWithConcurrency } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
@@ -7,10 +8,6 @@ import { resolveImageFormat } from "@/lib/imageCanvas";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { MetadataStripItem } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 function withSuffix(name: string, suffix: string, ext: string) {
   const dotIndex = name.lastIndexOf(".");
@@ -21,48 +18,6 @@ function withSuffix(name: string, suffix: string, ext: string) {
 const STRIP_QUALITY = 92;
 const STRIP_TIMEOUT_MS = 20_000;
 const MAX_CONCURRENT_STRIPS = 3;
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-  onTimeout?: () => void
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      onTimeout?.();
-      reject(new Error(message));
-    }, ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
-}
-
-async function runWithConcurrency<T>(
-  items: T[],
-  limit: number,
-  worker: (item: T) => Promise<void>,
-  globalExecuting: Set<Promise<void>>
-): Promise<void> {
-  const own: Promise<void>[] = [];
-  for (const item of items) {
-    const p = worker(item).finally(() => globalExecuting.delete(p));
-    globalExecuting.add(p);
-    own.push(p);
-    if (globalExecuting.size >= limit) {
-      await Promise.race(globalExecuting);
-    }
-  }
-  await Promise.all(own);
-}
 
 export function useMetadataStripper() {
   const locale = useLocale();

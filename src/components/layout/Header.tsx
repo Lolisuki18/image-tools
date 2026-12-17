@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronDown, Menu, Sparkles, X, Search, ShieldCheck, Flame } from "lucide-react";
+import { ChevronDown, Menu, X, Search, ShieldCheck, Flame } from "lucide-react";
 import { getAvailableTools, getPopularTools, type ToolCategory } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
 import DonateButton from "@/components/DonateButton";
@@ -512,9 +512,7 @@ export default function Header() {
                   height={32}
                   className="h-8 w-8 rounded-lg shadow-sm"
                 />
-                <span className="font-bold text-slate-900 dark:text-white">
-                  Picsmith
-                </span>
+                <span className="font-bold text-slate-900 dark:text-white">Picsmith</span>
               </div>
               <button
                 type="button"

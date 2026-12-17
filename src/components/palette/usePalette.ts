@@ -1,5 +1,6 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useRef, useState } from "react";
 import { getPaletteSync } from "colorthief";
 import { closeDrawable, getDrawableSize, loadDrawable } from "@/lib/imageLoader";
@@ -9,10 +10,6 @@ import type { PaletteStatus, PaletteSwatch } from "./types";
 
 const COLOR_COUNT = 5;
 const SAMPLE_MAX_DIMENSION = 240;
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 export function usePalette() {
   const locale = useLocale();
