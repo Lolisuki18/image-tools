@@ -20,11 +20,11 @@ Mở [http://localhost:3000](http://localhost:3000).
 
 Tất cả đều là `NEXT_PUBLIC_*` (đọc ở client) — **không đặt secret** vào đây. Chi tiết trong [`.env.example`](.env.example).
 
-| Biến                                                                            | Ghi chú                                                                                  |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                          | Domain chính thức, dùng cho canonical / sitemap / OG. **Bắt buộc khi build production.** |
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_ID`                  | Để trống để tắt quảng cáo.                                                               |
-| `NEXT_PUBLIC_DONATE_BANK_ID`, `NEXT_PUBLIC_DONATE_ACCOUNT_NO`, `…_ACCOUNT_NAME` | Để trống cả ba để ẩn nút donate.                                                         |
+| Biến                                                                            | Ghi chú                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                                                          | Domain chính thức, dùng cho canonical / sitemap / OG. **Bắt buộc khi build production** (trên Vercel: đặt trong Project Settings → Environment Variables cho môi trường Production). Preview deployment của Vercel tự dùng URL của chính deployment nên không cần. |
+| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_ID`                  | Để trống để tắt quảng cáo.                                                                                                                                                                                                                                         |
+| `NEXT_PUBLIC_DONATE_BANK_ID`, `NEXT_PUBLIC_DONATE_ACCOUNT_NO`, `…_ACCOUNT_NAME` | Để trống cả ba để ẩn nút donate.                                                                                                                                                                                                                                   |
 
 ## Scripts
 
@@ -67,5 +67,7 @@ Ghi chú:
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy prettier, lint, typecheck, test và build trên mỗi push/PR. Build production cần `NEXT_PUBLIC_SITE_URL` (workflow đặt giá trị giả).
 - **Suy luận ONNX (upscale, xóa logo)** chạy trong Web Worker ([`src/lib/ai/onnx.worker.ts`](src/lib/ai/onnx.worker.ts)) để không đơ giao diện; nếu không tạo được worker thì tự rơi về main thread ([`onnxClient.ts`](src/lib/ai/onnxClient.ts)). Nén ảnh, OCR và pdf.js vốn đã chạy trong worker của thư viện tương ứng.
 - **HEIC/HEIF (ảnh iPhone):** giải mã sang PNG bằng `heic-to` (libheif WASM, nạp lười khi chọn file HEIC) trong [`src/lib/heic.ts`](src/lib/heic.ts); hiện được nhận ở tool _Đổi định dạng ảnh_. Chưa xuất được AVIF vì trình duyệt không mã hóa AVIF qua canvas.
-- **Nén PDF** ([`src/lib/pdf/compress.ts`](src/lib/pdf/compress.ts)) vẽ từng trang thành JPEG rồi dựng lại PDF — chữ trở thành ảnh, và với PDF chủ yếu là chữ kết quả có thể lớn hơn (UI có cảnh báo).
+- **Nén PDF** có hai chế độ. _Giữ chữ_ (mặc định, [`src/lib/pdf/compressKeepText.ts`](src/lib/pdf/compressKeepText.ts)) chỉ nén lại ảnh JPEG nhúng nên chữ/liên kết còn nguyên, và trả về bản gốc nếu không nhỏ hơn. _Chuyển thành ảnh_ ([`src/lib/pdf/compress.ts`](src/lib/pdf/compress.ts)) vẽ từng trang thành JPEG rồi dựng lại PDF — chữ trở thành ảnh, và với PDF chủ yếu là chữ kết quả có thể lớn hơn (UI có cảnh báo).
+- **Upscale AI chia ô:** [`src/lib/upscaleTiles.ts`](src/lib/upscaleTiles.ts) chia ảnh (cạnh dài tối đa 1024px) thành ô 256px có viền chồng lấn 16px, chạy model từng ô rồi ghép vào canvas đầu ra — giảm đỉnh bộ nhớ và có thanh tiến độ.
+- **Trang tool mới** dùng khung [`ToolPageShell`](src/components/tools/ToolPageShell.tsx): chỉ cần khai báo nội dung song song vi/en và truyền component tool vào.
 - **`onnxruntime-web` ghim ở 1.21.x** vì `@imgly/background-removal` khai báo peer dependency đúng phiên bản này; chỉ nâng khi thư viện đó nâng theo.
