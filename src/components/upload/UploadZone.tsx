@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import { isHeicLike } from "@/lib/heic";
 
 const DEFAULT_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const DEFAULT_ACCEPTED_LABEL = "JPG, PNG, WebP";
@@ -28,6 +29,7 @@ export default function UploadZone({
   acceptedLabel = DEFAULT_ACCEPTED_LABEL,
 }: UploadZoneProps) {
   const locale = useLocale();
+  const acceptsHeic = acceptedTypes.includes("image/heic");
   const [isDragging, setIsDragging] = useState(false);
   const [rejectedCount, setRejectedCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,13 +63,18 @@ export default function UploadZone({
     (fileList: FileList | null | File[]) => {
       const allFiles =
         fileList instanceof FileList ? Array.from(fileList) : (fileList ?? []);
-      const validFiles = allFiles.filter((file) => acceptedTypes.includes(file.type));
+      const validFiles = allFiles.filter(
+        (file) =>
+          acceptedTypes.includes(file.type) ||
+          // HEIC thường có `type` rỗng (Windows) — nhận theo đuôi file khi tool cho phép HEIC.
+          (acceptsHeic && isHeicLike(file))
+      );
       setRejectedCount(allFiles.length - validFiles.length);
       if (validFiles.length > 0) {
         onFilesSelected(validFiles);
       }
     },
-    [onFilesSelected, acceptedTypes]
+    [onFilesSelected, acceptedTypes, acceptsHeic]
   );
 
   // Clipboard paste listener (global, with guard clause)
@@ -159,7 +166,10 @@ export default function UploadZone({
           ref={inputRef}
           type="file"
           multiple
-          accept={acceptedTypes.join(",")}
+          accept={(acceptsHeic
+            ? [...acceptedTypes, ".heic", ".heif"]
+            : acceptedTypes
+          ).join(",")}
           className="hidden"
           onChange={(e) => {
             handleFiles(e.target.files);
