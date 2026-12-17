@@ -58,7 +58,7 @@ const featuresVi = [
     icon: FileImage,
     title: "Nhận nhiều, xuất 3 định dạng",
     description:
-      "Nhận đầu vào JPG, PNG, WebP, AVIF, GIF, BMP — xuất ra đúng 1 trong 3 định dạng phổ biến JPG/PNG/WebP.",
+      "Nhận đầu vào JPG, PNG, WebP, AVIF, HEIC (ảnh iPhone), GIF, BMP — xuất ra đúng 1 trong 3 định dạng phổ biến JPG/PNG/WebP.",
   },
   {
     icon: Layers3,
@@ -81,7 +81,7 @@ const featuresEn = [
     icon: FileImage,
     title: "Accepts many, exports 3 formats",
     description:
-      "Accepts JPG, PNG, WebP, AVIF, GIF, BMP as input — exports to one of the 3 most common formats: JPG/PNG/WebP.",
+      "Accepts JPG, PNG, WebP, AVIF, HEIC (ảnh iPhone), GIF, BMP as input — exports to one of the 3 most common formats: JPG/PNG/WebP.",
   },
   {
     icon: Layers3,
@@ -119,7 +119,7 @@ const faqsVi = [
     question:
       "Vì sao chỉ chuyển đổi được sang JPG, PNG, WebP mà không có định dạng khác?",
     answer:
-      "Đây là 3 định dạng duy nhất mà trình duyệt có thể tạo ra trực tiếp mà không cần phần mềm hỗ trợ thêm. Ở chiều ngược lại, bạn vẫn có thể tải lên ảnh AVIF, GIF hoặc BMP làm ảnh gốc — công cụ sẽ chuyển chúng thành JPG, PNG hoặc WebP. Lưu ý: nếu ảnh gốc là GIF động, kết quả chuyển đổi chỉ lấy khung hình đầu tiên.",
+      "Đây là 3 định dạng duy nhất mà trình duyệt có thể tạo ra trực tiếp mà không cần phần mềm hỗ trợ thêm. Ở chiều ngược lại, bạn vẫn có thể tải lên ảnh AVIF, HEIC (ảnh iPhone), GIF hoặc BMP làm ảnh gốc — công cụ sẽ chuyển chúng thành JPG, PNG hoặc WebP. Lưu ý: nếu ảnh gốc là GIF động, kết quả chuyển đổi chỉ lấy khung hình đầu tiên.",
   },
 ];
 
@@ -142,7 +142,7 @@ const faqsEn = [
   {
     question: "Why can I only convert to JPG, PNG, or WebP and not other formats?",
     answer:
-      "These are the only 3 formats a browser can generate directly without extra software. You can still upload AVIF, GIF, or BMP as your source image — the tool will convert them into JPG, PNG, or WebP. Note: if the source is an animated GIF, only the first frame is used in the result.",
+      "These are the only 3 formats a browser can generate directly without extra software. You can still upload AVIF, HEIC (iPhone photos), GIF, or BMP as your source image — the tool will convert them into JPG, PNG, or WebP. Note: if the source is an animated GIF, only the first frame is used in the result.",
   },
 ];
 
