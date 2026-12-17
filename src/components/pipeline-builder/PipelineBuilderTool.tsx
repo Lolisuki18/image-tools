@@ -22,12 +22,13 @@ export default function PipelineBuilderTool() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { run, statuses, isRunning, errorMessage } = usePipelineRunner();
 
+  // Revoke URL cuối cùng khi đổi ảnh / rời trang. Cleanup gắn với `previewUrl` để
+  // thấy đúng giá trị hiện tại (bản cũ chỉ capture giá trị lúc mount = null → rò rỉ).
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [previewUrl]);
 
   function handleSelectFile(files: File[]) {
     const file = files[0];

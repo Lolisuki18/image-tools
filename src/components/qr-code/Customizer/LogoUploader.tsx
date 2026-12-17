@@ -70,7 +70,7 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   {locale === "en" ? "Logo applied" : "Logo đã được áp dụng"}
                 </p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-400">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {locale === "en"
                     ? "Automatically centered & keeps its aspect ratio"
                     : "Tự động căn giữa & bảo toàn tỷ lệ khung hình"}
@@ -99,7 +99,7 @@ export default function LogoUploader({ options, onChange }: LogoUploaderProps) {
                   ? "Upload a logo from your device"
                   : "Tải ảnh Logo từ máy tính / điện thoại"}
               </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {locale === "en"
                   ? "PNG, JPG, SVG, WebP (a transparent PNG is recommended)"
                   : "Định dạng PNG, JPG, SVG, WebP (Khuyên dùng PNG nền trong suốt)"}
