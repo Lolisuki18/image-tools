@@ -1,7 +1,8 @@
 "use client";
 
 import type { Tool } from "@/lib/tools";
-import { Clock } from "lucide-react";
+import { Clock, Star } from "lucide-react";
+import { toggleFavorite, useFavorites } from "@/lib/favorites";
 import { Badge } from "@/components/ui/Badge";
 import { getHoverDemoKind } from "@/lib/toolHoverDemo";
 import { useLocale } from "@/hooks/useLocale";
@@ -104,6 +105,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
   const accent = accentMap[tool.accentColor] ?? accentMap.indigo;
   const label = locale === "en" ? categoryLabelEn : categoryLabel;
+  const isFavorite = useFavorites().includes(tool.slug);
 
   const inner = (
     <>
@@ -166,28 +168,49 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const accentBar =
     categoryAccentBar[tool.category] ?? "from-primary via-blue-400 to-sky-400";
 
+  const displayName = locale === "en" ? tool.nameEn : tool.name;
+
   return (
-    <TiltCardShell
-      href={`/${tool.slug}`}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] ${glow}`}
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-0 transition-opacity duration-300 group-hover:opacity-60 dark:bg-grid-pattern-dark"
-      />
+    <div className="relative h-full">
+      <TiltCardShell
+        href={`/${tool.slug}`}
+        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl dark:border-slate-800/80 dark:bg-[#111726] ${glow}`}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-0 transition-opacity duration-300 group-hover:opacity-60 dark:bg-grid-pattern-dark"
+        />
 
-      <ToolCardHoverDemo
-        kind={getHoverDemoKind(tool.slug)}
-        accentColor={tool.accentColor}
-        className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-      />
+        <ToolCardHoverDemo
+          kind={getHoverDemoKind(tool.slug)}
+          accentColor={tool.accentColor}
+          className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        />
 
-      <span
-        aria-hidden
-        className={`absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r ${accentBar} opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100`}
-      />
+        <span
+          aria-hidden
+          className={`absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-gradient-to-r ${accentBar} opacity-0 transition-all duration-300 group-hover:scale-x-100 group-hover:opacity-100`}
+        />
 
-      {inner}
-    </TiltCardShell>
+        {inner}
+      </TiltCardShell>
+      <button
+        type="button"
+        aria-pressed={isFavorite}
+        aria-label={
+          locale === "en"
+            ? `${isFavorite ? "Remove from" : "Add to"} favorites: ${displayName}`
+            : `${isFavorite ? "Bỏ yêu thích" : "Yêu thích"}: ${displayName}`
+        }
+        onClick={() => toggleFavorite(tool.slug)}
+        className={`absolute bottom-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+          isFavorite
+            ? "text-amber-500"
+            : "text-slate-400 hover:bg-slate-100 hover:text-amber-500 dark:hover:bg-slate-800"
+        }`}
+      >
+        <Star size={17} fill={isFavorite ? "currentColor" : "none"} />
+      </button>
+    </div>
   );
 }

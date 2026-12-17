@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, Loader2, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
+import StickyActions from "@/components/ui/StickyActions";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -187,20 +188,22 @@ export default function RemoveBlankPagesTool() {
                     )}
               </div>
 
-              <Button
-                variant="primary"
-                size="md"
-                disabled={removeCount === 0 || keepCount === 0 || status === "saving"}
-                onClick={download}
-                className="w-full justify-center gap-1.5"
-              >
-                {status === "saving" ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <Download size={16} />
-                )}
-                {t("Xóa trang trống & tải về", "Remove blank pages & download")}
-              </Button>
+              <StickyActions>
+                <Button
+                  variant="primary"
+                  size="md"
+                  disabled={removeCount === 0 || keepCount === 0 || status === "saving"}
+                  onClick={download}
+                  className="w-full justify-center gap-1.5"
+                >
+                  {status === "saving" ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Download size={16} />
+                  )}
+                  {t("Xóa trang trống & tải về", "Remove blank pages & download")}
+                </Button>
+              </StickyActions>
               {keepCount === 0 && (
                 <p className="text-xs text-amber-700 dark:text-amber-400">
                   {t(

@@ -59,7 +59,7 @@ export default function ToolBreadcrumb({ toolName, categoryName }: ToolBreadcrum
   }
 
   return (
-    <nav className="mb-6 flex flex-wrap items-center justify-between gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+    <nav className="mb-6 flex flex-col items-start gap-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between text-slate-500 dark:text-slate-400">
       <JsonLd data={structuredData} />
       <div className="flex items-center gap-1.5">
         <Link
