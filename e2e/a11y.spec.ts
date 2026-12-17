@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Quét trợ năng (WCAG 2 A/AA) trên vài trang đại diện. Chỉ chặn lỗi mức
 // critical/serious để test không quá nhạy; xem đầy đủ bằng cách bỏ lọc `impact`.

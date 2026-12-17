@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 // Mọi trang trong sitemap phải mở được, có <h1>, không lỗi JS/console.
 test("mọi trang trong sitemap tải được không lỗi", async ({ page, request, baseURL }) => {
