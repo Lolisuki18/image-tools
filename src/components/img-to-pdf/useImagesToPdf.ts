@@ -1,15 +1,12 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useMemo, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { imagesToPdfBlob } from "@/lib/pdf/imagesToPdf";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { ImagePageItem, ImageToPdfRotation } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 const MAX_IMAGE_COUNT = 100;
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30MB / ảnh

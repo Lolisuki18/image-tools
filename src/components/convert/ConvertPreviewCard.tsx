@@ -71,15 +71,17 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
         <div
           className={`h-full w-full overflow-hidden rounded-xl border border-slate-200 ${isOutputPNG ? "bg-checkerboard" : "bg-slate-100"}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- blob URL thumbnail */}
-          <img
-            src={item.previewUrl}
-            alt={item.file.name}
-            onContextMenu={
-              item.status === "done" && item.convertedUrl ? contextMenu.open : undefined
-            }
-            className="h-full w-full object-cover"
-          />
+          {item.previewUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- blob URL thumbnail
+            <img
+              src={item.previewUrl}
+              alt={item.file.name}
+              onContextMenu={
+                item.status === "done" && item.convertedUrl ? contextMenu.open : undefined
+              }
+              className="h-full w-full object-cover"
+            />
+          )}
           {item.status === "processing" && (
             <div className="absolute inset-0 rounded-xl bg-slate-900/35" />
           )}

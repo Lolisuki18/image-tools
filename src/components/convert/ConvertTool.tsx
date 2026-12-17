@@ -24,11 +24,13 @@ const SOURCE_ACCEPTED_TYPES = [
   "image/png",
   "image/webp",
   "image/avif",
+  "image/heic",
+  "image/heif",
   "image/gif",
   "image/bmp",
   "image/x-ms-bmp",
 ];
-const SOURCE_ACCEPTED_LABEL = "JPG, PNG, WebP, AVIF, GIF, BMP";
+const SOURCE_ACCEPTED_LABEL = "JPG, PNG, WebP, AVIF, HEIC, GIF, BMP";
 
 export default function ConvertTool() {
   const locale = useLocale();
