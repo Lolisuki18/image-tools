@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import ToolDirectory from "@/components/tools/ToolDirectory";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import ImpactBanner from "@/components/home/ImpactBanner";
