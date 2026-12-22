@@ -35,7 +35,7 @@ export default function CompressionSettings({
 }: CompressionSettingsProps) {
   const locale = useLocale();
   const isEn = locale === "en";
-  const [targetText, setTargetText] = useState(String(DEFAULT_TARGET_KB));
+  const [targetText, setTargetText] = useState(String(targetKB ?? DEFAULT_TARGET_KB));
   const parsedTarget = Number(targetText);
   const targetValid = Number.isFinite(parsedTarget) && parsedTarget >= MIN_TARGET_KB;
 

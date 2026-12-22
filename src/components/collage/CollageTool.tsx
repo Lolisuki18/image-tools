@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import StickyActions from "@/components/ui/StickyActions";
 import {
@@ -60,8 +61,11 @@ export default function CollageTool() {
   const locale = useLocale();
   const t = (vi: string, en: string) => (locale === "en" ? en : vi);
   const [items, setItems] = useState<Item[]>([]);
-  const [options, setOptions] = useState<CollageOptions>(DEFAULT_OPTIONS);
-  const [format, setFormat] = useState<"png" | "jpeg">("jpeg");
+  const [options, setOptions] = useCarriedState<CollageOptions>(
+    "collage.options",
+    DEFAULT_OPTIONS
+  );
+  const [format, setFormat] = useCarriedState<"png" | "jpeg">("collage.format", "jpeg");
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

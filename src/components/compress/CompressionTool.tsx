@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCarriedState } from "@/lib/carriedState";
+import { useEffect, useMemo, useRef } from "react";
 import { Loader2, Trash2, TrendingDown } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
@@ -22,9 +23,15 @@ const RECOMPRESS_DEBOUNCE_MS = 450;
 
 export default function CompressionTool() {
   const locale = useLocale();
-  const [quality, setQuality] = useState(70);
-  const [convertToWebP, setConvertToWebP] = useState(false);
-  const [targetKB, setTargetKB] = useState<number | null>(null);
+  const [quality, setQuality] = useCarriedState("compress.quality", 70);
+  const [convertToWebP, setConvertToWebP] = useCarriedState(
+    "compress.convertToWebP",
+    false
+  );
+  const [targetKB, setTargetKB] = useCarriedState<number | null>(
+    "compress.targetKB",
+    null
+  );
   const settings = useMemo(
     () => ({ quality, convertToWebP, targetKB }),
     [quality, convertToWebP, targetKB]

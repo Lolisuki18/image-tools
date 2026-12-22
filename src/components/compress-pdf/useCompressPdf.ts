@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { compressPdfByRasterizing, type CompressPdfLevel } from "@/lib/pdf/compress";
@@ -27,8 +28,14 @@ export function useCompressPdf() {
     size: number;
     bytes: ArrayBuffer;
   } | null>(null);
-  const [level, setLevelState] = useState<CompressPdfLevel>("balanced");
-  const [mode, setModeState] = useState<CompressPdfMode>("keep-text");
+  const [level, setLevelState] = useCarriedState<CompressPdfLevel>(
+    "compress-pdf.level",
+    "balanced"
+  );
+  const [mode, setModeState] = useCarriedState<CompressPdfMode>(
+    "compress-pdf.mode",
+    "keep-text"
+  );
   const [status, setStatus] = useState<
     "idle" | "loading" | "ready" | "compressing" | "error"
   >("idle");
@@ -90,15 +97,21 @@ export function useCompressPdf() {
     setStatus("idle");
   }, []);
 
-  const setLevel = useCallback((next: CompressPdfLevel) => {
-    setLevelState(next);
-    setResult(null); // Kết quả cũ thuộc mức nén khác.
-  }, []);
+  const setLevel = useCallback(
+    (next: CompressPdfLevel) => {
+      setLevelState(next);
+      setResult(null); // Kết quả cũ thuộc mức nén khác.
+    },
+    [setLevelState]
+  );
 
-  const setMode = useCallback((next: CompressPdfMode) => {
-    setModeState(next);
-    setResult(null);
-  }, []);
+  const setMode = useCallback(
+    (next: CompressPdfMode) => {
+      setModeState(next);
+      setResult(null);
+    },
+    [setModeState]
+  );
 
   const compress = useCallback(async () => {
     if (!file || status === "compressing") return;
