@@ -123,7 +123,7 @@ const faqsVi = [
   {
     question: "Công cụ có hỗ trợ file PDF có mật khẩu không?",
     answer:
-      "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi và bỏ qua file đó — các file khác trong cùng lượt tải lên vẫn được xử lý bình thường. Vui lòng gỡ mật khẩu trước khi tải lên.",
+      "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi và bỏ qua file đó — các file khác trong cùng lượt tải lên vẫn được xử lý bình thường. Hãy gỡ mật khẩu bằng công cụ Mật khẩu PDF trước khi tải lên.",
   },
   {
     question: "Có giới hạn số trang hay dung lượng file không?",

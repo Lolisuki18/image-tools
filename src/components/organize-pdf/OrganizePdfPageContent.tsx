@@ -122,7 +122,7 @@ const faqsVi = [
   {
     question: "Công cụ có hỗ trợ file PDF có mật khẩu không?",
     answer:
-      "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi. Vui lòng gỡ mật khẩu trước khi tải lên.",
+      "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi. Hãy gỡ mật khẩu bằng công cụ Mật khẩu PDF trước khi tải lên.",
   },
 ];
 
