@@ -1,7 +1,7 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./test";
 import { readFile } from "node:fs/promises";
-import { PDFDocument, rgb } from "pdf-lib";
+import { degrees, PDFDocument, rgb } from "pdf-lib";
 import { makePdf, makePng } from "./fixtures";
 
 // Các luồng chính của từng nhóm tool: tải file mẫu lên → có kết quả → tải về được.
@@ -22,6 +22,46 @@ test("nén ảnh: ra kết quả và tải về được", async ({ page }) => {
   await expect(download).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
   expect(file.suggestedFilename()).toMatch(/\.(png|jpe?g|webp)$/i);
+});
+
+test("nén ảnh: worker lấy thư viện từ chính site, không gọi ra ngoài", async ({
+  page,
+  baseURL,
+}) => {
+  const urls: string[] = [];
+  page.context().on("request", (request) => urls.push(request.url()));
+  await page.goto("/compress-image");
+  await upload(page, [{ name: "a.png", mimeType: "image/png", buffer: makePng() }]);
+  await expect(page.getByRole("button", { name: "Tải về" }).first()).toBeVisible();
+  const external = urls.filter(
+    (url) => /^https?:/.test(url) && !url.startsWith(baseURL!)
+  );
+  expect(external).toEqual([]);
+  expect((await page.request.get("/vendor/browser-image-compression.js")).ok()).toBe(
+    true
+  );
+});
+
+test("PDF → ảnh: trang xoay 90 độ xuất ra đúng chiều", async ({ page }) => {
+  const doc = await PDFDocument.create();
+  doc.addPage([400, 600]).setRotation(degrees(90));
+  await page.goto("/pdf-to-images");
+  await upload(page, [
+    {
+      name: "rot.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  const button = page.getByRole("button", { name: "Xuất ảnh", exact: true });
+  await expect(button).toBeEnabled();
+  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  const bytes = [...(await readFile(await file.path()))];
+  const size = await page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(data)]));
+    return { width: bitmap.width, height: bitmap.height };
+  }, bytes);
+  expect(size.width / size.height).toBeCloseTo(1.5, 1);
 });
 
 test("đổi định dạng ảnh: PNG → JPG", async ({ page }) => {

@@ -1,3 +1,5 @@
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import { expect, test } from "./test";
 
 // Service worker: sau lần ghé đầu, trang và tài nguyên phải mở được khi mất mạng.
@@ -10,6 +12,8 @@ test("offline: trang đã ghé vẫn mở được và cache được tạo", as
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
   await expect(page.locator("h1").first()).toBeVisible();
+  // Lần ghé phải tải xong (kể cả chunk nạp trước) thì mới mong mọi thứ có trong cache.
+  await page.waitForLoadState("networkidle");
 
   await expect
     .poll(async () =>
@@ -68,4 +72,51 @@ test("service worker không cache API và không chặn Share Target", async ({ 
     return false;
   });
   expect(hasApi).toBe(false);
+});
+
+test("mạng chậm: trang chưa cache vẫn mở đúng trang, không rơi về trang chủ", async ({
+  page,
+  baseURL,
+}) => {
+  // Proxy làm chậm một trang: page.route không chắc chặn được request do service worker gửi.
+  const target = new URL(baseURL!);
+  let delayed = false;
+  const proxy = http.createServer((req, res) => {
+    const forward = () => {
+      const upstream = http.request(
+        {
+          host: target.hostname,
+          port: target.port,
+          path: req.url,
+          method: req.method,
+          headers: req.headers,
+        },
+        (response) => {
+          res.writeHead(response.statusCode ?? 502, response.headers);
+          response.pipe(res);
+        }
+      );
+      upstream.on("error", () => res.destroy());
+      req.pipe(upstream);
+    };
+    if (delayed && req.url === "/merge-pdf") setTimeout(forward, 5000);
+    else forward();
+  });
+  await new Promise<void>((resolve) => proxy.listen(0, resolve));
+  try {
+    const origin = `http://localhost:${(proxy.address() as AddressInfo).port}`;
+    await page.goto(origin);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect
+      .poll(() => page.evaluate(async () => !!(await caches.match("/"))))
+      .toBe(true);
+
+    delayed = true;
+    await page.goto(`${origin}/merge-pdf`);
+    await expect(page).toHaveTitle(/Ghép PDF/i);
+  } finally {
+    proxy.closeAllConnections();
+    proxy.close();
+  }
 });
