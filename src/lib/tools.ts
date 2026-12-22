@@ -13,6 +13,7 @@ import {
   ShieldOff,
   CircleUserRound,
   EyeOff,
+  SquareUserRound,
   AppWindowMac,
   Grid3x3,
   Workflow,
@@ -499,6 +500,29 @@ export const tools: Tool[] = [
     category: "document",
     accentColor: "emerald",
   },
+  {
+    slug: "id-photo-maker",
+    name: "Tạo ảnh thẻ",
+    shortDescription: "Ảnh 3×4, 4×6 nền trắng hoặc xanh, xếp sẵn tờ in nhiều ảnh.",
+    nameEn: "ID Photo Maker",
+    shortDescriptionEn:
+      "ID and visa photos with a new background and ready-to-print sheets.",
+    icon: SquareUserRound,
+    available: true,
+    category: "ai",
+    accentColor: "indigo",
+  },
+  {
+    slug: "redact-pdf",
+    name: "Che thông tin PDF",
+    shortDescription: "Bôi đen số CCCD, số tài khoản và xóa hẳn nội dung bên dưới.",
+    nameEn: "Redact PDF",
+    shortDescriptionEn: "Black out sensitive details and remove the content underneath.",
+    icon: EyeOff,
+    available: true,
+    category: "document",
+    accentColor: "slate",
+  },
 ];
 
 // 3 tool thường dùng tiếp theo, theo mục đích chứ không theo thứ tự danh sách.
@@ -541,13 +565,15 @@ const RELATED_TOOL_SLUGS: Record<string, [string, string, string]> = {
   "remove-logo": ["upscale-image", "blur-censor-image", "remove-background"],
   "upscale-image": ["remove-logo", "crop-resize-image", "compress-image"],
   "compress-pdf": ["merge-pdf", "split-pdf", "remove-blank-pdf-pages"],
-  "id-photo-kit": ["remove-background", "compress-image", "images-to-pdf"],
+  "id-photo-kit": ["id-photo-maker", "compress-image", "images-to-pdf"],
   "favicon-generator": ["remove-background", "extract-color-palette", "compress-image"],
   "remove-blank-pdf-pages": ["organize-pdf", "compress-pdf", "ocr-pdf"],
   "extract-pdf-images": ["pdf-to-images", "compress-image", "pdf-to-markdown"],
   "photo-collage": ["image-grid-splitter", "crop-resize-image", "compress-image"],
+  "id-photo-maker": ["id-photo-kit", "compress-image", "remove-background"],
+  "redact-pdf": ["protect-pdf", "ocr-pdf", "compress-pdf"],
   "edit-pdf": ["sign-pdf", "protect-pdf", "merge-pdf"],
-  "protect-pdf": ["sign-pdf", "watermark-pdf", "compress-pdf"],
+  "protect-pdf": ["redact-pdf", "sign-pdf", "compress-pdf"],
 };
 
 export function getTool(slug: string): Tool {

@@ -25,18 +25,32 @@ export function compressionSavedPercent(originalSize: number, newSize: number): 
  * Với PDF chủ yếu là chữ vector, kết quả có thể LỚN hơn bản gốc — caller nên so
  * sánh dung lượng trước khi cho người dùng tải.
  */
-export async function compressPdfByRasterizing(
+export function compressPdfByRasterizing(
   fileBytes: ArrayBuffer,
   fileName: string,
   level: CompressPdfLevel,
-  options: {
-    signal?: AbortSignal;
-    onProgress?: (processed: number, total: number) => void;
-    locale?: Locale;
-  } = {}
+  options: RasterizeOptions = {}
 ): Promise<Blob> {
-  const { signal, onProgress, locale = "vi" } = options;
-  const { maxDimension, quality } = COMPRESS_PDF_LEVELS[level];
+  return rasterizePdf(fileBytes, fileName, { ...COMPRESS_PDF_LEVELS[level], ...options });
+}
+
+type RasterizeOptions = {
+  signal?: AbortSignal;
+  onProgress?: (processed: number, total: number) => void;
+  locale?: Locale;
+};
+
+/** Dựng lại PDF chỉ từ ảnh của từng trang. `paint` vẽ thêm lên trang trước khi lưu ảnh. */
+export async function rasterizePdf(
+  fileBytes: ArrayBuffer,
+  fileName: string,
+  options: RasterizeOptions & {
+    maxDimension: number;
+    quality: number;
+    paint?: (ctx: OffscreenCanvasRenderingContext2D, pageIndex: number) => void;
+  }
+): Promise<Blob> {
+  const { signal, onProgress, locale = "vi", maxDimension, quality, paint } = options;
 
   const { PDFDocument } = await import("pdf-lib");
   const loaded = await loadPdfDocument(fileBytes, fileName, locale);
@@ -56,7 +70,8 @@ export async function compressPdfByRasterizing(
         pageNumber,
         "jpeg",
         quality,
-        maxDimension
+        maxDimension,
+        paint && ((ctx) => paint(ctx, pageNumber - 1))
       );
       const image = await outDoc.embedJpg(await jpeg.arrayBuffer());
       const outPage = outDoc.addPage([width, height]);
