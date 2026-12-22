@@ -15,7 +15,7 @@ const STATIC_CACHE = "picsmith-static-v1";
 const PAGES_CACHE = "picsmith-pages-v1";
 const CURRENT_CACHES = [HEAVY_CACHE, STATIC_CACHE, PAGES_CACHE];
 
-const HEAVY_PREFIXES = ["/models/", "/onnx/", "/tesseract/", "/pdfjs/", "/fonts/"];
+const HEAVY_PREFIXES = ["/models/", "/onnx/", "/tesseract/", "/pdfjs/", "/fonts/", "/vendor/"];
 const STATIC_PREFIX = "/_next/static/";
 const MAX_STATIC_ENTRIES = 400;
 const MAX_PAGE_ENTRIES = 60;
@@ -25,6 +25,7 @@ const NAVIGATION_TIMEOUT_MS = 4000;
 // module ESM của app nên phải copy tay các hằng số. Sửa 1 bên nhớ sửa bên kia.
 const IDB_NAME = "image-tools-db";
 const IDB_VERSION = 1;
+const STORE_FS_HANDLES = "fs-handles";
 const STORE_SHARED_UPLOADS = "shared-uploads";
 const SHARED_UPLOAD_KEY = "latest";
 
@@ -113,16 +114,17 @@ async function handleNavigation(request, event) {
     }
     return response;
   } catch {
-    // Offline / mạng quá chậm: dùng bản đã cache, nếu chưa có thì rơi về trang chủ.
+    // Offline / mạng quá chậm: dùng bản đã cache của đúng trang này.
     const cached =
-      (await cache.match(request)) ||
-      (await cache.match("/")) ||
-      (await cache.match(new URL(request.url).pathname));
+      (await cache.match(request)) || (await cache.match(new URL(request.url).pathname));
     if (cached) return cached;
     // Chưa có bản cache: có thể chỉ là mạng chậm (không phải offline) → thử lại không giới hạn thời gian.
     try {
       return await fetch(request);
     } catch {}
+    // Mất mạng thật: trang chủ đã cache vẫn hữu ích hơn trang báo lỗi.
+    const home = await cache.match("/");
+    if (home) return home;
     return new Response(
       "<!doctype html><meta charset=utf-8><title>Offline</title><body style=\"font-family:sans-serif;padding:2rem\"><h1>Bạn đang offline · You are offline</h1><p>Hãy kết nối mạng rồi tải lại trang. · Reconnect and reload.</p>",
       { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
@@ -141,6 +143,10 @@ function openDb() {
     const request = indexedDB.open(IDB_NAME, IDB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
+      // Tạo đủ store như idb.ts: nếu SW mở DB trước, trang sẽ không còn dịp tạo thêm.
+      if (!db.objectStoreNames.contains(STORE_FS_HANDLES)) {
+        db.createObjectStore(STORE_FS_HANDLES);
+      }
       if (!db.objectStoreNames.contains(STORE_SHARED_UPLOADS)) {
         db.createObjectStore(STORE_SHARED_UPLOADS);
       }

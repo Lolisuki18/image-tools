@@ -12,9 +12,16 @@ import InstallPrompt from "@/components/ui/InstallPrompt";
 import ZenModeToggle from "@/components/ui/ZenModeToggle";
 import ShortcutsModal from "@/components/ui/ShortcutsModal";
 import CommandPalette from "@/components/command-palette/CommandPalette";
+import SkipLink from "@/components/layout/SkipLink";
 import RegisterServiceWorker from "@/components/layout/RegisterServiceWorker";
 import JsonLd from "@/components/seo/JsonLd";
-import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import {
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  languageAlternates,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,7 +46,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: HOME_TITLE, template: `%s | ${SITE_NAME}` },
   description: HOME_DESCRIPTION,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: languageAlternates("/") },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -76,6 +83,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: `
               (function() {
                 try {
+                  var path = location.pathname;
+                  if (/^\\/en(\\/|$)/.test(path)) {
+                    document.documentElement.lang = 'en';
+                  } else if (localStorage.getItem('locale') === 'en') {
+                    location.replace('/en' + (path === '/' ? '' : path) + location.search + location.hash);
+                  }
                   var saved = localStorage.getItem('theme');
                   if (saved === 'dark') {
                     document.documentElement.classList.add('dark');
@@ -99,12 +112,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             inLanguage: "vi",
           }}
         />
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
-        >
-          Bỏ qua, đến nội dung chính
-        </a>
+        <SkipLink />
         <ZenHidden>
           <Header />
         </ZenHidden>
