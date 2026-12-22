@@ -1,6 +1,6 @@
 "use client";
 
-import { createId, withTimeout, runWithConcurrency } from "@/lib/async";
+import { fileNameForBlob, createId, withTimeout, runWithConcurrency } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
@@ -55,10 +55,9 @@ export function useMetadataStripper() {
         if (!isCurrent()) return;
         abortControllersRef.current.delete(id);
         const resultUrl = URL.createObjectURL(resultBlob);
-        const outputFileName = withSuffix(
-          file.name,
-          "-no-metadata",
-          FORMAT_EXTENSION[targetFormat]
+        const outputFileName = fileNameForBlob(
+          withSuffix(file.name, "-no-metadata", FORMAT_EXTENSION[targetFormat]),
+          resultBlob
         );
 
         setItems((prev) =>
