@@ -16,6 +16,8 @@ const PAGES = [
   "/compress-pdf",
   "/edit-pdf",
   "/protect-pdf",
+  "/redact-pdf",
+  "/id-photo-maker",
 ];
 
 for (const path of PAGES) {

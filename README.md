@@ -2,7 +2,7 @@
 
 Bộ công cụ xử lý ảnh và PDF miễn phí chạy **hoàn toàn trên trình duyệt** — file của người dùng không được upload lên máy chủ. Xây dựng bằng Next.js (App Router), React 19 và Tailwind CSS 4.
 
-Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén / điền / đặt mật khẩu PDF, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
+Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén / điền / đặt mật khẩu / che thông tin PDF, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
 
 ## Bắt đầu
 

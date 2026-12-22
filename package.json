@@ -64,5 +64,8 @@
     "*.{json,md,css,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "zod": "^4.6.6"
   }
 }
