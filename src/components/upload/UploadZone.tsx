@@ -4,15 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
-import { isHeicLike } from "@/lib/heic";
+import { heicFileToPng, isHeicLike } from "@/lib/heic";
 
 const DEFAULT_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const DEFAULT_ACCEPTED_LABEL = "JPG, PNG, WebP";
+const DEFAULT_ACCEPTED_LABEL = "JPG, PNG, WebP, HEIC";
 const REJECTED_MESSAGE_TIMEOUT_MS = 4000;
 
 const T = {
   dropHint: { vi: "Thả ảnh vào đây!", en: "Drop your image here!" },
   dragHint: { vi: "Kéo-thả ảnh vào đây", en: "Drag & drop your image here" },
+  dropHintPdf: { vi: "Thả file PDF vào đây!", en: "Drop your PDF here!" },
+  dragHintPdf: { vi: "Kéo-thả file PDF vào đây", en: "Drag & drop your PDF here" },
+  clickToSelectPdf: { vi: "bấm để chọn file", en: "click to select a file" },
+  convertingHeic: { vi: "Đang đọc ảnh HEIC…", en: "Reading HEIC image…" },
+  heicFailed: {
+    vi: "Không đọc được ảnh HEIC (file hỏng hoặc không được hỗ trợ):",
+    en: "Couldn't read HEIC image (corrupted or unsupported):",
+  },
   or: { vi: "hoặc", en: "or" },
   clickToSelect: { vi: "bấm để chọn ảnh", en: "click to select an image" },
   pasteHint: { vi: "Ctrl+V để dán từ clipboard", en: "Ctrl+V to paste from clipboard" },
@@ -30,7 +38,13 @@ export default function UploadZone({
   acceptedLabel = DEFAULT_ACCEPTED_LABEL,
 }: UploadZoneProps) {
   const locale = useLocale();
-  const acceptsHeic = acceptedTypes.includes("image/heic");
+  const handlesHeic = acceptedTypes.includes("image/heic");
+  // Tool nhận PNG nhưng không tự đọc HEIC: đổi HEIC sang PNG ngay tại đây.
+  const acceptsHeic = handlesHeic || acceptedTypes.includes("image/png");
+  const isPdf = acceptedTypes.every((type) => type === "application/pdf");
+  const [compact, setCompact] = useState(false);
+  const [converting, setConverting] = useState(false);
+  const [heicFailed, setHeicFailed] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [rejectedCount, setRejectedCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,7 +75,7 @@ export default function UploadZone({
   }, [rejectedCount]);
 
   const handleFiles = useCallback(
-    (fileList: FileList | null | File[]) => {
+    async (fileList: FileList | null | File[]) => {
       const allFiles =
         fileList instanceof FileList ? Array.from(fileList) : (fileList ?? []);
       const validFiles = allFiles.filter(
@@ -71,11 +85,36 @@ export default function UploadZone({
           (acceptsHeic && isHeicLike(file))
       );
       setRejectedCount(allFiles.length - validFiles.length);
-      if (validFiles.length > 0) {
-        onFilesSelected(validFiles);
+      setHeicFailed([]);
+
+      let ready = validFiles;
+      if (!handlesHeic && validFiles.some(isHeicLike)) {
+        ready = [];
+        const failed: string[] = [];
+        setConverting(true);
+        for (const file of validFiles) {
+          if (!isHeicLike(file)) {
+            ready.push(file);
+            continue;
+          }
+          try {
+            const png = await heicFileToPng(file);
+            const name = file.name.replace(/\.(heic|heif)$/i, "") + ".png";
+            ready.push(new File([png], name, { type: "image/png" }));
+          } catch {
+            failed.push(file.name);
+          }
+        }
+        setConverting(false);
+        setHeicFailed(failed);
+      }
+
+      if (ready.length > 0) {
+        setCompact(true);
+        onFilesSelected(ready);
       }
     },
-    [onFilesSelected, acceptedTypes, acceptsHeic]
+    [onFilesSelected, acceptedTypes, acceptsHeic, handlesHeic]
   );
 
   // File được chuyển từ nơi khác (thả ảnh ở trang chủ, command palette) cho đúng tool này:
@@ -133,7 +172,7 @@ export default function UploadZone({
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
         }}
-        className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 px-6 py-14 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+        className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 px-6 ${compact ? "py-5" : "py-10 sm:py-14"} text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
           isDragging
             ? "upload-zone-dragging border-transparent bg-primary-light shadow-lg shadow-primary/10 scale-[1.01]"
             : "border-dashed border-slate-300 bg-white hover:border-primary/50 hover:bg-primary-light/40"
@@ -150,29 +189,39 @@ export default function UploadZone({
           className={`relative transition-transform duration-300 ${isDragging ? "scale-110 -translate-y-1" : ""}`}
         >
           <UploadCloud
-            size={40}
+            size={compact ? 24 : 40}
             className={`transition-colors duration-200 ${isDragging ? "text-primary" : "text-slate-400"}`}
           />
         </div>
 
-        <p className="relative mt-4 text-base font-semibold text-slate-700">
-          {isDragging ? T.dropHint[locale] : T.dragHint[locale]}
+        <p
+          className={`relative text-base font-semibold text-slate-700 ${compact ? "mt-2" : "mt-4"}`}
+        >
+          {converting
+            ? T.convertingHeic[locale]
+            : isDragging
+              ? T[isPdf ? "dropHintPdf" : "dropHint"][locale]
+              : T[isPdf ? "dragHintPdf" : "dragHint"][locale]}
         </p>
         <p className="relative mt-1 text-sm text-slate-500">
           {T.or[locale]}{" "}
           <span className="font-medium text-primary underline underline-offset-2">
-            {T.clickToSelect[locale]}
+            {T[isPdf ? "clickToSelectPdf" : "clickToSelect"][locale]}
           </span>
         </p>
 
-        <div className="relative mt-4 flex flex-wrap justify-center gap-3">
+        <div
+          className={`relative mt-4 flex-wrap justify-center gap-3 ${compact ? "hidden" : "flex"}`}
+        >
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
             {acceptedLabel}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-            <Clipboard size={11} />
-            {T.pasteHint[locale]}
-          </span>
+          {!isPdf && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400 pointer-coarse:hidden">
+              <Clipboard size={11} />
+              {T.pasteHint[locale]}
+            </span>
+          )}
         </div>
 
         <input
@@ -190,6 +239,18 @@ export default function UploadZone({
           }}
         />
       </div>
+
+      {heicFailed.length > 0 && (
+        <div
+          role="alert"
+          className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700"
+        >
+          <TriangleAlert size={15} className="shrink-0" />
+          <span>
+            {T.heicFailed[locale]} {heicFailed.join(", ")}
+          </span>
+        </div>
+      )}
 
       {rejectedCount > 0 && (
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-700">

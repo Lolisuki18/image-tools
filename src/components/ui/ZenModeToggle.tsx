@@ -26,7 +26,7 @@ export default function ZenModeToggle() {
   });
 
   return (
-    <div className="fixed bottom-24 left-5 z-[70]">
+    <div className={`fixed bottom-24 left-5 z-[70] ${zenMode ? "" : "max-sm:hidden"}`}>
       <Tooltip
         label={zenMode ? T.exitTooltip[locale] : T.enterTooltip[locale]}
         side="top"

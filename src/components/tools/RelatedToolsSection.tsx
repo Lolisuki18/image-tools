@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Tool } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";
-import AdSlot from "@/components/ads/AdSlot";
 import { useLocale } from "@/hooks/useLocale";
 
 const T = {
@@ -19,9 +18,6 @@ export default function RelatedToolsSection({ tools }: { tools: Tool[] }) {
 
   return (
     <section className="mt-16">
-      {/* Vị trí quảng cáo an toàn, không cản trở thao tác xử lý ảnh của tool */}
-      <AdSlot className="mb-10" />
-
       <div className="border-t border-slate-200 pt-10 dark:border-slate-800">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">

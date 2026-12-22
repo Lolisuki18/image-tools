@@ -3,18 +3,6 @@
 // Dù vậy chính sách vẫn chặn nhúng/tải script từ origin lạ, <object>, form gửi ra ngoài,
 // bị nhúng vào site khác... Mặc định chạy ở chế độ Report-Only; đặt CSP_ENFORCE=1 để chặn thật.
 
-// Các origin AdSense cần (script, iframe quảng cáo, đo lường). Trình duyệt chỉ tải khi có client id.
-const GOOGLE_ADS = [
-  "https://pagead2.googlesyndication.com",
-  "https://googleads.g.doubleclick.net",
-  "https://tpc.googlesyndication.com",
-  "https://partner.googleadservices.com",
-  "https://www.googletagservices.com",
-  "https://www.google.com",
-  "https://*.adtrafficquality.google",
-  "https://*.safeframe.googlesyndication.com",
-];
-
 // @imgly/background-removal tải model xoá nền từ CDN của họ khi chạy lần đầu.
 const IMGLY_DATA = "https://staticimgly.com";
 
@@ -26,11 +14,10 @@ export function buildCsp({ isDev }: { isDev: boolean }): string {
       "'unsafe-inline'",
       "'wasm-unsafe-eval'", // onnxruntime-web, libheif, pdf.js, tesseract (WASM)
       "blob:",
-      ...GOOGLE_ADS,
       ...(isDev ? ["'unsafe-eval'"] : []),
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    // Ảnh người dùng (blob:/data:), ảnh quảng cáo (nhiều CDN) và QR VietQR (img.vietqr.io).
+    // Ảnh người dùng (blob:/data:) và QR VietQR (img.vietqr.io).
     "img-src": ["'self'", "blob:", "data:", "https:"],
     "font-src": ["'self'", "data:"],
     "connect-src": [
@@ -38,11 +25,9 @@ export function buildCsp({ isDev }: { isDev: boolean }): string {
       "blob:",
       "data:",
       IMGLY_DATA,
-      ...GOOGLE_ADS,
       ...(isDev ? ["ws:", "wss:"] : []),
     ],
     "worker-src": ["'self'", "blob:"],
-    "frame-src": [...GOOGLE_ADS],
     "media-src": ["'self'", "blob:", "data:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

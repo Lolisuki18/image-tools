@@ -1,6 +1,7 @@
 import { downloadBlob } from "@/lib/download";
 import { saveBlobToFolder, isFileSystemAccessSupported } from "@/lib/fsAccess";
 import { idbGet, STORE_FS_HANDLES } from "@/lib/idb";
+import { setLastOutput, toHandoffFile } from "@/lib/lastOutput";
 import { showToast } from "@/lib/toast";
 
 type SaveBlobOptions = {
@@ -12,6 +13,8 @@ export async function saveBlob(
   filename: string,
   opts?: SaveBlobOptions
 ): Promise<void> {
+  setLastOutput(toHandoffFile(blob, filename));
+
   if (!isFileSystemAccessSupported()) {
     downloadBlob(blob, filename);
     return;
