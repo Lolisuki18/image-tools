@@ -18,6 +18,9 @@ export function useSignPdf() {
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
   const [previewPageIndex, setPreviewPageIndex] = useState(0);
   const [position, setPosition] = useState<GridPosition>("bottom-right");
+  const [customPosition, setCustomPosition] = useState<{ x: number; y: number } | null>(
+    null
+  );
   const [scalePercent, setScalePercent] = useState(25);
   const [signatureFile, setSignatureFile] = useState<File | null>(null);
   const [status, setStatus] = useState<
@@ -88,6 +91,7 @@ export function useSignPdf() {
     setSelectedPages([]);
     setPreviewPageIndex(0);
     setSignatureFile(null);
+    setCustomPosition(null);
     setStatus("idle");
     setErrorMessage(null);
   }, []);
@@ -123,6 +127,7 @@ export function useSignPdf() {
     try {
       const config: SignPdfConfig = {
         position,
+        customPosition,
         scalePercent,
         pageIndices: selectedPages,
       };
@@ -148,6 +153,7 @@ export function useSignPdf() {
     fileBytes,
     signatureFile,
     position,
+    customPosition,
     scalePercent,
     selectedPages,
     fileName,
@@ -167,6 +173,8 @@ export function useSignPdf() {
     setPreviewPageIndex,
     position,
     setPosition,
+    customPosition,
+    setCustomPosition,
     scalePercent,
     setScalePercent,
     signatureFile,

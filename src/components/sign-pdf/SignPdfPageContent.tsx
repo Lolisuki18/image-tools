@@ -15,7 +15,7 @@ const stepsVi = [
     icon: Settings2,
     title: "Chọn vị trí & trang",
     description:
-      "Chọn vị trí, kích thước và trang cần chèn chữ ký (mặc định trang cuối).",
+      "Kéo chữ ký tới đúng chỗ, kéo góc để đổi cỡ và chọn trang cần ký (mặc định trang cuối).",
   },
   {
     icon: Download,
@@ -40,7 +40,7 @@ const stepsEn = [
     icon: Settings2,
     title: "Pick position & page",
     description:
-      "Choose the position, size, and page to insert the signature on (defaults to the last page).",
+      "Drag the signature into place, pull its corner to resize, and choose the page (defaults to the last page).",
   },
   {
     icon: Download,
@@ -112,7 +112,7 @@ const faqsVi = [
   {
     question: "Công cụ có hỗ trợ file PDF có mật khẩu không?",
     answer:
-      "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi. Vui lòng gỡ mật khẩu trước khi tải lên.",
+      "Chưa hỗ trợ. Nếu file PDF được bảo vệ bằng mật khẩu, công cụ sẽ báo lỗi. Hãy gỡ mật khẩu bằng công cụ Mật khẩu PDF trước khi tải lên.",
   },
 ];
 

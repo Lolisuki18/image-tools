@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, TriangleAlert } from "lucide-react";
 import {
   loadPdfDocument,
   renderPageThumbnail,
   type LoadedPdfDocument,
 } from "@/lib/pdf/thumbnail";
-import { MARGIN_FRAC, splitPosition } from "@/lib/pdf/signPdf";
+import { signatureBox } from "@/lib/pdf/signPdf";
+import { dragWithin } from "@/lib/dragWithin";
 import type { GridPosition } from "@/lib/imageCanvas";
 import { useLocale } from "@/hooks/useLocale";
 
@@ -16,12 +17,18 @@ type SignPdfPreviewProps = {
   fileName: string;
   pageIndex: number;
   position: GridPosition;
+  customPosition: { x: number; y: number } | null;
+  onCustomPositionChange: (position: { x: number; y: number }) => void;
   scalePercent: number;
+  onScalePercentChange: (scalePercent: number) => void;
+  disabled?: boolean;
   signatureFile: File | null;
   isPageSelected: boolean;
 };
 
-const PREVIEW_MAX_DIMENSION = 700;
+const PREVIEW_MAX_DIMENSION = 1000;
+export const MIN_SCALE_PERCENT = 10;
+export const MAX_SCALE_PERCENT = 60;
 
 type PageImage = { pageNumber: number; dataUrl: string; width: number; height: number };
 type SignatureAsset = { file: File; url: string; width: number; height: number };
@@ -31,11 +38,16 @@ export default function SignPdfPreview({
   fileName,
   pageIndex,
   position,
+  customPosition,
+  onCustomPositionChange,
   scalePercent,
+  onScalePercentChange,
+  disabled,
   signatureFile,
   isPageSelected,
 }: SignPdfPreviewProps) {
   const locale = useLocale();
+  const pageRef = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<LoadedPdfDocument | null>(null);
   const [pageImage, setPageImage] = useState<PageImage | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -131,34 +143,54 @@ export default function SignPdfPreview({
   const currentSignatureAsset =
     signatureAsset?.file === signatureFile ? signatureAsset : null;
 
-  const overlayStyle = useMemo(() => {
-    if (!pageImage || !currentSignatureAsset) return null;
-    const widthPct = scalePercent;
-    const drawWidthPdfUnits = (scalePercent / 100) * pageImage.width;
-    const scale = drawWidthPdfUnits / currentSignatureAsset.width;
-    const drawHeightPdfUnits = currentSignatureAsset.height * scale;
-    const heightPct = (drawHeightPdfUnits / pageImage.height) * 100;
-    const marginPct = MARGIN_FRAC * 100;
-    const [row, col] = splitPosition(position);
-    const left =
-      col === "left"
-        ? marginPct
-        : col === "right"
-          ? 100 - marginPct - widthPct
-          : (100 - widthPct) / 2;
-    const top =
-      row === "top"
-        ? marginPct
-        : row === "bottom"
-          ? 100 - marginPct - heightPct
-          : (100 - heightPct) / 2;
-    return {
-      left: `${left}%`,
-      top: `${top}%`,
-      width: `${widthPct}%`,
-      height: `${heightPct}%`,
-    };
-  }, [pageImage, currentSignatureAsset, scalePercent, position]);
+  const box =
+    pageImage && currentSignatureAsset
+      ? signatureBox(pageImage, currentSignatureAsset, {
+          position,
+          customPosition,
+          scalePercent,
+        })
+      : null;
+
+  const startMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (disabled || !box || !pageRef.current) return;
+    e.preventDefault();
+    e.currentTarget.focus();
+    dragWithin(e, pageRef.current, (dx, dy) =>
+      onCustomPositionChange({ x: box.x + dx, y: box.y + dy })
+    );
+  };
+
+  const startResize = (e: React.PointerEvent<HTMLElement>) => {
+    if (disabled || !box || !pageRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    // Ghim góc trên-trái: chỉ đổi cỡ, không để chữ ký nhảy theo vị trí lưới.
+    onCustomPositionChange({ x: box.x, y: box.y });
+    dragWithin(e, pageRef.current, (dx) =>
+      onScalePercentChange(
+        Math.round(
+          Math.max(
+            MIN_SCALE_PERCENT,
+            Math.min(MAX_SCALE_PERCENT, scalePercent + dx * 100)
+          )
+        )
+      )
+    );
+  };
+
+  const moveByKey = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 0.05 : 0.01;
+    const delta = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }[e.key];
+    if (!delta || !box || disabled) return;
+    e.preventDefault();
+    onCustomPositionChange({ x: box.x + delta[0], y: box.y + delta[1] });
+  };
 
   if (errorMessage) {
     return (
@@ -171,7 +203,8 @@ export default function SignPdfPreview({
 
   return (
     <div
-      className="relative mx-auto w-full max-w-90 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm"
+      ref={pageRef}
+      className="relative mx-auto w-full max-w-120 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm"
       style={{
         aspectRatio: pageImage ? `${pageImage.width} / ${pageImage.height}` : "3 / 4",
       }}
@@ -191,14 +224,39 @@ export default function SignPdfPreview({
         </div>
       )}
 
-      {overlayStyle && currentSignatureAsset && isPageSelected && (
-        // eslint-disable-next-line @next/next/no-img-element -- blob URL preview
-        <img
-          src={currentSignatureAsset.url}
-          alt=""
-          className="absolute object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]"
-          style={overlayStyle}
-        />
+      {box && currentSignatureAsset && isPageSelected && (
+        <div
+          role="group"
+          tabIndex={0}
+          aria-label={
+            locale === "en"
+              ? "Signature: drag or use arrow keys to move"
+              : "Chữ ký: kéo hoặc dùng phím mũi tên để di chuyển"
+          }
+          onPointerDown={startMove}
+          onKeyDown={moveByKey}
+          className="absolute cursor-move touch-none rounded-sm outline-1 outline-dashed outline-primary/60 focus-visible:outline-2 focus-visible:outline-primary"
+          style={{
+            left: `${box.x * 100}%`,
+            top: `${box.y * 100}%`,
+            width: `${box.width * 100}%`,
+            height: `${box.height * 100}%`,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
+          <img
+            src={currentSignatureAsset.url}
+            alt=""
+            draggable={false}
+            className="h-full w-full select-none object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]"
+          />
+          <span
+            aria-hidden
+            data-resize-handle
+            onPointerDown={startResize}
+            className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-primary shadow"
+          />
+        </div>
       )}
 
       {!isLoadingPage && !isPageSelected && (
