@@ -7,8 +7,8 @@ export class EncryptedPdfError extends Error {
   ) {
     super(
       locale === "en"
-        ? `File "${fileName}" is password-protected and can't be processed.`
-        : `File "${fileName}" được bảo vệ bằng mật khẩu và không thể xử lý.`
+        ? `File "${fileName}" is password-protected. Remove its password with the PDF Password tool first.`
+        : `File "${fileName}" được bảo vệ bằng mật khẩu. Hãy gỡ mật khẩu bằng công cụ Mật khẩu PDF trước.`
     );
     this.name = "EncryptedPdfError";
   }

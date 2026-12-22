@@ -32,6 +32,8 @@ import {
   LayoutGrid,
   FileMinus,
   Minimize2,
+  LockKeyhole,
+  TextCursorInput,
   type LucideIcon,
 } from "lucide-react";
 
@@ -475,7 +477,88 @@ export const tools: Tool[] = [
     category: "image",
     accentColor: "pink",
   },
+  {
+    slug: "edit-pdf",
+    name: "Điền & ghi chữ PDF",
+    shortDescription: "Điền form PDF hoặc gõ chữ vào bất kỳ vị trí nào trên trang.",
+    nameEn: "Fill & Type on PDF",
+    shortDescriptionEn: "Fill in PDF forms or type text anywhere on the page.",
+    icon: TextCursorInput,
+    available: true,
+    category: "document",
+    accentColor: "sky",
+  },
+  {
+    slug: "protect-pdf",
+    name: "Mật khẩu PDF",
+    shortDescription: "Đặt mật khẩu mở file, hoặc gỡ mật khẩu khi bạn đã biết nó.",
+    nameEn: "PDF Password",
+    shortDescriptionEn: "Lock a PDF with a password, or remove a password you know.",
+    icon: LockKeyhole,
+    available: true,
+    category: "document",
+    accentColor: "emerald",
+  },
 ];
+
+// 3 tool thường dùng tiếp theo, theo mục đích chứ không theo thứ tự danh sách.
+const RELATED_TOOL_SLUGS: Record<string, [string, string, string]> = {
+  "compress-image": ["convert-image-format", "crop-resize-image", "images-to-pdf"],
+  "convert-image-format": ["compress-image", "crop-resize-image", "images-to-pdf"],
+  "remove-background": [
+    "blur-background",
+    "crop-circle-avatar",
+    "image-pipeline-builder",
+  ],
+  "qr-code-generator": ["watermark-image", "favicon-generator", "images-to-pdf"],
+  "merge-pdf": ["organize-pdf", "compress-pdf", "pdf-page-numbers"],
+  "crop-resize-image": ["compress-image", "crop-circle-avatar", "image-grid-splitter"],
+  "watermark-image": [
+    "compress-image",
+    "remove-image-metadata",
+    "image-pipeline-builder",
+  ],
+  "images-to-pdf": ["merge-pdf", "compress-pdf", "ocr-pdf"],
+  "pdf-to-images": ["extract-pdf-images", "compress-image", "pdf-to-markdown"],
+  "extract-text-ocr": ["ocr-pdf", "pdf-to-markdown", "images-to-pdf"],
+  "extract-color-palette": ["favicon-generator", "qr-code-generator", "photo-collage"],
+  "remove-image-metadata": ["blur-censor-image", "compress-image", "id-photo-kit"],
+  "crop-circle-avatar": ["remove-background", "crop-resize-image", "compress-image"],
+  "blur-censor-image": ["remove-image-metadata", "blur-background", "remove-logo"],
+  "screenshot-frame": ["blur-censor-image", "compress-image", "photo-collage"],
+  "image-grid-splitter": ["photo-collage", "crop-resize-image", "watermark-image"],
+  "image-pipeline-builder": ["compress-image", "remove-background", "watermark-image"],
+  "organize-pdf": ["merge-pdf", "rotate-pdf", "remove-blank-pdf-pages"],
+  "rotate-pdf": ["organize-pdf", "crop-pdf", "merge-pdf"],
+  "split-pdf": ["organize-pdf", "merge-pdf", "compress-pdf"],
+  "crop-pdf": ["rotate-pdf", "organize-pdf", "compress-pdf"],
+  "pdf-page-numbers": ["watermark-pdf", "merge-pdf", "organize-pdf"],
+  "watermark-pdf": ["protect-pdf", "sign-pdf", "pdf-page-numbers"],
+  "sign-pdf": ["edit-pdf", "protect-pdf", "compress-pdf"],
+  "pdf-to-markdown": ["ocr-pdf", "extract-pdf-images", "split-pdf"],
+  "ocr-pdf": ["pdf-to-markdown", "extract-text-ocr", "compress-pdf"],
+  "blur-background": ["remove-background", "blur-censor-image", "upscale-image"],
+  "remove-logo": ["upscale-image", "blur-censor-image", "remove-background"],
+  "upscale-image": ["remove-logo", "crop-resize-image", "compress-image"],
+  "compress-pdf": ["merge-pdf", "split-pdf", "remove-blank-pdf-pages"],
+  "id-photo-kit": ["remove-background", "compress-image", "images-to-pdf"],
+  "favicon-generator": ["remove-background", "extract-color-palette", "compress-image"],
+  "remove-blank-pdf-pages": ["organize-pdf", "compress-pdf", "ocr-pdf"],
+  "extract-pdf-images": ["pdf-to-images", "compress-image", "pdf-to-markdown"],
+  "photo-collage": ["image-grid-splitter", "crop-resize-image", "compress-image"],
+  "edit-pdf": ["sign-pdf", "protect-pdf", "merge-pdf"],
+  "protect-pdf": ["sign-pdf", "watermark-pdf", "compress-pdf"],
+};
+
+export function getTool(slug: string): Tool {
+  const tool = tools.find((t) => t.slug === slug);
+  if (!tool) throw new Error(`Unknown tool "${slug}"`);
+  return tool;
+}
+
+export function getRelatedTools(slug: string): Tool[] {
+  return (RELATED_TOOL_SLUGS[slug] ?? []).map(getTool);
+}
 
 export function getAvailableTools() {
   return tools.filter((tool) => tool.available);

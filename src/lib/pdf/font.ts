@@ -4,7 +4,7 @@ import type { Locale } from "@/hooks/useLocale";
 const FONT_URL = "/fonts/NotoSans-Regular.ttf";
 
 /** Nhúng Noto Sans: font chuẩn của PDF (Helvetica…) không có chữ tiếng Việt có dấu. */
-export async function embedNotoSans(doc: PDFDocument, locale: Locale) {
+export async function embedNotoSans(doc: PDFDocument, locale: Locale, subset = true) {
   const [fontkitModule, fontBytes] = await Promise.all([
     import("@pdf-lib/fontkit"),
     fetch(`${window.location.origin}${FONT_URL}`).then((res) => {
@@ -19,5 +19,6 @@ export async function embedNotoSans(doc: PDFDocument, locale: Locale) {
     }),
   ]);
   doc.registerFontkit(fontkitModule.default);
-  return doc.embedFont(fontBytes, { subset: true });
+  // Mặc định Noto Sans tách "ọ" thành "o" + dấu chấm: nhìn đúng nhưng tìm/sao chép chữ bị sai.
+  return doc.embedFont(fontBytes, { subset, features: { ccmp: false } });
 }

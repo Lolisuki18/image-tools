@@ -103,6 +103,26 @@ export default function NodeConfigForm({ defId, config, onChange }: NodeConfigFo
         </div>
       );
     }
+    case "resize": {
+      const c = config as PipelineNodeConfigMap["resize"];
+      const set = onChange as (c: PipelineNodeConfigMap["resize"]) => void;
+      return (
+        <Field label={locale === "en" ? "Longest side" : "Cạnh dài nhất"}>
+          <select
+            aria-label={locale === "en" ? "Longest side" : "Cạnh dài nhất"}
+            className={SELECT_CLASS}
+            value={c.maxDimension}
+            onChange={(e) => set({ maxDimension: Number(e.target.value) })}
+          >
+            {[800, 1080, 1200, 1600, 1920, 2560].map((px) => (
+              <option key={px} value={px}>
+                {px} px
+              </option>
+            ))}
+          </select>
+        </Field>
+      );
+    }
     case "strip-metadata":
       return (
         <p className="text-xs text-slate-500 dark:text-slate-400">

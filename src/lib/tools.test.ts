@@ -6,6 +6,7 @@ import {
   CATEGORY_DISPLAY_NAME_EN,
   getAvailableTools,
   getPopularTools,
+  getRelatedTools,
   POPULAR_TOOL_SLUGS,
   tools,
 } from "./tools";
@@ -40,6 +41,14 @@ describe("danh sách tool", () => {
       expect(tool.shortDescriptionEn.trim(), tool.slug).not.toBe("");
       expect(CATEGORY_DISPLAY_NAME[tool.category], tool.slug).toBeTruthy();
       expect(CATEGORY_DISPLAY_NAME_EN[tool.category], tool.slug).toBeTruthy();
+    }
+  });
+
+  it("mỗi tool có 3 tool liên quan khác nhau, không gồm chính nó", () => {
+    for (const { slug } of getAvailableTools()) {
+      const related = getRelatedTools(slug).map((t) => t.slug);
+      expect(new Set(related).size, slug).toBe(3);
+      expect(related, slug).not.toContain(slug);
     }
   });
 

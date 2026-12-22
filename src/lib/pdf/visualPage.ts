@@ -21,10 +21,20 @@ export function getVisualPage(page: PDFPage) {
     return { x: box.x + px, y: box.y + py };
   };
 
+  const toVisual = (pdfX: number, pdfY: number) => {
+    const px = pdfX - box.x;
+    const py = pdfY - box.y;
+    if (rotation === 90) return { x: py, y: box.width - px };
+    if (rotation === 180) return { x: box.width - px, y: box.height - py };
+    if (rotation === 270) return { x: box.height - py, y: px };
+    return { x: px, y: py };
+  };
+
   return {
     width: sideways ? box.height : box.width,
     height: sideways ? box.width : box.height,
     rotation,
     toPdf,
+    toVisual,
   };
 }
