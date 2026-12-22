@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldCheck, Zap, Mail, Laptop, Lock } from "lucide-react";
+import { ShieldCheck, Zap, Send, Laptop, Lock } from "lucide-react";
 import { tools } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
+import TelegramLink from "@/components/ui/TelegramLink";
 
 const availableTools = tools.filter((tool) => tool.available);
 
@@ -96,8 +97,8 @@ const T = {
   },
   contactTitle: { vi: "Góp ý & Liên hệ", en: "Feedback & Contact" },
   contactPara: {
-    vi: "Dự án được xây dựng với mục tiêu mang lại trải nghiệm xử lý file nhanh và tôn trọng quyền riêng tư của người dùng nhất. Mọi phản hồi, báo lỗi hoặc đề xuất tính năng mới xin vui lòng gửi email về:",
-    en: "This project was built to deliver a fast file-processing experience that respects user privacy above all. For feedback, bug reports, or feature requests, please email:",
+    vi: "Dự án được xây dựng với mục tiêu mang lại trải nghiệm xử lý file nhanh và tôn trọng quyền riêng tư của người dùng nhất. Mọi phản hồi, báo lỗi hoặc đề xuất tính năng mới xin vui lòng nhắn qua Telegram:",
+    en: "This project was built to deliver a fast file-processing experience that respects user privacy above all. For feedback, bug reports, or feature requests, please message us on Telegram:",
   },
 } as const;
 
@@ -234,7 +235,7 @@ export default function AboutContent() {
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-              <Mail size={18} />
+              <Send size={18} />
             </span>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               {T.contactTitle[locale]}
@@ -246,13 +247,7 @@ export default function AboutContent() {
           </p>
 
           <div className="mt-4">
-            <a
-              href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
-            >
-              <Mail size={14} />
-              <span>leninh2004@gmail.com</span>
-            </a>
+            <TelegramLink />
           </div>
         </section>
       </div>

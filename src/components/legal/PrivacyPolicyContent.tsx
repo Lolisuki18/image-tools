@@ -1,9 +1,10 @@
 "use client";
 
-import { Lock, EyeOff, Cookie, AlertCircle, Mail } from "lucide-react";
+import { Lock, EyeOff, Cookie, AlertCircle, Send } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import TelegramLink from "@/components/ui/TelegramLink";
 
-const LAST_UPDATED = "23/09/2026";
+const LAST_UPDATED = "22/12/2026";
 
 const T = {
   heroTitle: { vi: "Chính sách", en: "Privacy" },
@@ -31,17 +32,12 @@ const T = {
     en: "We do not require an account and do not collect any personal information (name, phone number, password...). Our hosting infrastructure may log standard access data (anonymized IP address, browser type) to prevent DDoS attacks and monitor server traffic — this is completely separate from, and unrelated to, the image files you process.",
   },
   s3Title: {
-    vi: "3. Cookie và quảng cáo của bên thứ ba",
-    en: "3. Cookies and third-party ads",
+    vi: "3. Cookie và lưu trữ trên thiết bị",
+    en: "3. Cookies and on-device storage",
   },
-  s3Para1: {
-    vi: "Trang web có thể hiển thị quảng cáo từ Google AdSense để duy trì chi phí máy chủ và tên miền. Google có thể sử dụng cookie để phân phát quảng cáo phù hợp với sở thích của bạn. Bạn hoàn toàn có thể tắt tính năng cá nhân hóa quảng cáo tại",
-    en: "This site may display ads from Google AdSense to cover server and domain costs. Google may use cookies to serve ads relevant to your interests. You can fully opt out of personalized ads at",
-  },
-  s3LinkLabel: { vi: "Cài đặt quảng cáo Google", en: "Google Ads Settings" },
-  s3Para2: {
-    vi: "Việc sử dụng cookie quảng cáo hoàn toàn độc lập và không có quyền truy cập vào nội dung file của bạn.",
-    en: "Ad cookies operate completely independently and have no access to the content of your files.",
+  s3Para: {
+    vi: "Trang web không hiển thị quảng cáo và không dùng cookie theo dõi. Các tùy chọn của bạn (giao diện sáng/tối, ngôn ngữ, công cụ yêu thích...) chỉ được lưu trong trình duyệt trên máy bạn; bạn có thể xóa bất cứ lúc nào bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt.",
+    en: "This site shows no ads and uses no tracking cookies. Your preferences (light/dark theme, language, favorite tools...) are stored only in the browser on your device; you can erase them at any time by clearing this site's data in your browser settings.",
   },
   s4Title: {
     vi: "4. Thay đổi chính sách & Quyền trẻ em",
@@ -116,7 +112,7 @@ export default function PrivacyPolicyContent() {
           </p>
         </section>
 
-        {/* 3. Cookie & Quảng cáo */}
+        {/* 3. Cookie & lưu trữ */}
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
@@ -127,21 +123,9 @@ export default function PrivacyPolicyContent() {
             </h2>
           </div>
 
-          <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            <p>
-              {T.s3Para1[locale]}{" "}
-              <a
-                href="https://adssettings.google.com/"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="font-semibold text-primary hover:underline dark:text-blue-400"
-              >
-                {T.s3LinkLabel[locale]}
-              </a>
-              .
-            </p>
-            <p>{T.s3Para2[locale]}</p>
-          </div>
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {T.s3Para[locale]}
+          </p>
         </section>
 
         {/* 4. Trẻ em & Thay đổi chính sách */}
@@ -164,7 +148,7 @@ export default function PrivacyPolicyContent() {
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
-              <Mail size={18} />
+              <Send size={18} />
             </span>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               {T.s5Title[locale]}
@@ -176,13 +160,7 @@ export default function PrivacyPolicyContent() {
           </p>
 
           <div className="mt-4">
-            <a
-              href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
-            >
-              <Mail size={14} />
-              <span>leninh2004@gmail.com</span>
-            </a>
+            <TelegramLink />
           </div>
         </section>
       </div>

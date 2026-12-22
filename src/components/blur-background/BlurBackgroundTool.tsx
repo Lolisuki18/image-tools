@@ -25,7 +25,7 @@ import { FORMAT_EXTENSION } from "@/lib/imageConversion";
 import { resolveImageFormat } from "@/lib/imageCanvas";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const ACCEPTED_LABEL = "JPG, PNG, WebP";
+const ACCEPTED_LABEL = "JPG, PNG, WebP, HEIC";
 
 function rangeProgressStyle(value: number, min: number, max: number): CSSProperties {
   const percent = ((value - min) / (max - min)) * 100;

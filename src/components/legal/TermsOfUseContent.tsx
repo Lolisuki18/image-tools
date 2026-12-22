@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  Scale,
-  ShieldCheck,
-  AlertTriangle,
-  Copyright,
-  RefreshCw,
-  Mail,
-} from "lucide-react";
+import { Scale, ShieldCheck, AlertTriangle, Copyright, RefreshCw } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import TelegramLink from "@/components/ui/TelegramLink";
 
-const LAST_UPDATED = "27/09/2026";
+const LAST_UPDATED = "22/12/2026";
 
 const T = {
   heroTitle: { vi: "Điều khoản", en: "Terms" },
@@ -81,8 +75,8 @@ const T = {
     en: "5. Changes to these terms & Contact",
   },
   s5Para: {
-    vi: "Chúng tôi có thể cập nhật các điều khoản này theo định kỳ nhằm phản ánh những thay đổi trong công nghệ và quy định pháp lý. Mọi thắc mắc về điều khoản dịch vụ, xin vui lòng gửi thư về:",
-    en: "We may update these terms periodically to reflect changes in technology and legal requirements. For any questions about these terms, please email:",
+    vi: "Chúng tôi có thể cập nhật các điều khoản này theo định kỳ nhằm phản ánh những thay đổi trong công nghệ và quy định pháp lý. Mọi thắc mắc về điều khoản dịch vụ, xin vui lòng nhắn qua Telegram:",
+    en: "We may update these terms periodically to reflect changes in technology and legal requirements. For any questions about these terms, please message us on Telegram:",
   },
 } as const;
 
@@ -197,13 +191,7 @@ export default function TermsOfUseContent() {
           </p>
 
           <div className="mt-4">
-            <a
-              href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
-            >
-              <Mail size={14} />
-              <span>leninh2004@gmail.com</span>
-            </a>
+            <TelegramLink />
           </div>
         </section>
       </div>

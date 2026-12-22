@@ -19,7 +19,7 @@ import { useLocale } from "@/hooks/useLocale";
 import BgRemoveResultCard from "./BgRemoveResultCard";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const ACCEPTED_LABEL = "JPG, PNG, WebP";
+const ACCEPTED_LABEL = "JPG, PNG, WebP, HEIC";
 
 const T = {
   loadingModel: {

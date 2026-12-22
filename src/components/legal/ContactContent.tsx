@@ -1,7 +1,8 @@
 "use client";
 
-import { Mail, MessageSquare, Bug, Lightbulb, Clock, CheckCircle2 } from "lucide-react";
+import { Send, MessageSquare, Bug, Lightbulb, Clock, CheckCircle2 } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import TelegramLink from "@/components/ui/TelegramLink";
 
 const T = {
   heroTitle: { vi: "Liên hệ &", en: "Contact &" },
@@ -10,15 +11,15 @@ const T = {
     vi: "Chúng tôi luôn sẵn sàng lắng nghe ý kiến đóng góp, phản hồi về lỗi phát sinh hoặc những ý tưởng cải tiến công cụ để phục vụ cộng đồng tốt hơn.",
     en: "We're always happy to hear your feedback, bug reports, or ideas for improving our tools to better serve the community.",
   },
-  emailCardTitle: { vi: "Email hỗ trợ chính", en: "Primary Support Email" },
-  emailCardDesc: {
-    vi: "Mọi yêu cầu hỗ trợ kỹ thuật, hợp tác hoặc câu hỏi về bản quyền xin vui lòng gửi thư tới:",
-    en: "For technical support, partnership inquiries, or copyright questions, please email:",
+  telegramCardTitle: { vi: "Nhắn tin qua Telegram", en: "Message us on Telegram" },
+  telegramCardDesc: {
+    vi: "Mọi yêu cầu hỗ trợ kỹ thuật, hợp tác hoặc câu hỏi về bản quyền xin vui lòng nhắn tới:",
+    en: "For technical support, partnership inquiries, or copyright questions, please message:",
   },
   responseTimeTitle: { vi: "Thời gian phản hồi", en: "Response Time" },
   responseTimeDesc: {
-    vi: "Chúng tôi thường kiểm tra hòm thư hàng ngày và phản hồi sớm nhất trong vòng 24–48 giờ làm việc.",
-    en: "We check our inbox daily and typically respond within 24–48 business hours.",
+    vi: "Chúng tôi thường kiểm tra tin nhắn hàng ngày và phản hồi sớm nhất trong vòng 24–48 giờ làm việc.",
+    en: "We check our messages daily and typically respond within 24–48 business hours.",
   },
   freeSupport: { vi: "Hỗ trợ miễn phí 100%", en: "100% Free Support" },
   whenTitle: {
@@ -61,24 +62,19 @@ export default function ContactContent() {
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {/* Email Card */}
+        {/* Telegram */}
         <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
-            <Mail size={20} />
+            <Send size={20} />
           </div>
           <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
-            {T.emailCardTitle[locale]}
+            {T.telegramCardTitle[locale]}
           </h2>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {T.emailCardDesc[locale]}
+            {T.telegramCardDesc[locale]}
           </p>
           <div className="mt-4">
-            <a
-              href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
-            >
-              <span>leninh2004@gmail.com</span>
-            </a>
+            <TelegramLink />
           </div>
         </div>
 
