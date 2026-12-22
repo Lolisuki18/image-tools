@@ -14,8 +14,8 @@ import ToolPageShell, { type ToolPageCopy } from "@/components/tools/ToolPageShe
 const stepsVi = [
   {
     icon: Upload,
-    title: "Tải 1 ảnh lên",
-    description: "Chọn ảnh nguồn duy nhất — quy trình chạy trên 1 ảnh tại 1 thời điểm.",
+    title: "Tải ảnh lên",
+    description: "Chọn một hoặc nhiều ảnh — cùng một quy trình áp dụng cho tất cả.",
   },
   {
     icon: MousePointerClick,
@@ -33,9 +33,8 @@ const stepsVi = [
 const stepsEn = [
   {
     icon: Upload,
-    title: "Upload 1 image",
-    description:
-      "Choose a single source image — the pipeline runs on one image at a time.",
+    title: "Upload images",
+    description: "Pick one or more images — the same pipeline runs on all of them.",
   },
   {
     icon: MousePointerClick,
@@ -106,7 +105,7 @@ const faqsVi = [
   {
     question: "Có thể xử lý nhiều ảnh cùng lúc qua quy trình không?",
     answer:
-      "Phiên bản hiện tại chỉ hỗ trợ 1 ảnh nguồn cho mỗi lần chạy quy trình — đây là giới hạn có chủ đích của bản MVP để giữ giao diện đơn giản.",
+      "Có. Chọn nhiều ảnh cùng lúc, quy trình chạy lần lượt từng ảnh và gói kết quả vào một file .zip. Quy trình bạn dựng cũng được nhớ trên máy này cho lần sau.",
   },
   {
     question:
@@ -135,7 +134,7 @@ const faqsEn = [
   {
     question: "Can it process multiple images at once?",
     answer:
-      "The current version only supports one source image per pipeline run — this is an intentional MVP limitation to keep the interface simple.",
+      "Yes. Pick several images at once; the pipeline runs on each one and packs the results into a .zip file. Your pipeline is also remembered on this device for next time.",
   },
   {
     question:
