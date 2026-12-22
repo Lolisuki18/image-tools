@@ -20,25 +20,25 @@ describe("generateVietQRString", () => {
     expect(generateVietQRString({ bankBin: "970436", accountNumber: "  " })).toBe("");
   });
 
-  it("QR tĩnh (không số tiền) dùng phương thức khởi tạo 12 và không có tag 54", () => {
+  it("QR tĩnh (không số tiền) dùng phương thức khởi tạo 11 và không có tag 54", () => {
     const qr = generateVietQRString(base);
-    expect(qr.startsWith("000201010212")).toBe(true);
+    expect(qr.startsWith("000201010211")).toBe(true);
     // Không có tag 54: tag 53 (tiền tệ) đi liền ngay tag 58 (quốc gia).
     expect(qr).toContain("53037045802VN");
   });
 
-  it("QR động (có số tiền) dùng phương thức 11 và ghi số tiền sạch", () => {
+  it("QR động (có số tiền) dùng phương thức 12 và ghi số tiền sạch", () => {
     const qr = generateVietQRString({ ...base, amount: "1.500.000 đ" });
-    expect(qr.startsWith("000201010211")).toBe(true);
+    expect(qr.startsWith("000201010212")).toBe(true);
     expect(qr).toContain("54071500000");
   });
 
   it("số tiền bằng 0 hoặc không phải số được coi là QR tĩnh", () => {
     expect(
-      generateVietQRString({ ...base, amount: "0" }).startsWith("000201010212")
+      generateVietQRString({ ...base, amount: "0" }).startsWith("000201010211")
     ).toBe(true);
     expect(
-      generateVietQRString({ ...base, amount: "abc" }).startsWith("000201010212")
+      generateVietQRString({ ...base, amount: "abc" }).startsWith("000201010211")
     ).toBe(true);
   });
 

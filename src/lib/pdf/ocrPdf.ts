@@ -1,5 +1,7 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import type { Locale } from "@/hooks/useLocale";
+import { embedNotoSans } from "./font";
+import { getVisualPage } from "./visualPage";
 
 export type OcrPdfWord = { text: string; x0: number; y0: number; x1: number; y1: number };
 
@@ -7,15 +9,13 @@ export type PageOcrResult = { pageIndex: number; scale: number; words: OcrPdfWor
 
 const OCR_RASTER_MAX_DIMENSION = 1800;
 
-const FONT_URL = "/fonts/NotoSans-Regular.ttf";
-
 export async function rasterPdfPageForOcr(
   page: PDFPageProxy,
   maxDimension: number = OCR_RASTER_MAX_DIMENSION
 ): Promise<{ canvas: HTMLCanvasElement; scale: number }> {
-  const unscaledViewport = page.getViewport({ scale: 1, rotation: 0 });
+  const unscaledViewport = page.getViewport({ scale: 1 });
   const scale = maxDimension / Math.max(unscaledViewport.width, unscaledViewport.height);
-  const viewport = page.getViewport({ scale, rotation: 0 });
+  const viewport = page.getViewport({ scale });
 
   const canvas = new OffscreenCanvas(viewport.width, viewport.height);
   const renderTask = page.render({
@@ -33,30 +33,15 @@ export async function buildSearchablePdf(
   pagesWords: PageOcrResult[],
   locale: Locale = "vi"
 ): Promise<Blob> {
-  const [{ PDFDocument }, fontkitModule, fontBytes] = await Promise.all([
-    import("pdf-lib"),
-    import("@pdf-lib/fontkit"),
-    fetch(`${window.location.origin}${FONT_URL}`).then((res) => {
-      if (!res.ok) {
-        throw new Error(
-          locale === "en"
-            ? "Couldn't load the font needed to embed the text layer"
-            : "Không thể tải font cần thiết để nhúng lớp văn bản"
-        );
-      }
-      return res.arrayBuffer();
-    }),
-  ]);
-
+  const { PDFDocument, degrees } = await import("pdf-lib");
   const doc = await PDFDocument.load(fileBytes);
-  doc.registerFontkit(fontkitModule.default);
-  const font = await doc.embedFont(fontBytes, { subset: true });
+  const font = await embedNotoSans(doc, locale);
   const pages = doc.getPages();
 
   for (const { pageIndex, scale, words } of pagesWords) {
     const page = pages[pageIndex];
     if (!page) continue;
-    const { height } = page.getSize();
+    const { height, rotation, toPdf } = getVisualPage(page);
 
     for (const word of words) {
       const text = word.text.trim();
@@ -70,7 +55,13 @@ export async function buildSearchablePdf(
       const y = height - word.y1 / scale; // PDF gốc dưới-trái, bbox tesseract gốc trên-trái
 
       try {
-        page.drawText(text, { x, y, size: fontSize, font, opacity: 0 });
+        page.drawText(text, {
+          ...toPdf(x, y),
+          size: fontSize,
+          font,
+          opacity: 0,
+          rotate: degrees(rotation),
+        });
       } catch {}
     }
   }

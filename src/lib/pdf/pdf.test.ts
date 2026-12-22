@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import { readFile } from "node:fs/promises";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { degrees, PDFDocument, StandardFonts } from "pdf-lib";
 import { mergePdfPages } from "./merge";
 import { addPageNumbers } from "./pageNumbers";
 import { signPdfPages } from "./signPdf";
+import { getVisualPage } from "./visualPage";
+import { compositeWatermarkToPdf } from "./watermarkPdf";
 import { extractPdfPages, splitPdfIntoSinglePages } from "./split";
 
 // PNG 1x1 trong suốt, dùng làm "chữ ký" mẫu.
@@ -69,6 +72,87 @@ describe("mergePdfPages", () => {
   });
 });
 
+describe("mergePdfPages: tài nguyên dùng chung", () => {
+  it("không nhân bản font/ảnh dùng chung và xoay riêng được trang lặp lại", async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    // Tệp đính vào từng trang giả làm ảnh lớn dùng chung.
+    const shared = doc.context.register(doc.context.stream(new Uint8Array(50_000)));
+    for (let i = 0; i < 10; i++) {
+      const page = doc.addPage([200, 300]);
+      page.drawText("x", { font });
+      page.node.set(doc.context.obj("Shared") as never, shared);
+    }
+    const source = await doc.save();
+    const pages = Array.from({ length: 10 }, (_, i) => ({
+      sourceId: "a",
+      sourcePageIndex: i,
+      rotation: 0,
+    }));
+    const blob = await mergePdfPages(
+      [{ sourceId: "a", fileBytes: new Uint8Array(source).buffer }],
+      [...pages, { ...pages[0], rotation: 90 }]
+    );
+    expect(blob.size).toBeLessThan(source.byteLength * 1.5);
+    const out = await load(blob);
+    expect(out.getPage(0).getRotation().angle).toBe(0);
+    expect(out.getPage(10).getRotation().angle).toBe(90);
+  });
+});
+
+describe("getVisualPage", () => {
+  // Trang 200x300 đặt CropBox lệch gốc (10, 20) cỡ 100x200; góc dưới-trái mà người dùng nhìn thấy
+  // ứng với các góc khác nhau của trang gốc tuỳ góc xoay.
+  it.each([
+    [0, 100, 200, { x: 10, y: 20 }],
+    [90, 200, 100, { x: 110, y: 20 }],
+    [180, 100, 200, { x: 110, y: 220 }],
+    [270, 200, 100, { x: 10, y: 220 }],
+    [-90, 200, 100, { x: 10, y: 220 }],
+  ])("xoay %i độ", async (angle, width, height, origin) => {
+    const page = (await PDFDocument.create()).addPage([200, 300]);
+    page.setCropBox(10, 20, 100, 200);
+    page.setRotation(degrees(angle));
+    const visual = getVisualPage(page);
+    expect([visual.width, visual.height]).toEqual([width, height]);
+    expect(visual.toPdf(0, 0)).toEqual(origin);
+  });
+});
+
+describe("compositeWatermarkToPdf", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("đóng dấu được chữ tiếng Việt có dấu", async () => {
+    const font = await readFile("public/fonts/NotoSans-Regular.ttf");
+    vi.stubGlobal("window", { location: { origin: "http://localhost" } });
+    const fetchFont = vi.fn(async () => new Response(new Uint8Array(font)));
+    vi.stubGlobal("fetch", fetchFont);
+    const config = {
+      mode: "text",
+      position: "center",
+      opacity: 50,
+      color: "#ff0000",
+      fontSizePercent: 5,
+    } as const;
+
+    const plain = await compositeWatermarkToPdf(
+      await makePdf(1),
+      { ...config, text: "DRAFT" },
+      null
+    );
+    expect((await load(plain)).getPageCount()).toBe(1);
+    expect(fetchFont).not.toHaveBeenCalled();
+
+    const vietnamese = await compositeWatermarkToPdf(
+      await makePdf(1),
+      { ...config, text: "BẢN NHÁP — Bảo mật" },
+      null
+    );
+    expect((await load(vietnamese)).getPageCount()).toBe(1);
+    expect(fetchFont).toHaveBeenCalledOnce();
+  });
+});
+
 describe("addPageNumbers", () => {
   it("giữ nguyên số trang và kích thước", async () => {
     const blob = await addPageNumbers(await makePdf(3), {
@@ -127,6 +211,22 @@ describe("signPdfPages", () => {
 });
 
 describe("cropPdfPages", () => {
+  it("trang xoay 90 độ: cắt đúng vùng người dùng nhìn thấy", async () => {
+    const { cropPdfPages } = await import("./crop");
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 400]).setRotation(degrees(90));
+    // Nửa trái của trang đang nằm ngang (400x200) = nửa dưới của trang gốc.
+    const out = await load(
+      await cropPdfPages(new Uint8Array(await doc.save()).buffer, {
+        xFrac: 0,
+        yFracFromTop: 0,
+        widthFrac: 0.5,
+        heightFrac: 1,
+      })
+    );
+    expect(out.getPage(0).getCropBox()).toEqual({ x: 0, y: 0, width: 200, height: 200 });
+  });
+
   it("đặt CropBox theo tỉ lệ, gốc toạ độ tính từ phía trên", async () => {
     const { cropPdfPages } = await import("./crop");
     const out = await load(

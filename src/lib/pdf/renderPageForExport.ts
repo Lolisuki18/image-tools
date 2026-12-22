@@ -18,9 +18,9 @@ export async function renderPageForExport(
   maxDimension: number = EXPORT_MAX_DIMENSION
 ): Promise<Blob> {
   const page = await doc.getPage(pageNumber);
-  const unscaledViewport = page.getViewport({ scale: 1, rotation: 0 });
+  const unscaledViewport = page.getViewport({ scale: 1 });
   const scale = maxDimension / Math.max(unscaledViewport.width, unscaledViewport.height);
-  const viewport = page.getViewport({ scale, rotation: 0 });
+  const viewport = page.getViewport({ scale });
 
   const canvas = new OffscreenCanvas(viewport.width, viewport.height);
 

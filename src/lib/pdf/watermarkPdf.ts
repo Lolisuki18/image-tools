@@ -1,5 +1,7 @@
 import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
+import { embedNotoSans } from "./font";
+import { getVisualPage } from "./visualPage";
 
 export type WatermarkPdfConfig =
   | {
@@ -29,17 +31,22 @@ export async function compositeWatermarkToPdf(
   logo: { bytes: ArrayBuffer; mimeType: string } | null,
   locale: Locale = "vi"
 ): Promise<Blob> {
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts, degrees, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.load(fileBytes);
   const opacityFrac = config.opacity / 100;
   const [row, col] = splitPosition(config.position);
 
   if (config.mode === "text") {
-    const font = await doc.embedFont(StandardFonts.HelveticaBold);
+    let font = await doc.embedFont(StandardFonts.HelveticaBold);
+    try {
+      font.encodeText(config.text);
+    } catch {
+      font = await embedNotoSans(doc, locale);
+    }
     const { r, g, b } = hexToRgbFraction(config.color);
 
     for (const page of doc.getPages()) {
-      const { width, height } = page.getSize();
+      const { width, height, rotation, toPdf } = getVisualPage(page);
       const fontSize = (config.fontSizePercent / 100) * height;
       const textWidth = font.widthOfTextAtSize(config.text, fontSize);
       const marginX = width * MARGIN_FRAC;
@@ -57,8 +64,8 @@ export async function compositeWatermarkToPdf(
             ? height - marginY - fontSize
             : (height - fontSize) / 2;
       page.drawText(config.text, {
-        x,
-        y,
+        ...toPdf(x, y),
+        rotate: degrees(rotation),
         size: fontSize,
         font,
         color: rgb(r, g, b),
@@ -84,7 +91,7 @@ export async function compositeWatermarkToPdf(
         : await doc.embedJpg(logo.bytes);
 
     for (const page of doc.getPages()) {
-      const { width, height } = page.getSize();
+      const { width, height, rotation, toPdf } = getVisualPage(page);
       const drawWidth = (config.scalePercent / 100) * width;
       const scale = drawWidth / embeddedImage.width;
       const drawHeight = embeddedImage.height * scale;
@@ -103,8 +110,8 @@ export async function compositeWatermarkToPdf(
             ? height - marginY - drawHeight
             : (height - drawHeight) / 2;
       page.drawImage(embeddedImage, {
-        x,
-        y,
+        ...toPdf(x, y),
+        rotate: degrees(rotation),
         width: drawWidth,
         height: drawHeight,
         opacity: opacityFrac,

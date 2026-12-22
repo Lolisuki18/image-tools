@@ -53,8 +53,8 @@ export function generateVietQRString(data: VietQRData): string {
   // Tag 00: Phiên bản định dạng ("01")
   let payload = buildTLV("00", "01");
 
-  // Tag 01: Phương thức khởi tạo ("11" = động nếu có số tiền, "12" = tĩnh)
-  payload += buildTLV("01", hasAmount ? "11" : "12");
+  // Tag 01: Phương thức khởi tạo theo EMVCo ("12" = động nếu có số tiền, "11" = tĩnh)
+  payload += buildTLV("01", hasAmount ? "12" : "11");
 
   // Tag 38: Thông tin Napas
   payload += tag38;

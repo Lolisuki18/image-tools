@@ -1,5 +1,6 @@
 import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
+import { getVisualPage } from "./visualPage";
 
 export type SignPdfConfig = {
   position: GridPosition;
@@ -23,7 +24,7 @@ export async function signPdfPages(
     );
   }
 
-  const { PDFDocument } = await import("pdf-lib");
+  const { PDFDocument, degrees } = await import("pdf-lib");
   const doc = await PDFDocument.load(fileBytes);
   const pages = doc.getPages();
 
@@ -51,7 +52,7 @@ export async function signPdfPages(
       );
     }
 
-    const { width, height } = page.getSize();
+    const { width, height, rotation, toPdf } = getVisualPage(page);
     const drawWidth = (config.scalePercent / 100) * width;
     const scale = drawWidth / embedded.width;
     const drawHeight = embedded.height * scale;
@@ -70,7 +71,12 @@ export async function signPdfPages(
           ? height - marginY - drawHeight
           : (height - drawHeight) / 2;
 
-    page.drawImage(embedded, { x, y, width: drawWidth, height: drawHeight });
+    page.drawImage(embedded, {
+      ...toPdf(x, y),
+      width: drawWidth,
+      height: drawHeight,
+      rotate: degrees(rotation),
+    });
   }
 
   const bytes = await doc.save();
