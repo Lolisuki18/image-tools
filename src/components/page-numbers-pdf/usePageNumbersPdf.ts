@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
@@ -14,7 +15,7 @@ export function usePageNumbersPdf() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileBytes, setFileBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [config, setConfig] = useState<PageNumberConfig>({
+  const [config, setConfig] = useCarriedState<PageNumberConfig>("page-numbers.config", {
     position: "bottom-center",
     startAt: 1,
     format: "number",

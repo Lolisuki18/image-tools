@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useState } from "react";
 import { Copy, Check, Loader2, ScanText, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
@@ -26,7 +27,7 @@ export default function OcrTool() {
   const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [lang, setLang] = useState<OcrLang>("vie");
+  const [lang, setLang] = useCarriedState<OcrLang>("ocr.lang", "vie");
   const { status, progress, progressLabel, resultText, errorMessage, recognize, reset } =
     useOcr();
   const { copiedValue, copy } = useCopyToClipboard();

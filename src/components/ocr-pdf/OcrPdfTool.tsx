@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCarriedState } from "@/lib/carriedState";
 import { FileSearch, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
@@ -35,7 +35,7 @@ export default function OcrPdfTool() {
     clearAll,
     runOcrAndDownload,
   } = useOcrPdf();
-  const [lang, setLang] = useState<OcrLang>("vie");
+  const [lang, setLang] = useCarriedState<OcrLang>("ocr-pdf.lang", "vie");
 
   const isBusy = status === "processing" || status === "loading";
 

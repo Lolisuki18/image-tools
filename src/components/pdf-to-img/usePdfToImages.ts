@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { createId } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
@@ -28,7 +29,10 @@ export function usePdfToImages() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [pages, setPages] = useState<PdfToImagePageItem[]>([]);
   const [rejectionError, setRejectionError] = useState<string | null>(null);
-  const [exportFormat, setExportFormat] = useState<PdfExportFormat>("jpeg");
+  const [exportFormat, setExportFormat] = useCarriedState<PdfExportFormat>(
+    "pdf-to-img.exportFormat",
+    "jpeg"
+  );
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
   const [exportProgress, setExportProgress] = useState<{
