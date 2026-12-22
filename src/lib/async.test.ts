@@ -1,10 +1,34 @@
 import { describe, expect, it, vi } from "vitest";
-import { createId, runWithConcurrency, withExtension, withTimeout } from "./async";
+import {
+  assertWebP,
+  createId,
+  fileNameForBlob,
+  runWithConcurrency,
+  withExtension,
+  withTimeout,
+} from "./async";
 
 describe("createId", () => {
   it("sinh id khác nhau mỗi lần gọi", () => {
     const ids = new Set(Array.from({ length: 200 }, () => createId()));
     expect(ids.size).toBe(200);
+  });
+});
+
+describe("Safari trả PNG khi được yêu cầu WebP", () => {
+  const png = new Blob([], { type: "image/png" });
+  const webp = new Blob([], { type: "image/webp" });
+
+  it("sửa đuôi .webp theo nội dung thật, giữ nguyên tên khác", () => {
+    expect(fileNameForBlob("a.webp", png)).toBe("a.png");
+    expect(fileNameForBlob("a.webp", webp)).toBe("a.webp");
+    expect(fileNameForBlob("a.jpg", png)).toBe("a.jpg");
+  });
+
+  it("báo lỗi khi người dùng chọn rõ WebP", () => {
+    expect(() => assertWebP(true, png, "en")).toThrow("can't create WebP");
+    expect(() => assertWebP(true, webp, "en")).not.toThrow();
+    expect(() => assertWebP(false, png, "en")).not.toThrow();
   });
 });
 

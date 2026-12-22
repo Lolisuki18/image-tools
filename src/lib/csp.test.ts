@@ -15,10 +15,9 @@ describe("buildCsp", () => {
     expect(csp).toMatch(/script-src [^;]*'wasm-unsafe-eval'/);
   });
 
-  it("chỉ thêm unsafe-eval và websocket khi dev", () => {
-    expect(buildCsp({ isDev: false })).not.toContain("'unsafe-eval'");
+  it("cho phép eval (xoá nền cần) nhưng chỉ thêm websocket khi dev", () => {
+    expect(buildCsp({ isDev: false })).toMatch(/script-src [^;]*'unsafe-eval'/);
     expect(buildCsp({ isDev: false })).not.toContain("ws:");
-    expect(buildCsp({ isDev: true })).toContain("'unsafe-eval'");
     expect(buildCsp({ isDev: true })).toContain("ws:");
   });
 

@@ -1,5 +1,7 @@
 // Helper dùng chung cho các hook xử lý file hàng loạt (trước đây được chép lại ở nhiều nơi).
 
+import type { Locale } from "@/lib/localePath";
+
 export function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -8,6 +10,23 @@ export function withExtension(name: string, ext: string) {
   const dotIndex = name.lastIndexOf(".");
   const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
   return `${base}.${ext}`;
+}
+
+/** Safari không mã hoá được WebP từ canvas mà lặng lẽ trả về PNG → sửa đuôi cho đúng nội dung. */
+export function fileNameForBlob(name: string, blob: Blob) {
+  return blob.type === "image/png" && /\.webp$/i.test(name)
+    ? withExtension(name, "png")
+    : name;
+}
+
+/** Người dùng chọn rõ WebP mà trình duyệt không tạo được thì báo lỗi, thay vì đưa file PNG. */
+export function assertWebP(requested: boolean, blob: Blob, locale: Locale) {
+  if (!requested || blob.type === "image/webp") return;
+  throw new Error(
+    locale === "en"
+      ? "This browser can't create WebP images. Please choose another format."
+      : "Trình duyệt này không tạo được ảnh WebP. Vui lòng chọn định dạng khác."
+  );
 }
 
 export function withTimeout<T>(
