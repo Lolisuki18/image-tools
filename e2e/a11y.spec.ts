@@ -14,6 +14,8 @@ const PAGES = [
   "/remove-blank-pdf-pages",
   "/extract-pdf-images",
   "/compress-pdf",
+  "/edit-pdf",
+  "/protect-pdf",
 ];
 
 for (const path of PAGES) {

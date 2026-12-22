@@ -2,7 +2,7 @@
 
 Bộ công cụ xử lý ảnh và PDF miễn phí chạy **hoàn toàn trên trình duyệt** — file của người dùng không được upload lên máy chủ. Xây dựng bằng Next.js (App Router), React 19 và Tailwind CSS 4.
 
-Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén PDF, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
+Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén / điền / đặt mật khẩu PDF, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
 
 ## Bắt đầu
 
@@ -70,4 +70,5 @@ Ghi chú:
 - **Nén PDF** có hai chế độ. _Giữ chữ_ (mặc định, [`src/lib/pdf/compressKeepText.ts`](src/lib/pdf/compressKeepText.ts)) chỉ nén lại ảnh JPEG nhúng nên chữ/liên kết còn nguyên, và trả về bản gốc nếu không nhỏ hơn. _Chuyển thành ảnh_ ([`src/lib/pdf/compress.ts`](src/lib/pdf/compress.ts)) vẽ từng trang thành JPEG rồi dựng lại PDF — chữ trở thành ảnh, và với PDF chủ yếu là chữ kết quả có thể lớn hơn (UI có cảnh báo).
 - **Upscale AI chia ô:** [`src/lib/upscaleTiles.ts`](src/lib/upscaleTiles.ts) chia ảnh (cạnh dài tối đa 1024px) thành ô 256px có viền chồng lấn 16px, chạy model từng ô rồi ghép vào canvas đầu ra — giảm đỉnh bộ nhớ và có thanh tiến độ.
 - **Trang tool mới** dùng khung [`ToolPageShell`](src/components/tools/ToolPageShell.tsx): chỉ cần khai báo nội dung song song vi/en và truyền component tool vào.
+- **Mật khẩu PDF** ([`src/lib/pdf/password.ts`](src/lib/pdf/password.ts)) dùng `@cantoo/pdf-lib` vì `pdf-lib` gốc không mã hóa được; thư viện này chỉ nạp ở công cụ đó.
 - **`onnxruntime-web` ghim ở 1.21.x** vì `@imgly/background-removal` khai báo peer dependency đúng phiên bản này; chỉ nâng khi thư viện đó nâng theo.
