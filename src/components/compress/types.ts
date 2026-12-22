@@ -1,5 +1,12 @@
 export type CompressStatus = "pending" | "processing" | "done" | "error";
 
+export type CompressSettings = {
+  quality: number;
+  convertToWebP: boolean;
+  /** Dung lượng tối đa (KB); null là nén theo `quality`. */
+  targetKB: number | null;
+};
+
 export type CompressImageItem = {
   id: string;
   file: File;

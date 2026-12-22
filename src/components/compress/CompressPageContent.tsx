@@ -114,7 +114,7 @@ const faqsVi = [
   {
     question: "Nên chọn mức chất lượng bao nhiêu là hợp lý?",
     answer:
-      "Mức 60–80% thường cho kết quả cân bằng giữa dung lượng và chất lượng hình ảnh. Nếu cần dung lượng nhỏ nhất có thể, hãy thử mức dưới 50%.",
+      "Nếu nơi nhận giới hạn dung lượng, hãy chọn “Theo dung lượng” và nhập số KB cho phép. Còn lại, mức 60–80% thường cho kết quả cân bằng giữa dung lượng và chất lượng hình ảnh. Nếu cần dung lượng nhỏ nhất có thể, hãy thử mức dưới 50%.",
   },
   {
     question: "Vì sao ảnh PNG giảm dung lượng ít hơn ảnh JPG?",
@@ -132,7 +132,7 @@ const faqsEn = [
   {
     question: "What quality level should I choose?",
     answer:
-      "60–80% usually gives a good balance between file size and image quality. If you need the smallest possible size, try below 50%.",
+      "If there's a size limit, choose “By file size” and enter the allowed KB. Otherwise, 60–80% usually gives a good balance between file size and image quality. If you need the smallest possible size, try below 50%.",
   },
   {
     question: "Why does PNG lose less size than JPG?",

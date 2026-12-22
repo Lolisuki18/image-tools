@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Trash2, TrendingDown } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
@@ -24,6 +24,11 @@ export default function CompressionTool() {
   const locale = useLocale();
   const [quality, setQuality] = useState(70);
   const [convertToWebP, setConvertToWebP] = useState(false);
+  const [targetKB, setTargetKB] = useState<number | null>(null);
+  const settings = useMemo(
+    () => ({ quality, convertToWebP, targetKB }),
+    [quality, convertToWebP, targetKB]
+  );
   const {
     items,
     stats,
@@ -35,13 +40,13 @@ export default function CompressionTool() {
   } = useImageCompressor();
 
   const { suggestion, handleFilesSelected, accept, dismiss } = useSmartSuggestion(
-    (files) => addFiles(files, quality, convertToWebP)
+    (files) => addFiles(files, settings)
   );
 
   useEffect(() => {
     const handoff = consumePendingHandoff("compress-image");
     if (!handoff) return;
-    addFiles(handoff.files, quality, convertToWebP);
+    addFiles(handoff.files, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -52,10 +57,10 @@ export default function CompressionTool() {
       return;
     }
     const timer = setTimeout(() => {
-      recompressAll(quality, convertToWebP);
+      recompressAll(settings);
     }, RECOMPRESS_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [quality, convertToWebP, recompressAll]);
+  }, [settings, recompressAll]);
 
   const doneCount = stats.done;
   const canDownloadZip = doneCount >= 2;
@@ -103,6 +108,8 @@ export default function CompressionTool() {
             onQualityChange={setQuality}
             convertToWebP={convertToWebP}
             onConvertToWebPChange={setConvertToWebP}
+            targetKB={targetKB}
+            onTargetKBChange={setTargetKB}
             disabled={stats.processing}
           />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, TriangleAlert, ImageOff, Download, RefreshCw } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
@@ -16,6 +16,8 @@ import { useBackgroundRemover } from "./useBackgroundRemover";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
 import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import { useLocale } from "@/hooks/useLocale";
+import { replaceBackground } from "@/lib/imageReplaceBackground";
+import BackgroundPicker, { type Background } from "./BackgroundPicker";
 import BgRemoveResultCard from "./BgRemoveResultCard";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -47,6 +49,11 @@ const T = {
     en: "(PNG lossless + alpha channel)",
   },
   downloadPng: { vi: "Tải về PNG", en: "Download PNG" },
+  downloadJpg: { vi: "Tải về JPG", en: "Download JPG" },
+  backgroundFailed: {
+    vi: "Không ghép được nền này, vui lòng thử nền khác.",
+    en: "Couldn't apply this background, please try another one.",
+  },
   tryAnother: { vi: "Thử ảnh khác", en: "Try another image" },
   processingLabel: { vi: "Ảnh đang xử lý:", en: "Processing image:" },
   originalAlt: { vi: "Preview ảnh gốc", en: "Original image preview" },
@@ -55,6 +62,38 @@ const T = {
 export default function BgRemoveTool() {
   const locale = useLocale();
   const { item, processFile, reset } = useBackgroundRemover();
+  const [background, setBackground] = useState<Background>(null);
+  const [filled, setFilled] = useState<{
+    cutout: Blob;
+    background: Background;
+    blob: Blob;
+    url: string;
+  } | null>(null);
+  const [failedBackground, setFailedBackground] = useState<Background>(null);
+  const cutout = item?.resultBlob;
+
+  useEffect(() => {
+    if (!cutout || background === null) return;
+    let cancelled = false;
+    replaceBackground(cutout, background).then(
+      (blob) => {
+        if (cancelled) return;
+        setFilled({ cutout, background, blob, url: URL.createObjectURL(blob) });
+      },
+      () => {
+        if (!cancelled) setFailedBackground(background);
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [cutout, background]);
+
+  useEffect(() => {
+    return () => {
+      if (filled) URL.revokeObjectURL(filled.url);
+    };
+  }, [filled]);
   const {
     containerRef: zoomContainerRef,
     contentRef: zoomContentRef,
@@ -176,11 +215,21 @@ export default function BgRemoveTool() {
             item.resultBlob &&
             item.resultSize !== undefined &&
             (() => {
-              const resultUrl = item.resultUrl;
-              const resultBlob = item.resultBlob;
-              const resultSize = item.resultSize;
+              const failed = background !== null && failedBackground === background;
+              const ready =
+                background !== null &&
+                filled?.cutout === cutout &&
+                filled?.background === background
+                  ? filled
+                  : null;
+              // Chỉ khoá nút tải khi nền mới đang ghép, tránh tải nhầm bản nền cũ.
+              const applying = background !== null && !ready && !failed;
+              const resultUrl = ready?.url ?? item.resultUrl;
+              const resultBlob = ready?.blob ?? item.resultBlob;
+              const resultSize = resultBlob.size;
               const outputFileName =
-                item.file.name.replace(/\.[^/.]+$/, "") + "_no-bg.png";
+                item.file.name.replace(/\.[^/.]+$/, "") +
+                (ready ? "_new-bg.jpg" : "_no-bg.png");
               const isPNGBigger = resultSize > item.originalSize;
               const sizeDiff = Math.abs(
                 Math.round(((resultSize - item.originalSize) / item.originalSize) * 100)
@@ -200,7 +249,13 @@ export default function BgRemoveTool() {
                           {isPNGBigger ? `+${sizeDiff}%` : `-${sizeDiff}%`}
                         </Badge>
                       </div>
-                      {isPNGBigger && (
+                      <BackgroundPicker value={background} onChange={setBackground} />
+                      {failed && (
+                        <p role="alert" className="text-xs text-red-600">
+                          {T.backgroundFailed[locale]}
+                        </p>
+                      )}
+                      {isPNGBigger && !ready && (
                         <p className="text-xs italic text-slate-400">
                           {T.losslessNote[locale]}
                         </p>
@@ -208,11 +263,12 @@ export default function BgRemoveTool() {
                       <div className="flex flex-col gap-2">
                         <button
                           type="button"
+                          disabled={applying}
                           onClick={() => saveBlob(resultBlob, outputFileName)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
                         >
                           <Download size={14} />
-                          {T.downloadPng[locale]}
+                          {ready ? T.downloadJpg[locale] : T.downloadPng[locale]}
                         </button>
                         <Button variant="ghost" size="sm" onClick={reset}>
                           <RefreshCw size={14} />
