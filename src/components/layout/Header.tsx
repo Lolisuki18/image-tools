@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown, Menu, X, Search, ShieldCheck, Flame } from "lucide-react";

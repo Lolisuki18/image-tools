@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { ShieldCheck, WifiOff, KeyRound } from "lucide-react";
 import DonateButton from "@/components/DonateButton";
 import { getPopularTools } from "@/lib/tools";
