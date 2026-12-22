@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
 import {
@@ -112,7 +113,10 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 export function useFaviconGenerator() {
   const locale = useLocale();
   const [file, setFile] = useState<File | null>(null);
-  const [options, setOptionsState] = useState<FaviconOptions>(DEFAULT_OPTIONS);
+  const [options, setOptionsState] = useCarriedState<FaviconOptions>(
+    "favicon.options",
+    DEFAULT_OPTIONS
+  );
   const [items, setItems] = useState<FaviconItem[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -201,7 +205,7 @@ export function useFaviconGenerator() {
         void render(drawableRef.current, next, ++runIdRef.current);
       }
     },
-    [options, render]
+    [options, render, setOptionsState]
   );
 
   const clearAll = useCallback(() => {

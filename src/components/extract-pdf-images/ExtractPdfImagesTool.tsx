@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import StickyActions from "@/components/ui/StickyActions";
 import JSZip from "jszip";
@@ -24,7 +25,7 @@ export default function ExtractPdfImagesTool() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [skipped, setSkipped] = useState(0);
-  const [hideSmall, setHideSmall] = useState(true);
+  const [hideSmall, setHideSmall] = useCarriedState("extract-images.hideSmall", true);
   const [status, setStatus] = useState<"idle" | "working" | "ready" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const itemsRef = useRef<Item[]>([]);

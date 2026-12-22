@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactCrop, {
   centerCrop,
@@ -31,9 +32,12 @@ export default function GridSplitterTool() {
     width: number;
     height: number;
   } | null>(null);
-  const [crop, setCrop] = useState<Crop>();
-  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
-  const [preset, setPreset] = useState<GridPresetId>("3x3");
+  const [crop, setCrop] = useCarriedState<Crop | undefined>("grid.crop", undefined);
+  const [completedCrop, setCompletedCrop] = useCarriedState<PixelCrop | undefined>(
+    "grid.completedCrop",
+    undefined
+  );
+  const [preset, setPreset] = useCarriedState<GridPresetId>("grid.preset", "3x3");
   const imgRef = useRef<HTMLImageElement>(null);
   const { exportState, exportErrorMessage, exportProgress, exportAndDownload } =
     useGridSplitter();
@@ -54,40 +58,44 @@ export default function GridSplitterTool() {
     setCrop(undefined);
     setCompletedCrop(undefined);
     setPreset("3x3");
-  }, []);
+  }, [setCompletedCrop, setCrop, setPreset]);
 
-  const handleRawFilesSelected = useCallback(
-    (files: File[]) => {
-      // Tool này chỉ xử lý 1 ảnh/lần.
-      const [selected] = files;
-      if (!selected) return;
-      reset();
-      setFile(selected);
-      setImgSrc(URL.createObjectURL(selected));
-    },
-    [reset]
-  );
+  const handleRawFilesSelected = useCallback((files: File[]) => {
+    // Tool này chỉ xử lý 1 ảnh/lần.
+    const [selected] = files;
+    if (!selected) return;
+    setFile(selected);
+    setImgSrc(URL.createObjectURL(selected));
+  }, []);
 
   const { suggestion, handleFilesSelected, accept, dismiss } =
     useSmartSuggestion(handleRawFilesSelected);
 
-  const seedCrop = useCallback((displayWidth: number, displayHeight: number) => {
-    const next = centerCrop(
-      makeAspectCrop({ unit: "%", width: 90 }, GRID_ASPECT, displayWidth, displayHeight),
-      displayWidth,
-      displayHeight
-    );
-    setCrop(next);
-    setCompletedCrop(convertToPixelCrop(next, displayWidth, displayHeight));
-  }, []);
+  const seedCrop = useCallback(
+    (displayWidth: number, displayHeight: number) => {
+      const next = centerCrop(
+        makeAspectCrop(
+          { unit: "%", width: 90 },
+          GRID_ASPECT,
+          displayWidth,
+          displayHeight
+        ),
+        displayWidth,
+        displayHeight
+      );
+      setCrop(next);
+      setCompletedCrop(convertToPixelCrop(next, displayWidth, displayHeight));
+    },
+    [setCompletedCrop, setCrop]
+  );
 
   const onImageLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       const img = e.currentTarget;
       setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
-      seedCrop(img.width, img.height);
+      if (!completedCrop) seedCrop(img.width, img.height);
     },
-    [seedCrop]
+    [completedCrop, seedCrop]
   );
 
   const handleSplit = useCallback(() => {

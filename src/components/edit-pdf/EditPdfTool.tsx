@@ -1,20 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   Download,
   GripVertical,
   Loader2,
+  Redo2,
   RotateCcw,
   Trash2,
   TriangleAlert,
   Type,
+  Undo2,
 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { useLocale } from "@/hooks/useLocale";
+import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { useUndoableState } from "@/hooks/useUndoableState";
+import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
+import PdfPageImage from "@/components/pdf-viewer/PdfPageImage";
+import PdfPageNav from "@/components/pdf-viewer/PdfPageNav";
+import { readCarried, useCarry } from "@/lib/carriedState";
 import { createId } from "@/lib/async";
 import { dragWithin } from "@/lib/dragWithin";
 import {
@@ -27,15 +33,9 @@ import {
   type TextItem,
 } from "@/lib/pdf/editPdf";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
-import {
-  loadPdfDocument,
-  renderPageThumbnail,
-  type LoadedPdfDocument,
-} from "@/lib/pdf/thumbnail";
 import { saveBlob } from "@/lib/saveBlob";
 
 const ACCEPTED_TYPES = ["application/pdf"];
-const RENDER_MAX_DIMENSION = 1600;
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 24, 32, 48];
 const MAX_FIELD_FONT_SIZE = 12;
 
@@ -55,9 +55,8 @@ const T = {
     hintText: "Bấm vào chỗ trống trên trang để gõ chữ; kéo tay cầm để di chuyển.",
     textLabel: "Nội dung ô chữ",
     move: "Di chuyển ô chữ (kéo hoặc phím mũi tên)",
-    page: "Trang",
-    prev: "Trang trước",
-    next: "Trang sau",
+    undo: "Hoàn tác",
+    redo: "Làm lại",
     save: "Tải PDF đã điền",
   },
   en: {
@@ -73,12 +72,14 @@ const T = {
     hintText: "Click an empty spot on the page to type; drag the handle to move.",
     textLabel: "Text box content",
     move: "Move text box (drag or arrow keys)",
-    page: "Page",
-    prev: "Previous page",
-    next: "Next page",
+    undo: "Undo",
+    redo: "Redo",
     save: "Download filled PDF",
   },
 } as const;
+
+type Edits = { texts: TextItem[]; values: Record<string, FormValue> };
+const NO_EDITS: Edits = { texts: [], values: {} };
 
 const clamp01 = (value: number) => Math.max(0, Math.min(0.99, value));
 
@@ -89,11 +90,32 @@ export default function EditPdfTool() {
   const [status, setStatus] = useState<"idle" | "loading" | "saving">("idle");
   const [error, setError] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
-  const [texts, setTexts] = useState<TextItem[]>([]);
-  const [values, setValues] = useState<Record<string, FormValue>>({});
+  const history = useUndoableState<Edits>(NO_EDITS);
+  const edits = history.state;
+  const { texts, values } = edits;
+  const [savedEdits, setSavedEdits] = useState<Edits>(NO_EDITS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [textStyle, setTextStyle] = useState({ size: 12, color: "#111827" });
   const pageRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const carried = useRef(readCarried<Edits | null>("edit-pdf.edits", null));
+  useCarry("edit-pdf.edits", pdf ? edits : undefined);
+
+  const hasEdits =
+    Object.keys(values).length > 0 || texts.some((item) => item.text.trim());
+  useUnsavedWarning(pdf !== null && hasEdits && edits !== savedEdits);
+
+  // Thay hoàn tác riêng của từng ô nhập, để Ctrl+Z đi đúng thứ tự mọi thao tác trên trang.
+  const onShortcut = (e: KeyboardEvent, action: () => void) => {
+    const target = e.target as HTMLElement;
+    if (target !== document.body && !rootRef.current?.contains(target)) return;
+    e.preventDefault();
+    action();
+  };
+  const shortcut = { ctrlOrCmd: true, allowInInputs: true };
+  useKeyboardShortcut("z", (e) => onShortcut(e, history.undo), shortcut);
+  useKeyboardShortcut("y", (e) => onShortcut(e, history.redo), shortcut);
 
   const openFile = async ([file]: File[]) => {
     if (!file) return;
@@ -104,8 +126,8 @@ export default function EditPdfTool() {
       await getPdfPageCount(bytes, file.name, locale); // báo lỗi rõ nếu file có mật khẩu
       setPdf({ name: file.name, bytes, info: await readPdfForm(bytes) });
       setPageIndex(0);
-      setTexts([]);
-      setValues({});
+      history.reset(carried.current ?? NO_EDITS);
+      carried.current = null;
       setSelectedId(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.openFailed);
@@ -114,9 +136,14 @@ export default function EditPdfTool() {
     }
   };
 
+  const setTexts = (update: (texts: TextItem[]) => TextItem[], mergeKey?: string) =>
+    history.setState((prev) => ({ ...prev, texts: update(prev.texts) }), mergeKey);
+
+  // Gõ, kéo hay chỉnh liên tục trên cùng một ô chữ chỉ tính là một bước hoàn tác.
   const updateText = (id: string, patch: Partial<TextItem>) =>
-    setTexts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+    setTexts(
+      (prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      `${id}:${Object.keys(patch)}`
     );
 
   const addText = (x: number, y: number) => {
@@ -146,6 +173,7 @@ export default function EditPdfTool() {
     try {
       const blob = await editPdf(pdf.bytes, { texts, values }, locale);
       await saveBlob(blob, `${pdf.name.replace(/\.pdf$/i, "")}-filled.pdf`);
+      setSavedEdits(edits);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.saveFailed);
     } finally {
@@ -186,11 +214,9 @@ export default function EditPdfTool() {
   const pageCount = info.pages.length;
   const page = info.pages[pageIndex];
   const selected = texts.find((item) => item.id === selectedId);
-  const hasEdits =
-    Object.keys(values).length > 0 || texts.some((item) => item.text.trim());
 
   return (
-    <div className="space-y-4">
+    <div ref={rootRef} className="space-y-4">
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
         <span className="min-w-0 flex-1 truncate text-sm text-slate-600 dark:text-slate-300">
           {pdf.name}
@@ -232,6 +258,28 @@ export default function EditPdfTool() {
             className="h-7 w-9 cursor-pointer rounded border border-slate-200 p-0.5 dark:border-slate-700"
           />
         </label>
+        <span className="flex">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t.undo}
+            title={`${t.undo} (Ctrl+Z)`}
+            disabled={!history.canUndo}
+            onClick={history.undo}
+          >
+            <Undo2 size={15} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t.redo}
+            title={`${t.redo} (Ctrl+Y)`}
+            disabled={!history.canRedo}
+            onClick={history.redo}
+          >
+            <Redo2 size={15} />
+          </Button>
+        </span>
         {selected && (
           <Button variant="danger" size="sm" onClick={() => removeText(selected.id)}>
             <Trash2 size={14} />
@@ -254,15 +302,21 @@ export default function EditPdfTool() {
         className="@container relative w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm"
         style={{ aspectRatio: `${page.width} / ${page.height}` }}
       >
-        <PageImage
-          bytes={pdf.bytes}
-          name={pdf.name}
-          pageIndex={pageIndex}
-          onClick={(x, y) =>
-            // Đặt con trỏ vào giữa dòng chữ thay vì mép trên.
-            addText(x, clamp01(y - (textStyle.size * LINE_HEIGHT) / 2 / page.height))
-          }
-        />
+        {/* Bấm chuột là lối tắt; bàn phím dùng nút "Thêm ô chữ" phía trên. */}
+        <div
+          className="absolute inset-0 cursor-text"
+          onClick={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            const y = (e.clientY - box.top) / box.height;
+            addText(
+              (e.clientX - box.left) / box.width,
+              // Đặt con trỏ vào giữa dòng chữ thay vì mép trên.
+              clamp01(y - (textStyle.size * LINE_HEIGHT) / 2 / page.height)
+            );
+          }}
+        >
+          <PdfPageImage bytes={pdf.bytes} name={pdf.name} pageIndex={pageIndex} />
+        </div>
         {info.fields.map((field) => (
           <FieldInputs
             key={field.name}
@@ -270,7 +324,12 @@ export default function EditPdfTool() {
             pageIndex={pageIndex}
             page={page}
             value={values[field.name] ?? field.value}
-            onChange={(value) => setValues((prev) => ({ ...prev, [field.name]: value }))}
+            onChange={(value) =>
+              history.setState(
+                (prev) => ({ ...prev, values: { ...prev.values, [field.name]: value } }),
+                `field:${field.name}`
+              )
+            }
           />
         ))}
         {texts
@@ -336,31 +395,7 @@ export default function EditPdfTool() {
           })}
       </div>
 
-      {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t.prev}
-            disabled={pageIndex === 0}
-            onClick={() => setPageIndex(pageIndex - 1)}
-          >
-            <ChevronLeft size={16} />
-          </Button>
-          <span className="text-xs font-medium text-slate-500">
-            {t.page} {pageIndex + 1}/{pageCount}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t.next}
-            disabled={pageIndex === pageCount - 1}
-            onClick={() => setPageIndex(pageIndex + 1)}
-          >
-            <ChevronRight size={16} />
-          </Button>
-        </div>
-      )}
+      <PdfPageNav pageIndex={pageIndex} pageCount={pageCount} onChange={setPageIndex} />
 
       <Button
         size="lg"
@@ -375,77 +410,6 @@ export default function EditPdfTool() {
         )}
         {t.save}
       </Button>
-    </div>
-  );
-}
-
-function PageImage({
-  bytes,
-  name,
-  pageIndex,
-  onClick,
-}: {
-  bytes: ArrayBuffer;
-  name: string;
-  pageIndex: number;
-  onClick: (x: number, y: number) => void;
-}) {
-  const locale = useLocale();
-  const [doc, setDoc] = useState<LoadedPdfDocument | null>(null);
-  const [image, setImage] = useState<{ pageIndex: number; url: string } | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let loaded: LoadedPdfDocument | null = null;
-    let cancelled = false;
-    loadPdfDocument(bytes, name, locale).then(
-      (result) => {
-        loaded = result;
-        if (cancelled) void result.destroy();
-        else setDoc(result);
-      },
-      () => setFailed(true)
-    );
-    return () => {
-      cancelled = true;
-      void loaded?.destroy();
-    };
-  }, [bytes, name, locale]);
-
-  useEffect(() => {
-    if (!doc) return;
-    let cancelled = false;
-    renderPageThumbnail(doc.doc, pageIndex + 1, 0, RENDER_MAX_DIMENSION).then(
-      ({ dataUrl }) => {
-        if (!cancelled) setImage({ pageIndex, url: dataUrl });
-      },
-      () => {
-        if (!cancelled) setFailed(true);
-      }
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [doc, pageIndex]);
-
-  const ready = image?.pageIndex === pageIndex;
-  return (
-    // Bấm chuột là lối tắt; bàn phím dùng nút "Thêm ô chữ" phía trên.
-    <div
-      className="absolute inset-0 cursor-text"
-      onClick={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        onClick((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
-      }}
-    >
-      {ready ? (
-        // eslint-disable-next-line @next/next/no-img-element -- data URL từ pdf.js
-        <img src={image.url} alt="" draggable={false} className="h-full w-full" />
-      ) : (
-        <div className="flex h-full items-center justify-center text-sm text-slate-500">
-          {failed ? T[locale].openFailed : <Loader2 className="animate-spin" />}
-        </div>
-      )}
     </div>
   );
 }
