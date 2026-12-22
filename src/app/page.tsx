@@ -8,7 +8,7 @@ import ImpactBanner from "@/components/home/ImpactBanner";
 import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
 import SharedUploadBanner from "@/components/home/SharedUploadBanner";
 import HeroDropZone from "@/components/home/HeroDropZone";
-import { getAvailableTools, getPopularTools } from "@/lib/tools";
+import { getAvailableTools, getPopularTools, getTool } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
 import {
   ShieldCheck,
@@ -67,8 +67,6 @@ const ACCENT_STYLES: Record<string, { icon: string; bg: string }> = {
   },
 };
 
-// Chuỗi hiển thị trang chủ — tra theo locale hiện tại (xem useLocale.ts).
-// Không có URL riêng cho tiếng Anh, chỉ đổi chữ hiển thị tại chỗ.
 const T = {
   heroBadge: {
     vi: "100% Client-side · Không lưu trữ máy chủ · Hoàn toàn miễn phí",
@@ -107,10 +105,10 @@ const T = {
     vi: "Không bắt đăng ký tài khoản, không chèn watermark quảng cáo, dùng không giới hạn lượt.",
     en: "No account required, no ad watermarks, unlimited use.",
   },
-  useCasesTitle: { vi: "Ai dùng Picsmith?", en: "Who uses Picsmith?" },
+  useCasesTitle: { vi: "Bạn đang cần làm gì?", en: "What do you need to do?" },
   useCasesSubtitle: {
-    vi: "Từ dân văn phòng đến chủ kinh doanh — đều có công cụ phù hợp",
-    en: "From office workers to business owners — there's a tool for everyone",
+    vi: "Chọn việc của bạn, chúng tôi gợi ý sẵn công cụ phù hợp",
+    en: "Pick your task and go straight to the right tools",
   },
   comparisonBadge: {
     vi: "Công nghệ WebAssembly & Web Worker",
@@ -183,39 +181,47 @@ const T = {
 const useCases = [
   {
     icon: Briefcase,
-    persona: { vi: "Dân văn phòng", en: "Office Workers" },
+    title: { vi: "Nộp hồ sơ, giấy tờ", en: "Paperwork & applications" },
     description: {
-      vi: "Gộp nhiều file PDF báo cáo, hóa đơn thành một file duy nhất để gửi email, không lo vượt giới hạn dung lượng đính kèm.",
-      en: "Merge multiple report and invoice PDFs into one file for email, without worrying about attachment size limits.",
+      vi: "Nén ảnh dưới mức quy định, điền và ký PDF, gộp giấy tờ chụp thành một file.",
+      en: "Get photos under the size limit, fill and sign PDFs, and combine scans into one file.",
     },
-    ctaLabel: { vi: "Ghép PDF ngay", en: "Merge PDF now" },
-    href: "/merge-pdf",
+    slugs: ["compress-image", "id-photo-kit", "images-to-pdf", "edit-pdf", "sign-pdf"],
     accent: "border-t-primary",
     iconBg: "bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400",
   },
   {
-    icon: Camera,
-    persona: { vi: "Content Creator", en: "Content Creator" },
-    description: {
-      vi: "Xóa nền, đóng khung ảnh chụp màn hình đẹp mắt và chia lưới ảnh cho carousel Instagram chỉ trong vài giây.",
-      en: "Remove backgrounds, frame beautiful screenshots, and split images into an Instagram carousel grid in seconds.",
-    },
-    ctaLabel: { vi: "Chia lưới ảnh ngay", en: "Split image grid now" },
-    href: "/image-grid-splitter",
-    accent: "border-t-fuchsia-500",
-    iconBg: "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-400",
-  },
-  {
     icon: Store,
-    persona: { vi: "Chủ cửa hàng online", en: "Online Shop Owners" },
+    title: { vi: "Bán hàng online", en: "Selling online" },
     description: {
-      vi: "Tạo mã VietQR nhận tiền, đóng watermark lên ảnh sản phẩm và che thông tin nhạy cảm trên hóa đơn trước khi đăng bán.",
-      en: "Generate a VietQR payment code, watermark product photos, and blur sensitive info on invoices before posting.",
+      vi: "Đổi nền ảnh sản phẩm, xử lý cả loạt một lần, đóng dấu và tạo mã VietQR nhận tiền.",
+      en: "Swap product backgrounds, process photos in bulk, watermark them, and create payment QR codes.",
     },
-    ctaLabel: { vi: "Tạo mã QR ngay", en: "Generate QR code now" },
-    href: "/qr-code-generator",
+    slugs: [
+      "remove-background",
+      "image-pipeline-builder",
+      "watermark-image",
+      "qr-code-generator",
+    ],
     accent: "border-t-amber-500",
     iconBg: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
+  },
+  {
+    icon: Camera,
+    title: { vi: "Đăng mạng xã hội", en: "Social media" },
+    description: {
+      vi: "Cắt đúng khổ, ghép ảnh, chia lưới Instagram và che thông tin riêng tư trước khi đăng.",
+      en: "Crop to size, make collages, split Instagram grids, and hide private details before posting.",
+    },
+    slugs: [
+      "crop-resize-image",
+      "photo-collage",
+      "image-grid-splitter",
+      "screenshot-frame",
+      "blur-censor-image",
+    ],
+    accent: "border-t-fuchsia-500",
+    iconBg: "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-400",
   },
 ] as const;
 
@@ -406,6 +412,54 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── 2. Chọn theo nhu cầu ── */}
+      <section className="mx-auto mt-14 max-w-5xl px-4 sm:mt-16 sm:px-6">
+        <div className="mb-8 text-center">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            {T.useCasesTitle[locale]}
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            {T.useCasesSubtitle[locale]}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {useCases.map((useCase) => (
+            <div
+              key={useCase.title.vi}
+              className={`flex flex-col rounded-2xl border border-t-4 border-slate-200/80 bg-white p-5 shadow-sm transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] ${useCase.accent}`}
+            >
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${useCase.iconBg}`}
+              >
+                <useCase.icon size={22} />
+              </span>
+              <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
+                {useCase.title[locale]}
+              </h3>
+              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {useCase.description[locale]}
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {useCase.slugs.map((slug) => {
+                  const tool = getTool(slug);
+                  return (
+                    <li key={slug}>
+                      <Link
+                        href={`/${slug}`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary/40 hover:text-primary dark:border-slate-700 dark:text-slate-200 dark:hover:text-blue-300"
+                      >
+                        <tool.icon size={13} aria-hidden />
+                        {locale === "en" ? tool.nameEn : tool.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ── 2a. Công cụ AI độc quyền (lợi thế kỹ thuật khó sao chép) ── */}
       <section className="mx-auto mt-14 max-w-5xl px-4 sm:mt-16 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl border border-fuchsia-200/60 bg-gradient-to-br from-fuchsia-50/70 via-white to-blue-50/50 p-6 shadow-sm sm:p-8 dark:border-fuchsia-900/40 dark:from-fuchsia-950/20 dark:via-[#0d1220] dark:to-blue-950/20">
@@ -466,44 +520,6 @@ export default function Home() {
 
       {/* ── 3. Interactive Tool Directory (Filter & Live Search) ── */}
       <ToolDirectory />
-
-      {/* ── 3b. Social Proof / Use-case Section ── */}
-      <section className="mx-auto max-w-5xl px-4 pb-6 sm:px-6">
-        <div className="mb-8 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            {T.useCasesTitle[locale]}
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
-            {T.useCasesSubtitle[locale]}
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {useCases.map((useCase) => (
-            <div
-              key={useCase.persona.vi}
-              className={`flex flex-col rounded-2xl border border-t-4 border-slate-200/80 bg-white p-5 shadow-sm transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] ${useCase.accent}`}
-            >
-              <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${useCase.iconBg}`}
-              >
-                <useCase.icon size={22} />
-              </span>
-              <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
-                {useCase.persona[locale]}
-              </h3>
-              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                {useCase.description[locale]}
-              </p>
-              <Link
-                href={useCase.href}
-                className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary-dark dark:text-blue-400 dark:hover:text-blue-300"
-              >
-                {useCase.ctaLabel[locale]} <ArrowRight size={13} />
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ── 4. Client-side vs Server-side Comparison Banner ── */}
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
