@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCarriedState, readCarried, useCarry } from "@/lib/carriedState";
+import { useCallback, useRef, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
 import { signPdfPages, type SignPdfConfig } from "@/lib/pdf/signPdf";
 import { saveBlob } from "@/lib/saveBlob";
+import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { useLocale } from "@/hooks/useLocale";
 import type { GridPosition } from "@/lib/imageCanvas";
 
@@ -17,16 +19,33 @@ export function useSignPdf() {
   const [pageCount, setPageCount] = useState(0);
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
   const [previewPageIndex, setPreviewPageIndex] = useState(0);
-  const [position, setPosition] = useState<GridPosition>("bottom-right");
-  const [customPosition, setCustomPosition] = useState<{ x: number; y: number } | null>(
+  const [position, setPosition] = useCarriedState<GridPosition>(
+    "sign.position",
+    "bottom-right"
+  );
+  const [customPosition, setCustomPosition] = useCarriedState<{
+    x: number;
+    y: number;
+  } | null>("sign.customPosition", null);
+  const [scalePercent, setScalePercent] = useCarriedState("sign.scalePercent", 25);
+  const [signatureFile, setSignatureFile] = useCarriedState<File | null>(
+    "sign.signatureFile",
     null
   );
-  const [scalePercent, setScalePercent] = useState(25);
-  const [signatureFile, setSignatureFile] = useState<File | null>(null);
   const [status, setStatus] = useState<
     "idle" | "loading" | "ready" | "exporting" | "error"
   >("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  type PageChoice = { selectedPages: number[]; previewPageIndex: number };
+  const carriedPages = useRef(readCarried<PageChoice | null>("sign.pages", null));
+  useCarry("sign.pages", fileBytes ? { selectedPages, previewPageIndex } : undefined);
+
+  // Chữ ký đã nằm trong file tải về gần nhất thì không cần hỏi lại khi rời trang.
+  const [savedSignature, setSavedSignature] = useState<File | null>(null);
+  useUnsavedWarning(
+    Boolean(fileBytes && signatureFile && signatureFile !== savedSignature)
+  );
 
   const isAllPagesSelected = pageCount > 0 && selectedPages.length === pageCount;
 
@@ -66,8 +85,10 @@ export function useSignPdf() {
       try {
         const count = await getPdfPageCount(bytes, file.name, locale);
         setPageCount(count);
-        setSelectedPages([count - 1]); // mặc định ký ở trang cuối — phổ biến nhất với hợp đồng
-        setPreviewPageIndex(count - 1);
+        // Mặc định ký ở trang cuối — phổ biến nhất với hợp đồng.
+        setSelectedPages(carriedPages.current?.selectedPages ?? [count - 1]);
+        setPreviewPageIndex(carriedPages.current?.previewPageIndex ?? count - 1);
+        carriedPages.current = null;
         setFileBytes(bytes);
         setStatus("ready");
       } catch (error) {
@@ -94,7 +115,7 @@ export function useSignPdf() {
     setCustomPosition(null);
     setStatus("idle");
     setErrorMessage(null);
-  }, []);
+  }, [setCustomPosition, setSignatureFile]);
 
   const togglePage = useCallback((index: number) => {
     setSelectedPages((prev) => {
@@ -138,6 +159,7 @@ export function useSignPdf() {
       const blob = await signPdfPages(fileBytes, signature, config, locale);
       const baseName = (fileName ?? "pdf").replace(/\.pdf$/i, "");
       await saveBlob(blob, `${baseName}-signed.pdf`);
+      setSavedSignature(signatureFile);
       setStatus("ready");
     } catch (error) {
       setStatus("error");

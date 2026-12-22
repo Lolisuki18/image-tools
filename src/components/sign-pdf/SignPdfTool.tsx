@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCarriedState } from "@/lib/carriedState";
+import { useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,6 +15,7 @@ import {
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import PositionGridPicker from "@/components/watermark/PositionGridPicker";
+import SavedSignature from "./SavedSignature";
 import SignaturePad from "./SignaturePad";
 import SignPdfPreview, { MAX_SCALE_PERCENT, MIN_SCALE_PERCENT } from "./SignPdfPreview";
 import { useSignPdf } from "./useSignPdf";
@@ -55,7 +57,7 @@ export default function SignPdfTool() {
     applyAndDownload,
   } = useSignPdf();
 
-  const [mode, setMode] = useState<"draw" | "upload">("draw");
+  const [mode, setMode] = useCarriedState<"draw" | "upload">("sign.mode", "draw");
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   const canApply =
@@ -194,6 +196,15 @@ export default function SignPdfTool() {
                   />
                 </div>
               )}
+
+              <SavedSignature
+                signatureFile={signatureFile}
+                disabled={status === "exporting"}
+                onUse={(file) => {
+                  setMode("upload");
+                  setSignatureFile(file);
+                }}
+              />
 
               <div className="space-y-1.5">
                 <p className="text-sm font-semibold text-slate-700">
