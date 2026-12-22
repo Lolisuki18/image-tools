@@ -15,3 +15,23 @@ export function consumePendingHandoff(expectedSlug: string): PendingHandoff | nu
   pending = null;
   return result;
 }
+
+// File đang mở ở tool hiện tại, để đổi ngôn ngữ (chuyển sang trang khác) không mất file.
+// shortcut: chỉ giữ file, không giữ tuỳ chỉnh đang đặt; lưu thêm state của tool nếu người dùng cần.
+let current: PendingHandoff | null = null;
+
+export function rememberUpload(slug: string, files: File[], append: boolean) {
+  current = {
+    suggestedToolSlug: slug,
+    files: append && current ? [...current.files, ...files] : files,
+  };
+}
+
+export function forgetUpload() {
+  current = null;
+}
+
+/** Chuẩn bị để bản ngôn ngữ khác của tool `slug` nhận lại đúng các file đang mở. */
+export function carryUploadOver(slug: string) {
+  if (current?.suggestedToolSlug === slug) pending = current;
+}

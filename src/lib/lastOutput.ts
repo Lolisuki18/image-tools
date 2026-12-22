@@ -24,6 +24,7 @@ const PDF_NEXT = [
   "pdf-page-numbers",
   "sign-pdf",
   "watermark-pdf",
+  "protect-pdf",
 ];
 
 /** File để chuyển tiếp, hoặc null nếu định dạng không tool nào nhận (zip, svg, ico, md…). */
