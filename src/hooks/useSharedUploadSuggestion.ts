@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
 import { consumeSharedUpload } from "@/lib/sharedUpload";
+import { localizedPath } from "@/lib/localePath";
+import { useLocale } from "@/hooks/useLocale";
 import { tools } from "@/lib/tools";
 import type { SmartSuggestion } from "@/hooks/useSmartSuggestion";
 
@@ -18,6 +20,7 @@ const FALLBACK_SUGGESTION = { slug: "compress-image", reason: "shared-generic" a
 
 export function useSharedUploadSuggestion() {
   const router = useRouter();
+  const locale = useLocale();
   const [suggestion, setSuggestion] = useState<SmartSuggestion | null>(null);
 
   useEffect(() => {
@@ -56,8 +59,8 @@ export function useSharedUploadSuggestion() {
       suggestedToolSlug: suggestion.toolSlug,
     });
     setSuggestion(null);
-    router.push(`/${suggestion.toolSlug}`);
-  }, [suggestion, router]);
+    router.push(localizedPath(`/${suggestion.toolSlug}`, locale));
+  }, [suggestion, router, locale]);
 
   const dismiss = useCallback(() => setSuggestion(null), []);
 

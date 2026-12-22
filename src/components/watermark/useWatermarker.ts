@@ -1,6 +1,6 @@
 "use client";
 
-import { createId, runWithConcurrency } from "@/lib/async";
+import { fileNameForBlob, createId, runWithConcurrency } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import {
@@ -64,10 +64,9 @@ export function useWatermarker() {
         if (!isCurrent()) return;
         abortControllersRef.current.delete(id);
         const resultUrl = URL.createObjectURL(blob);
-        const outputFileName = withSuffix(
-          file.name,
-          "-watermark",
-          FORMAT_EXTENSION[outputFormat]
+        const outputFileName = fileNameForBlob(
+          withSuffix(file.name, "-watermark", FORMAT_EXTENSION[outputFormat]),
+          blob
         );
 
         setItems((prev) =>
