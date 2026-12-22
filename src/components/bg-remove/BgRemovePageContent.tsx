@@ -109,6 +109,11 @@ const featuresEn = [
 
 const faqsVi = [
   {
+    question: "Có xóa nền nhiều ảnh cùng lúc được không?",
+    answer:
+      "Có. Hãy chọn hoặc kéo thả nhiều ảnh một lượt: AI xử lý lần lượt từng ảnh, sau đó bạn đổi nền chung cho tất cả rồi tải một file .zip.",
+  },
+  {
     question: "Ảnh của tôi có bị tải lên máy chủ nào không?",
     answer:
       "Không. Toàn bộ quá trình xóa nền diễn ra ngay trên trình duyệt của bạn bằng AI chạy cục bộ (local AI). Ảnh không được gửi lên bất kỳ máy chủ nào, kể cả máy chủ của trang này. Kết nối internet chỉ cần thiết cho lần đầu để tải AI model (~12MB), sau đó được lưu vào cache của trình duyệt.",
@@ -136,6 +141,11 @@ const faqsVi = [
 ];
 
 const faqsEn = [
+  {
+    question: "Can I remove the background from several images at once?",
+    answer:
+      "Yes. Select or drop several images together: the AI works through them one by one, then you can apply one background to all of them and download a single .zip file.",
+  },
   {
     question: "Is my image uploaded to any server?",
     answer:

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCarriedState } from "@/lib/carriedState";
+import { useCallback, useEffect, useState } from "react";
 import { Loader2, TriangleAlert, ImageOff, Download, RefreshCw } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
@@ -14,10 +15,10 @@ import { saveBlob } from "@/lib/saveBlob";
 import { useZoomPan } from "@/hooks/useZoomPan";
 import { useBackgroundRemover } from "./useBackgroundRemover";
 import { useSmartSuggestion } from "@/hooks/useSmartSuggestion";
-import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import { useLocale } from "@/hooks/useLocale";
 import { replaceBackground } from "@/lib/imageReplaceBackground";
 import BackgroundPicker, { type Background } from "./BackgroundPicker";
+import BgRemoveBatch from "./BgRemoveBatch";
 import BgRemoveResultCard from "./BgRemoveResultCard";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -62,7 +63,11 @@ const T = {
 export default function BgRemoveTool() {
   const locale = useLocale();
   const { item, processFile, reset } = useBackgroundRemover();
-  const [background, setBackground] = useState<Background>(null);
+  const [batch, setBatch] = useState<File[] | null>(null);
+  const [background, setBackground] = useCarriedState<Background>(
+    "bg-remove.background",
+    null
+  );
   const [filled, setFilled] = useState<{
     cutout: Blob;
     background: Background;
@@ -114,7 +119,8 @@ export default function BgRemoveTool() {
 
   const handleRawFilesSelected = useCallback(
     (files: File[]) => {
-      if (files.length > 0) processFile(files[0]);
+      if (files.length > 1) setBatch(files);
+      else if (files.length > 0) processFile(files[0]);
     },
     [processFile]
   );
@@ -122,15 +128,7 @@ export default function BgRemoveTool() {
   const { suggestion, handleFilesSelected, accept, dismiss } =
     useSmartSuggestion(handleRawFilesSelected);
 
-  const handoffFileRef = useRef<File | null>(null);
-  useEffect(() => {
-    if (!handoffFileRef.current) {
-      const handoff = consumePendingHandoff("remove-background");
-      if (handoff && handoff.files.length > 0) handoffFileRef.current = handoff.files[0];
-    }
-    if (handoffFileRef.current) processFile(handoffFileRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  if (batch) return <BgRemoveBatch files={batch} onReset={() => setBatch(null)} />;
 
   return (
     <div className="space-y-5">

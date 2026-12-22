@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState, readCarried, useCarry } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Download,
@@ -29,6 +30,7 @@ import {
   type CensorRectPx,
 } from "@/lib/imageEffects";
 import RectSelectOverlay from "./RectSelectOverlay";
+import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { useLocale } from "@/hooks/useLocale";
 import type { RectPx } from "./types";
 
@@ -59,10 +61,13 @@ export default function CensorBlurTool() {
     height: number;
   } | null>(null);
 
-  const rectsHistory = useUndoableState<RectPx[]>([]);
+  const rectsHistory = useUndoableState<RectPx[]>(readCarried("censor.rects", []));
   const rects = rectsHistory.state;
+  useCarry("censor.rects", rects);
+  const [savedRects, setSavedRects] = useState<RectPx[] | null>(null);
+  useUnsavedWarning(rects.length > 0 && rects !== savedRects);
   const setRects = rectsHistory.setState;
-  const [effect, setEffect] = useState<CensorEffect>({
+  const [effect, setEffect] = useCarriedState<CensorEffect>("censor.effect", {
     kind: "blur",
     intensity: "medium",
   });
@@ -137,19 +142,15 @@ export default function CensorBlurTool() {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-  }, [rectsHistory]);
+  }, [rectsHistory, setEffect]);
 
-  const handleRawFilesSelected = useCallback(
-    (files: File[]) => {
-      // Tool này chỉ xử lý 1 ảnh/lần.
-      const [selected] = files;
-      if (!selected) return;
-      reset();
-      setFile(selected);
-      setImgSrc(URL.createObjectURL(selected));
-    },
-    [reset]
-  );
+  const handleRawFilesSelected = useCallback((files: File[]) => {
+    // Tool này chỉ xử lý 1 ảnh/lần.
+    const [selected] = files;
+    if (!selected) return;
+    setFile(selected);
+    setImgSrc(URL.createObjectURL(selected));
+  }, []);
 
   const { suggestion, handleFilesSelected, accept, dismiss } =
     useSmartSuggestion(handleRawFilesSelected);
@@ -402,9 +403,10 @@ export default function CensorBlurTool() {
             </div>
             <button
               type="button"
-              onClick={() =>
-                saveBlob(resultBlob, withSuffix(file.name, "-censored", outputExt))
-              }
+              onClick={() => {
+                void saveBlob(resultBlob, withSuffix(file.name, "-censored", outputExt));
+                setSavedRects(rects);
+              }}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-linear-to-r from-primary to-primary-dark px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/20 active:scale-95"
             >
               <Download size={15} />

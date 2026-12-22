@@ -1,50 +1,25 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { createId, withExtension } from "@/lib/async";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/hooks/useLocale";
 import { compositeBackgroundBlur, type ProtectRectPx } from "@/lib/imageBackgroundBlur";
-import type { BlurBackgroundItem, BlurBackgroundStatus, RectPx } from "./types";
+import { backgroundRemovalError, runBackgroundModel } from "@/lib/removeImageBackground";
+import type { BlurBackgroundItem, RectPx } from "./types";
 
-const MAX_SAFE_DIMENSION = 1920;
 const DEFAULT_BLUR_AMOUNT = 60;
 const RECOMPOSITE_DEBOUNCE_MS = 150;
 const MAX_PREVIEW_WIDTH = 640;
 const MAX_PREVIEW_HEIGHT = 640;
 
-async function safeScaleFile(file: File): Promise<File> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const { naturalWidth: w, naturalHeight: h } = img;
-      if (w <= MAX_SAFE_DIMENSION && h <= MAX_SAFE_DIMENSION) {
-        resolve(file);
-        return;
-      }
-      const scale = MAX_SAFE_DIMENSION / Math.max(w, h);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
-      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(
-        (blob) => resolve(new File([blob!], file.name, { type: file.type })),
-        file.type
-      );
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(file);
-    };
-    img.src = url;
-  });
-}
-
 export function useBlurBackground() {
   const locale = useLocale();
   const [item, setItem] = useState<BlurBackgroundItem | null>(null);
-  const [blurAmount, setBlurAmountState] = useState(DEFAULT_BLUR_AMOUNT);
+  const [blurAmount, setBlurAmountState] = useCarriedState(
+    "blur-bg.blurAmount",
+    DEFAULT_BLUR_AMOUNT
+  );
   const [protectRects, setProtectRectsState] = useState<RectPx[]>([]);
   const [previewSize, setPreviewSize] = useState<{
     width: number;
@@ -112,11 +87,7 @@ export function useBlurBackground() {
       protectRectsNatural: ProtectRectPx[]
     ) => {
       const token = ++recompositeTokenRef.current;
-      setItem((prev) =>
-        prev?.id === id
-          ? { ...prev, status: "compositing" as BlurBackgroundStatus }
-          : prev
-      );
+      setItem((prev) => (prev?.id === id ? { ...prev, status: "compositing" } : prev));
       try {
         const resultBlob = await compositeBackgroundBlur(
           file,
@@ -190,7 +161,7 @@ export function useBlurBackground() {
         return rects;
       });
     },
-    [scheduleRecomposite]
+    [scheduleRecomposite, setBlurAmountState]
   );
 
   const setProtectRects = useCallback(
@@ -201,7 +172,7 @@ export function useBlurBackground() {
         return amount;
       });
     },
-    [scheduleRecomposite]
+    [scheduleRecomposite, setBlurAmountState]
   );
 
   const processFile = useCallback(
@@ -216,40 +187,18 @@ export function useBlurBackground() {
       const originalUrl = URL.createObjectURL(file);
       setProtectRectsState([]);
 
-      setItem({ id, file, originalUrl, originalSize: file.size, status: "idle" });
+      setItem({ id, file, originalUrl, originalSize: file.size, status: "processing" });
 
       try {
-        const safeFile = await safeScaleFile(file);
-        if (removedRef.current) return;
-
-        setItem((prev) => (prev?.id === id ? { ...prev, status: "processing" } : prev));
-
-        const { removeBackground } = await import("@imgly/background-removal");
-        if (removedRef.current) return;
-
-        const cutoutBlob = await removeBackground(safeFile, {
-          progress: (key: string, current: number, total: number) => {
-            if (removedRef.current) return;
-            if (key.startsWith("fetch:") && total > 0) {
-              const modelProgress = Math.round((current / total) * 100);
-              setItem((prev) =>
-                prev?.id === id
-                  ? {
-                      ...prev,
-                      status: "loading-model" as BlurBackgroundStatus,
-                      modelProgress,
-                    }
-                  : prev
-              );
-            } else if (key.startsWith("compute:")) {
-              setItem((prev) =>
-                prev?.id === id
-                  ? { ...prev, status: "processing" as BlurBackgroundStatus }
-                  : prev
-              );
-            }
-          },
-          output: { format: "image/png" as const, quality: 1 },
+        const { cutout: cutoutBlob } = await runBackgroundModel(file, (modelProgress) => {
+          if (removedRef.current) return;
+          setItem((prev) =>
+            prev?.id === id
+              ? modelProgress === null
+                ? { ...prev, status: "processing" }
+                : { ...prev, status: "loading-model", modelProgress }
+              : prev
+          );
         });
 
         if (removedRef.current) return;
@@ -257,28 +206,12 @@ export function useBlurBackground() {
         await recomposite(id, file, cutoutBlob, blurAmount, []);
       } catch (err) {
         if (removedRef.current) return;
-        const msg = err instanceof Error ? err.message.toLowerCase() : "";
-        const isOOM =
-          msg.includes("memory") ||
-          msg.includes("oom") ||
-          msg.includes("allocation") ||
-          msg.includes("wasm") ||
-          msg.includes("out of");
-
         setItem((prev) =>
           prev?.id === id
             ? {
                 ...prev,
                 status: "error",
-                errorMessage: isOOM
-                  ? locale === "en"
-                    ? "The device doesn't have enough memory to process this image. Please try a lower-resolution image."
-                    : "Thiết bị không đủ bộ nhớ để xử lý ảnh này. Vui lòng thử ảnh có độ phân giải nhỏ hơn."
-                  : err instanceof Error
-                    ? err.message
-                    : locale === "en"
-                      ? "Unknown error while blurring the background."
-                      : "Lỗi không xác định khi làm mờ nền.",
+                errorMessage: backgroundRemovalError(err, locale),
               }
             : prev
         );
