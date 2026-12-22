@@ -3,6 +3,8 @@
 import { createId, withExtension } from "@/lib/async";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/hooks/useLocale";
+import { encodeCanvas } from "@/lib/imageCanvas";
+import { cutoutFromOriginal } from "@/lib/imageCutout";
 import type { BgRemoveItem, BgRemoveStatus } from "./types";
 
 const MAX_SAFE_DIMENSION = 1920;
@@ -90,7 +92,7 @@ export function useBackgroundRemover() {
         if (removedRef.current) return;
 
         // Bước 3: Chạy AI model với progress callback
-        const resultBlob = await removeBackground(safeFile, {
+        const cutoutBlob = await removeBackground(safeFile, {
           progress: (key: string, current: number, total: number) => {
             if (removedRef.current) return;
             if (key.startsWith("fetch:") && total > 0) {
@@ -114,6 +116,15 @@ export function useBackgroundRemover() {
             quality: 1,
           },
         });
+
+        // AI chỉ xử lý bản thu nhỏ; lấy lại độ phân giải gốc. Ảnh quá lớn cho canvas của
+        // thiết bị (vd iOS) thì vẫn trả về bản thu nhỏ thay vì báo lỗi.
+        const resultBlob =
+          safeFile === file
+            ? cutoutBlob
+            : await cutoutFromOriginal(file, cutoutBlob)
+                .then((canvas) => encodeCanvas(canvas, "png", 100))
+                .catch(() => cutoutBlob);
 
         // Kết quả cũ (user đã reset): chưa có URL nào được tạo cho blob này nên
         // chỉ cần bỏ qua, blob sẽ được GC.

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { ShieldCheck, Zap, Send, Laptop, Lock } from "lucide-react";
 import { tools } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
