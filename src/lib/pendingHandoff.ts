@@ -17,7 +17,7 @@ export function consumePendingHandoff(expectedSlug: string): PendingHandoff | nu
 }
 
 // File đang mở ở tool hiện tại, để đổi ngôn ngữ (chuyển sang trang khác) không mất file.
-// shortcut: chỉ giữ file, không giữ tuỳ chỉnh đang đặt; lưu thêm state của tool nếu người dùng cần.
+// Tuỳ chỉnh của tool được giữ riêng ở carriedState.ts.
 let current: PendingHandoff | null = null;
 
 export function rememberUpload(slug: string, files: File[], append: boolean) {

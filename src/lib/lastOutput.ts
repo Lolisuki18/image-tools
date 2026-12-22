@@ -25,6 +25,7 @@ const PDF_NEXT = [
   "sign-pdf",
   "watermark-pdf",
   "protect-pdf",
+  "ocr-pdf",
 ];
 
 /** File để chuyển tiếp, hoặc null nếu định dạng không tool nào nhận (zip, svg, ico, md…). */

@@ -14,6 +14,7 @@ import {
   FORMAT_EXTENSION,
   type ImageFormat,
 } from "./imageConversion";
+import { removeImageBackground } from "./removeImageBackground";
 import {
   cropAndResizeImage,
   resolveImageFormat,
@@ -266,10 +267,7 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
       "Automatically removes the background using AI — the first run needs to load the model (~10-30s).",
     icon: Eraser,
     defaultConfig: {},
-    run: async (file) => {
-      const { removeBackground } = await import("@imgly/background-removal");
-      return removeBackground(file, { output: { format: "image/png" } });
-    },
+    run: (file) => removeImageBackground(file),
   },
 ];
 
