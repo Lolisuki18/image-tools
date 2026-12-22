@@ -1,4 +1,5 @@
 import type { ImageFormat } from "./imageConversion";
+import { drawBlurred } from "./canvasBlur";
 import { encodeCanvas } from "./imageCanvas";
 import {
   type Drawable,
@@ -54,17 +55,18 @@ export function paintCensorRects(
       const srcY = Math.max(0, rect.y - padding);
       const srcW = Math.min(canvasWidth, rect.x + rect.width + padding) - srcX;
       const srcH = Math.min(canvasHeight, rect.y + rect.height + padding) - srcY;
-      ctx.filter = `blur(${blurPx}px)`;
-      ctx.drawImage(
-        drawable,
-        srcX * scaleX,
-        srcY * scaleY,
-        srcW * scaleX,
-        srcH * scaleY,
-        srcX,
-        srcY,
-        srcW,
-        srcH
+      drawBlurred(ctx, blurPx, (target) =>
+        target.drawImage(
+          drawable,
+          srcX * scaleX,
+          srcY * scaleY,
+          srcW * scaleX,
+          srcH * scaleY,
+          srcX,
+          srcY,
+          srcW,
+          srcH
+        )
       );
     } else if (effect.kind === "solid") {
       ctx.fillStyle = SOLID_FILL_COLOR;
