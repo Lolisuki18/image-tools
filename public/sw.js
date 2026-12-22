@@ -56,7 +56,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Chỉ đụng vào GET cùng origin. Mọi thứ khác (API, quảng cáo, CDN ngoài, Range...)
+  // Chỉ đụng vào GET cùng origin. Mọi thứ khác (API, CDN ngoài, Range...)
   // không gọi respondWith để trình duyệt xử lý như không có service worker.
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || request.headers.has("range")) return;

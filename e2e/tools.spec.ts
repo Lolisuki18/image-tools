@@ -427,3 +427,45 @@ test("tạo favicon: ra đủ kích thước và tải được gói .zip", asyn
   ]);
   expect(file.suggestedFilename()).toBe("favicons.zip");
 });
+
+test("làm tiếp với kết quả: nén xong chuyển thẳng sang đổi định dạng", async ({
+  page,
+}) => {
+  await page.goto("/compress-image");
+  await upload(page, [
+    { name: "chain.png", mimeType: "image/png", buffer: makePng(600, 400) },
+  ]);
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /^Tải/ }).first().click(),
+  ]);
+  const bar = page.getByRole("region", { name: "Làm tiếp với kết quả" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Nén ảnh" })).toHaveCount(0);
+  await bar.getByRole("button", { name: "Đổi định dạng ảnh" }).click();
+  await expect(page).toHaveURL(/\/convert-image-format$/);
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole("img", { name: file.suggestedFilename() })).toBeVisible();
+});
+
+test("HEIC hỏng ở tool không tự đọc HEIC: báo tên file, ảnh còn lại vẫn xử lý", async ({
+  page,
+}) => {
+  await page.goto("/compress-image");
+  await upload(page, [
+    { name: "broken.HEIC", mimeType: "", buffer: Buffer.from("không phải heic thật") },
+    { name: "good.png", mimeType: "image/png", buffer: makePng(200, 100) },
+  ]);
+  await expect(page.getByText(/Không đọc được ảnh HEIC.*broken\.HEIC/)).toBeVisible();
+  await expect(page.getByText("good.png").first()).toBeVisible();
+});
+
+test("liên hệ: dùng Telegram, không còn email", async ({ page }) => {
+  for (const path of ["/contact", "/about", "/privacy-policy", "/terms-of-use"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("link", { name: /Telegram @LOLISUKI18/ })
+    ).toHaveAttribute("href", "https://t.me/LOLISUKI18");
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  }
+});

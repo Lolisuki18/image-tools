@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import Script from "next/script";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ZenHidden from "@/components/layout/ZenHidden";
@@ -8,6 +7,7 @@ import PageTransition from "@/components/layout/PageTransition";
 import GlobalDropOverlay from "@/components/ui/GlobalDropOverlay";
 import PasteToast from "@/components/ui/PasteToast";
 import ToastHost from "@/components/ui/ToastHost";
+import ContinueBar from "@/components/ui/ContinueBar";
 import InstallPrompt from "@/components/ui/InstallPrompt";
 import ZenModeToggle from "@/components/ui/ZenModeToggle";
 import ShortcutsModal from "@/components/ui/ShortcutsModal";
@@ -16,8 +16,6 @@ import RegisterServiceWorker from "@/components/layout/RegisterServiceWorker";
 import JsonLd from "@/components/seo/JsonLd";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
-
-const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -101,14 +99,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             inLanguage: "vi",
           }}
         />
-        {adsenseClientId && (
-          <Script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        )}
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
@@ -127,6 +117,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <GlobalDropOverlay />
         <PasteToast />
         <ToastHost />
+        <ContinueBar />
         <InstallPrompt />
         <ZenModeToggle />
         <ShortcutsModal />

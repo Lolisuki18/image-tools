@@ -8,7 +8,6 @@ import ImpactBanner from "@/components/home/ImpactBanner";
 import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
 import SharedUploadBanner from "@/components/home/SharedUploadBanner";
 import HeroDropZone from "@/components/home/HeroDropZone";
-import AdSlot from "@/components/ads/AdSlot";
 import { getAvailableTools, getPopularTools } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
 import {
@@ -582,9 +581,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Khung quảng cáo an toàn ở chân trang chủ */}
-      <AdSlot className="mt-12" />
     </div>
   );
 }
