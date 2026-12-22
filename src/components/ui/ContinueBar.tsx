@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { localizedPath, stripLocale } from "@/lib/localePath";
 import { useLocale } from "@/hooks/useLocale";
 import {
   getLastOutput,
@@ -25,7 +26,7 @@ export default function ContinueBar() {
 
   if (!file) return null;
 
-  const next = nextToolSlugs(file, pathname.slice(1)).flatMap(
+  const next = nextToolSlugs(file, stripLocale(pathname).slice(1)).flatMap(
     (slug) => tools.find((t) => t.slug === slug) ?? []
   );
 
@@ -57,7 +58,7 @@ export default function ContinueBar() {
             type="button"
             onClick={() => {
               setPendingHandoff({ files: [file], suggestedToolSlug: tool.slug });
-              router.push(`/${tool.slug}`);
+              router.push(localizedPath(`/${tool.slug}`, locale));
             }}
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-700 hover:bg-primary hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-primary"
           >

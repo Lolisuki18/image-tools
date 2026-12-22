@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { ArrowRight } from "lucide-react";
 import type { Tool } from "@/lib/tools";
 import ToolCard from "@/components/tools/ToolCard";

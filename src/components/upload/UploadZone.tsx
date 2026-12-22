@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { consumePendingHandoff } from "@/lib/pendingHandoff";
 import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import { stripLocale } from "@/lib/localePath";
 import { heicFileToPng, isHeicLike } from "@/lib/heic";
 
 const DEFAULT_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -124,7 +125,7 @@ export default function UploadZone({
     handleFilesRef.current = handleFiles;
   }, [handleFiles]);
   useEffect(() => {
-    const slug = window.location.pathname.replace(/^\/+|\/+$/g, "");
+    const slug = stripLocale(window.location.pathname).replace(/^\/+|\/+$/g, "");
     const handoff = slug ? consumePendingHandoff(slug) : null;
     if (handoff) handleFilesRef.current(handoff.files);
   }, []);
