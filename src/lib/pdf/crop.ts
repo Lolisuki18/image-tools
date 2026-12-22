@@ -1,3 +1,5 @@
+import { getVisualPage } from "./visualPage";
+
 export type CropFraction = {
   xFrac: number;
   yFracFromTop: number;
@@ -14,14 +16,21 @@ export async function cropPdfPages(
   const pages = doc.getPages();
 
   for (const page of pages) {
-    const { width, height } = page.getSize();
+    const { width, height, toPdf } = getVisualPage(page);
     const cropWidth = crop.widthFrac * width;
     const cropHeight = crop.heightFrac * height;
     const cropX = crop.xFrac * width;
 
     const cropYFromTop = crop.yFracFromTop * height;
     const cropY = height - cropYFromTop - cropHeight;
-    page.setCropBox(cropX, cropY, cropWidth, cropHeight);
+    const a = toPdf(cropX, cropY);
+    const b = toPdf(cropX + cropWidth, cropY + cropHeight);
+    page.setCropBox(
+      Math.min(a.x, b.x),
+      Math.min(a.y, b.y),
+      Math.abs(a.x - b.x),
+      Math.abs(a.y - b.y)
+    );
   }
 
   const bytes = await doc.save();

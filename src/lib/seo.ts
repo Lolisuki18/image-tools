@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath, type Locale } from "./localePath";
 import { resolveSiteUrl } from "./siteUrl";
 
 export const SITE_NAME = "Picsmith";
@@ -22,24 +23,36 @@ const SHARE_IMAGE = {
 type PageSeo = {
   title: string;
   description: string;
-  /** Đường dẫn tuyệt đối trong site, vd "/remove-logo" — dùng cho canonical và og:url. */
+  /** Đường dẫn tiếng Việt trong site, vd "/remove-logo" — dùng cho canonical, hreflang và og:url. */
   path: string;
+  locale?: Locale;
 };
+
+/** hreflang: cho Google biết hai bản ngôn ngữ của cùng một trang. */
+export function languageAlternates(path: string) {
+  return { vi: path, en: localizedPath(path, "en"), "x-default": path };
+}
 
 /** Mỗi trang phải tự khai báo đủ canonical/openGraph/twitter vì Next.js chỉ
  * merge nông metadata cha–con: nếu trang con khai báo `openGraph`, nó thay hẳn
  * `openGraph` của layout (og:title/url của trang chủ sẽ không bị kế thừa nhầm). */
-export function buildMetadata({ title, description, path }: PageSeo): Metadata {
+export function buildMetadata({
+  title,
+  description,
+  path,
+  locale = "vi",
+}: PageSeo): Metadata {
+  const url = localizedPath(path, locale);
   const fullTitle = `${title} | ${SITE_NAME}`;
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      locale: "vi_VN",
-      url: path,
+      locale: locale === "en" ? "en_US" : "vi_VN",
+      url,
       title: fullTitle,
       description,
       images: [SHARE_IMAGE],

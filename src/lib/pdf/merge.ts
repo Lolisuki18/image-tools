@@ -1,3 +1,5 @@
+import type { PDFPage } from "pdf-lib";
+
 export type MergeSourceFile = {
   sourceId: string;
   fileBytes: ArrayBuffer;
@@ -25,10 +27,21 @@ export async function mergePdfPages(
   );
 
   const outDoc = await PDFDocument.create();
+  // Copy hết trang của một nguồn trong MỘT lần gọi: mỗi lần copyPages nhân bản lại font/ảnh
+  // dùng chung, nên copy từng trang làm file phình to gấp nhiều lần.
+  const copiedPages = new Map<MergePageSpec, PDFPage>();
+  for (const [sourceId, sourceDoc] of loadedBySourceId) {
+    const specs = pages.filter((page) => page.sourceId === sourceId);
+    const copies = await outDoc.copyPages(
+      sourceDoc,
+      specs.map((spec) => spec.sourcePageIndex)
+    );
+    specs.forEach((spec, i) => copiedPages.set(spec, copies[i]));
+  }
+
   for (const pageSpec of pages) {
-    const sourceDoc = loadedBySourceId.get(pageSpec.sourceId);
-    if (!sourceDoc) continue;
-    const [copiedPage] = await outDoc.copyPages(sourceDoc, [pageSpec.sourcePageIndex]);
+    const copiedPage = copiedPages.get(pageSpec);
+    if (!copiedPage) continue;
     copiedPage.setRotation(degrees(pageSpec.rotation));
     outDoc.addPage(copiedPage);
   }

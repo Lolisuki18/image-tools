@@ -13,6 +13,21 @@ describe("buildMetadata", () => {
     expect(meta.openGraph?.url).toBe("/compress-image");
   });
 
+  it("bản tiếng Anh có canonical riêng và hreflang trỏ hai chiều", () => {
+    const en = buildMetadata({
+      title: "Compress",
+      description: "d",
+      path: "/compress-image",
+      locale: "en",
+    });
+    expect(en.alternates?.canonical).toBe("/en/compress-image");
+    expect(en.alternates?.languages).toEqual(meta.alternates?.languages);
+    expect(en.alternates?.languages).toMatchObject({
+      vi: "/compress-image",
+      en: "/en/compress-image",
+    });
+  });
+
   it("title mạng xã hội có hậu tố tên site, title trang thì không", () => {
     expect(meta.title).toBe("Nén ảnh");
     expect(meta.openGraph?.title).toBe(`Nén ảnh | ${SITE_NAME}`);

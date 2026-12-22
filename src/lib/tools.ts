@@ -41,9 +41,7 @@ export type Tool = {
   slug: string;
   name: string;
   shortDescription: string;
-  // Tên/mô tả tiếng Anh — dùng khi bật chế độ Anh ở Header/Footer (xem
-  // useLocale.ts). Trang tool đích vẫn hiển thị nội dung tiếng Việt khi bấm
-  // vào cho tới khi được dịch ở đợt sau.
+  // Tên/mô tả tiếng Anh — dùng cho giao diện và metadata của các trang /en.
   nameEn: string;
   shortDescriptionEn: string;
   icon: LucideIcon;

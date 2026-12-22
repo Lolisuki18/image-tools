@@ -1,5 +1,6 @@
 import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
+import { getVisualPage } from "./visualPage";
 
 export type PageNumberFormat = "number" | "page-of-total";
 
@@ -17,7 +18,7 @@ export async function addPageNumbers(
   config: PageNumberConfig,
   locale: Locale = "vi"
 ): Promise<Blob> {
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts, degrees, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.load(fileBytes);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const pages = doc.getPages();
@@ -33,7 +34,7 @@ export async function addPageNumbers(
           : `Trang ${pageNumber} / ${total}`
         : String(pageNumber);
 
-    const { width, height } = page.getSize();
+    const { width, height, rotation, toPdf } = getVisualPage(page);
     const textWidth = font.widthOfTextAtSize(label, FONT_SIZE);
     const x =
       col === "left"
@@ -48,7 +49,13 @@ export async function addPageNumbers(
           ? height - MARGIN - FONT_SIZE
           : height / 2;
 
-    page.drawText(label, { x, y, size: FONT_SIZE, font, color: rgb(0, 0, 0) });
+    page.drawText(label, {
+      ...toPdf(x, y),
+      size: FONT_SIZE,
+      font,
+      color: rgb(0, 0, 0),
+      rotate: degrees(rotation),
+    });
   });
 
   const bytes = await doc.save();

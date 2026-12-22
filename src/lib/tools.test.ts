@@ -10,6 +10,14 @@ import {
   tools,
 } from "./tools";
 
+it("mỗi tool có cả trang tiếng Việt và /en", () => {
+  for (const { slug, available } of tools) {
+    if (!available) continue;
+    expect(existsSync(`src/app/${slug}/page.tsx`), slug).toBe(true);
+    expect(existsSync(`src/app/en/${slug}/page.tsx`), `en/${slug}`).toBe(true);
+  }
+});
+
 describe("danh sách tool", () => {
   it("slug là duy nhất và đúng định dạng URL", () => {
     const slugs = tools.map((t) => t.slug);
