@@ -1,0 +1,359 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import ReactCrop, {
+  centerCrop,
+  makeAspectCrop,
+  type PercentCrop,
+} from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
+import { Download, Loader2, Printer, RotateCcw, TriangleAlert } from "lucide-react";
+import UploadZone from "@/components/upload/UploadZone";
+import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { useLocale } from "@/hooks/useLocale";
+import { useCarriedState } from "@/lib/carriedState";
+import {
+  createPhotoSheet,
+  ID_PHOTO_SIZES,
+  layoutSheet,
+  PAPER_SIZES,
+  renderIdPhoto,
+} from "@/lib/idPhoto";
+import {
+  backgroundRemovalError,
+  removeImageBackground,
+} from "@/lib/removeImageBackground";
+import { saveBlob } from "@/lib/saveBlob";
+
+const COLORS = [
+  { value: "#ffffff", vi: "Nền trắng", en: "White background" },
+  { value: "#1f7ae0", vi: "Nền xanh", en: "Blue background" },
+];
+
+const T = {
+  vi: {
+    another: "Chọn ảnh khác",
+    loadingModel: "Đang tải AI lần đầu, chỉ cần một lần…",
+    removing: "Đang tách nền. Bạn có thể chỉnh khung ngay trong lúc chờ.",
+    retry: "Tách nền lại",
+    hint: "Kéo khung sao cho đỉnh đầu và cằm vừa trong hình bầu dục.",
+    alt: "Ảnh chân dung cần cắt",
+    size: "Khổ ảnh",
+    background: "Màu nền",
+    custom: "Màu tùy chọn",
+    original: "Giữ nền gốc",
+    paper: "Giấy in",
+    photo: "Tải ảnh thẻ (JPG)",
+    sheet: (count: number) => `Tải tờ in ${count} ảnh (PDF)`,
+    printTip: "Khi in, chọn tỉ lệ 100% (Actual size) để ảnh ra đúng khổ.",
+    failed: "Không tạo được ảnh thẻ.",
+  },
+  en: {
+    another: "Choose another image",
+    loadingModel: "Loading the AI for the first time, only needed once…",
+    removing: "Removing the background. You can adjust the frame while waiting.",
+    retry: "Remove background again",
+    hint: "Move the frame so the top of the head and the chin fit inside the oval.",
+    alt: "Portrait to crop",
+    size: "Photo size",
+    background: "Background",
+    custom: "Custom color",
+    original: "Keep original",
+    paper: "Print paper",
+    photo: "Download ID photo (JPG)",
+    sheet: (count: number) => `Download print sheet, ${count} photos (PDF)`,
+    printTip: "Print at 100% (Actual size) to get the exact dimensions.",
+    failed: "Couldn't create the ID photo.",
+  },
+} as const;
+
+const chipClass = (active: boolean) =>
+  `rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+    active
+      ? "bg-primary text-white"
+      : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+  }`;
+const LEGEND_CLASS = "mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200";
+
+type Source = { file: File; url: string };
+type Cutout = { source: Source; blob: Blob; url: string };
+
+export default function IdPhotoMakerTool() {
+  const locale = useLocale();
+  const t = T[locale];
+  const [source, setSource] = useState<Source | null>(null);
+  const [cutout, setCutout] = useState<Cutout | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [removalError, setRemovalError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  const [crop, setCrop] = useCarriedState<PercentCrop | null>("id-photo.crop", null);
+  const [sizeId, setSizeId] = useCarriedState<string>("id-photo.size", "3x4");
+  const [paperId, setPaperId] = useCarriedState<string>("id-photo.paper", "10x15");
+  const [color, setColor] = useCarriedState<string>("id-photo.color", "#ffffff");
+  const [keepBackground, setKeepBackground] = useCarriedState("id-photo.keep", false);
+
+  const size = ID_PHOTO_SIZES.find((item) => item.id === sizeId)!;
+  const paper = PAPER_SIZES.find((item) => item.id === paperId)!;
+  const aspect = size.width / size.height;
+  const ready = cutout?.source === source ? cutout : null;
+
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false;
+    removeImageBackground(source.file, (percent) => {
+      if (!cancelled) setProgress(percent);
+    }).then(
+      (blob) => {
+        if (!cancelled) setCutout({ source, blob, url: URL.createObjectURL(blob) });
+      },
+      (err) => {
+        if (!cancelled) setRemovalError(backgroundRemovalError(err, locale));
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [source, attempt, locale]);
+
+  useEffect(() => () => void (source && URL.revokeObjectURL(source.url)), [source]);
+  useEffect(() => () => void (cutout && URL.revokeObjectURL(cutout.url)), [cutout]);
+
+  const seedCrop = (image: { width: number; height: number }, ratio: number) =>
+    setCrop(
+      centerCrop(
+        makeAspectCrop({ unit: "%", height: 90 }, ratio, image.width, image.height),
+        image.width,
+        image.height
+      )
+    );
+
+  const openFile = ([file]: File[]) => {
+    if (!file) return;
+    setRemovalError(null);
+    setError(null);
+    setProgress(null);
+    setSource({ file, url: URL.createObjectURL(file) });
+  };
+
+  if (!source) return <UploadZone onFilesSelected={openFile} />;
+
+  const image = keepBackground ? source.file : ready?.blob;
+  const canExport = Boolean(image && crop && crop.width > 0 && !busy);
+
+  const download = async (asSheet: boolean) => {
+    if (!image || !crop) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const area = {
+        x: crop.x / 100,
+        y: crop.y / 100,
+        width: crop.width / 100,
+        height: crop.height / 100,
+      };
+      const photo = await renderIdPhoto(image, area, size, keepBackground ? null : color);
+      const base = `${source.file.name.replace(/\.[^/.]+$/, "")}-${size.id}`;
+      if (asSheet) {
+        const sheet = await createPhotoSheet(await photo.arrayBuffer(), size, paper);
+        await saveBlob(sheet, `${base}-${paper.id}.pdf`);
+      } else {
+        await saveBlob(photo, `${base}.jpg`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.failed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-sm font-medium text-slate-600 dark:text-slate-300">
+          {source.file.name}
+        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busy}
+          onClick={() => {
+            setSource(null);
+            setCrop(null);
+          }}
+        >
+          <RotateCcw size={14} />
+          {t.another}
+        </Button>
+      </div>
+
+      {!ready && !removalError && (
+        <div role="status" className="rounded-xl bg-primary-light px-4 py-3 text-sm">
+          <p className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+            <Loader2 size={15} className="shrink-0 animate-spin text-primary" />
+            {progress === null ? t.removing : t.loadingModel}
+          </p>
+          {progress !== null && <ProgressBar value={progress} className="mt-2" />}
+        </div>
+      )}
+      {(removalError || error) && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+        >
+          <TriangleAlert size={15} className="shrink-0" />
+          <span className="min-w-0 flex-1">{error ?? removalError}</span>
+          {removalError && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setRemovalError(null);
+                setAttempt(attempt + 1);
+              }}
+            >
+              {t.retry}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="grid gap-5 sm:grid-cols-[1fr_260px]">
+        <div className="text-center">
+          <ReactCrop
+            crop={crop ?? undefined}
+            aspect={aspect}
+            keepSelection
+            minWidth={40}
+            onChange={(_, percent) => setCrop(percent)}
+            renderSelectionAddon={() => (
+              <div className="pointer-events-none absolute left-1/2 top-[12%] h-[62%] w-[58%] -translate-x-1/2 rounded-[50%] border-2 border-dashed border-primary/70" />
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
+            <img
+              src={keepBackground || !ready ? source.url : ready.url}
+              alt={t.alt}
+              className="max-h-[65vh] w-auto max-w-full"
+              style={{ backgroundColor: color }}
+              onLoad={(e) => {
+                const { naturalWidth: width, naturalHeight: height } = e.currentTarget;
+                setNatural({ width, height });
+                // Ảnh tách nền cùng cỡ ảnh gốc nên khung đang chỉnh vẫn đúng.
+                if (!crop) seedCrop({ width, height }, aspect);
+              }}
+            />
+          </ReactCrop>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t.hint}</p>
+        </div>
+
+        <div className="space-y-5">
+          <div role="group" aria-label={t.size}>
+            <p className={LEGEND_CLASS}>{t.size}</p>
+            <div className="flex flex-wrap gap-2">
+              {ID_PHOTO_SIZES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.id === sizeId}
+                  onClick={() => {
+                    setSizeId(item.id);
+                    if (natural) seedCrop(natural, item.width / item.height);
+                  }}
+                  className={chipClass(item.id === sizeId)}
+                >
+                  {item[locale]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div role="group" aria-label={t.background}>
+            <p className={LEGEND_CLASS}>{t.background}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {COLORS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  aria-pressed={!keepBackground && color === item.value}
+                  onClick={() => {
+                    setColor(item.value);
+                    setKeepBackground(false);
+                  }}
+                  className={`flex items-center gap-1.5 ${chipClass(!keepBackground && color === item.value)}`}
+                >
+                  <span
+                    aria-hidden
+                    className="h-3 w-3 rounded-full border border-slate-300"
+                    style={{ backgroundColor: item.value }}
+                  />
+                  {item[locale]}
+                </button>
+              ))}
+              <input
+                type="color"
+                aria-label={t.custom}
+                title={t.custom}
+                value={color}
+                onChange={(e) => {
+                  setColor(e.target.value);
+                  setKeepBackground(false);
+                }}
+                className="h-7 w-9 cursor-pointer rounded border border-slate-200 p-0.5 dark:border-slate-700"
+              />
+              <button
+                type="button"
+                aria-pressed={keepBackground}
+                onClick={() => setKeepBackground(true)}
+                className={chipClass(keepBackground)}
+              >
+                {t.original}
+              </button>
+            </div>
+          </div>
+
+          <div role="group" aria-label={t.paper}>
+            <p className={LEGEND_CLASS}>{t.paper}</p>
+            <div className="flex flex-wrap gap-2">
+              {PAPER_SIZES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.id === paperId}
+                  onClick={() => setPaperId(item.id)}
+                  className={chipClass(item.id === paperId)}
+                >
+                  {item[locale]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Button
+              className="w-full"
+              disabled={!canExport}
+              onClick={() => download(false)}
+            >
+              <Download size={15} />
+              {t.photo}
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full"
+              disabled={!canExport}
+              onClick={() => download(true)}
+            >
+              <Printer size={15} />
+              {t.sheet(layoutSheet(size, paper).positions.length)}
+            </Button>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.printTip}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

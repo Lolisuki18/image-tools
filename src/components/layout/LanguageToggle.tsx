@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "@/hooks/useLocale";
 import { localizedPath, stripLocale } from "@/lib/localePath";
+import { carryState } from "@/lib/carriedState";
 import { carryUploadOver } from "@/lib/pendingHandoff";
 import Tooltip from "@/components/ui/Tooltip";
 
@@ -20,6 +21,7 @@ export default function LanguageToggle() {
     try {
       localStorage.setItem("locale", target);
     } catch {}
+    carryState();
     carryUploadOver(stripLocale(pathname).slice(1));
     router.push(localizedPath(stripLocale(pathname), target));
   };

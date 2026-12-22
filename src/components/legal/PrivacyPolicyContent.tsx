@@ -4,7 +4,7 @@ import { Lock, EyeOff, Cookie, AlertCircle, Send } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
 import TelegramLink from "@/components/ui/TelegramLink";
 
-const LAST_UPDATED = "22/12/2026";
+const LAST_UPDATED = "23/12/2026";
 
 const T = {
   heroTitle: { vi: "Chính sách", en: "Privacy" },
@@ -36,8 +36,8 @@ const T = {
     en: "3. Cookies and on-device storage",
   },
   s3Para: {
-    vi: "Trang web không hiển thị quảng cáo và không dùng cookie theo dõi. Các tùy chọn của bạn (giao diện sáng/tối, ngôn ngữ, công cụ yêu thích...) chỉ được lưu trong trình duyệt trên máy bạn; bạn có thể xóa bất cứ lúc nào bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt.",
-    en: "This site shows no ads and uses no tracking cookies. Your preferences (light/dark theme, language, favorite tools...) are stored only in the browser on your device; you can erase them at any time by clearing this site's data in your browser settings.",
+    vi: "Trang web không hiển thị quảng cáo và không dùng cookie theo dõi. Các tùy chọn của bạn (giao diện sáng/tối, ngôn ngữ, công cụ yêu thích...) chỉ được lưu trong trình duyệt trên máy bạn; bạn có thể xóa bất cứ lúc nào bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt. Riêng chữ ký chỉ được lưu khi bạn tự bấm “Lưu chữ ký này để dùng lại” trong công cụ Ký PDF, cũng chỉ nằm trên máy bạn, và xóa được ngay tại đó.",
+    en: "This site shows no ads and uses no tracking cookies. Your preferences (light/dark theme, language, favorite tools...) are stored only in the browser on your device; you can erase them at any time by clearing this site's data in your browser settings. A signature is stored only if you choose “Save this signature for next time” in the Sign PDF tool; it also stays on your device, and you can delete it right there.",
   },
   s4Title: {
     vi: "4. Thay đổi chính sách & Quyền trẻ em",
