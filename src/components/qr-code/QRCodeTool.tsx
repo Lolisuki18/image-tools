@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useEffect, useMemo, useState } from "react";
 import type {
   ContactData,
@@ -50,10 +51,10 @@ function useDebounce<T>(value: T, delayMs: number = 250): T {
 
 export default function QRCodeTool() {
   const locale = useLocale();
-  const [activeTab, setActiveTab] = useState<QRTab>("vietqr");
+  const [activeTab, setActiveTab] = useCarriedState<QRTab>("qr.activeTab", "vietqr");
 
   // Dữ liệu từng tab
-  const [vietQrData, setVietQrData] = useState<VietQRData>({
+  const [vietQrData, setVietQrData] = useCarriedState<VietQRData>("qr.vietQrData", {
     bankBin: VIETNAM_BANKS[0].bin,
     accountNumber: "",
     accountName: "",
@@ -61,16 +62,16 @@ export default function QRCodeTool() {
     message: "",
   });
 
-  const [urlData, setUrlData] = useState<string>("https://");
-  const [textData, setTextData] = useState<string>("");
-  const [wifiData, setWifiData] = useState<WifiData>({
+  const [urlData, setUrlData] = useCarriedState<string>("qr.urlData", "https://");
+  const [textData, setTextData] = useCarriedState<string>("qr.textData", "");
+  const [wifiData, setWifiData] = useCarriedState<WifiData>("qr.wifiData", {
     ssid: "",
     password: "",
     encryption: "WPA",
     hidden: false,
   });
 
-  const [contactData, setContactData] = useState<ContactData>({
+  const [contactData, setContactData] = useCarriedState<ContactData>("qr.contactData", {
     firstName: "",
     lastName: "",
     phone: "",
@@ -80,30 +81,33 @@ export default function QRCodeTool() {
     url: "",
   });
 
-  const [emailData, setEmailData] = useState<EmailData>({
+  const [emailData, setEmailData] = useCarriedState<EmailData>("qr.emailData", {
     email: "",
     subject: "",
     body: "",
   });
 
-  const [phoneData, setPhoneData] = useState<PhoneData>({
+  const [phoneData, setPhoneData] = useCarriedState<PhoneData>("qr.phoneData", {
     phone: "",
   });
 
-  const [smsData, setSmsData] = useState<SmsData>({
+  const [smsData, setSmsData] = useCarriedState<SmsData>("qr.smsData", {
     phone: "",
     message: "",
   });
 
   // Tùy chọn giao diện
-  const [styleOptions, setStyleOptions] = useState<QRStyleOptions>({
-    foregroundColor: "#000000",
-    backgroundColor: "#ffffff",
-    transparentBackground: false,
-    dotStyle: "square",
-    cornerEyeStyle: "square",
-    errorCorrectionLevel: "M",
-  });
+  const [styleOptions, setStyleOptions] = useCarriedState<QRStyleOptions>(
+    "qr.styleOptions",
+    {
+      foregroundColor: "#000000",
+      backgroundColor: "#ffffff",
+      transparentBackground: false,
+      dotStyle: "square",
+      cornerEyeStyle: "square",
+      errorCorrectionLevel: "M",
+    }
+  );
 
   // Chuyển đổi dữ liệu form sang chuỗi dữ liệu mã QR
   const rawQRData = useMemo(() => {
