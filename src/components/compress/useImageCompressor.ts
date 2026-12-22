@@ -1,16 +1,21 @@
 "use client";
 
-import { createId, withExtension, withTimeout, runWithConcurrency } from "@/lib/async";
+import {
+  assertWebP,
+  createId,
+  fileNameForBlob,
+  withExtension,
+  withTimeout,
+  runWithConcurrency,
+} from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
+import { compressImageFile } from "@/lib/imageCompress";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { CompressImageItem } from "./types";
 
 const COMPRESSION_TIMEOUT_MS = 30_000;
-
-const MAX_WIDTH_OR_HEIGHT = 4096;
 
 const MAX_CONCURRENT_COMPRESSIONS = 3;
 
@@ -36,47 +41,50 @@ export function useImageCompressor() {
 
       try {
         const fileType = convertToWebP ? "image/webp" : undefined;
+        // Mỗi lần thử có signal riêng: hết giờ chỉ huỷ lần đó, lần thử lại vẫn chạy được.
+        const attempt = (useWebWorker: boolean, timeoutMessage: string) => {
+          const inner = new AbortController();
+          controller.signal.addEventListener("abort", () => inner.abort(), {
+            once: true,
+          });
+          return withTimeout(
+            compressImageFile(fileToCompress, {
+              quality,
+              fileType,
+              signal: inner.signal,
+              useWebWorker,
+            }),
+            COMPRESSION_TIMEOUT_MS,
+            timeoutMessage,
+            () => inner.abort()
+          );
+        };
+
         let compressedBlob: Blob;
         try {
-          compressedBlob = await withTimeout(
-            imageCompression(fileToCompress, {
-              useWebWorker: true,
-              initialQuality: quality / 100,
-              maxSizeMB: 50,
-              maxWidthOrHeight: MAX_WIDTH_OR_HEIGHT,
-              fileType,
-              signal: controller.signal,
-            }),
-            COMPRESSION_TIMEOUT_MS,
+          compressedBlob = await attempt(
+            true,
             locale === "en"
               ? "Compressing the image is taking too long (worker stalled)"
-              : "Nén ảnh mất quá nhiều thời gian (worker bị treo)",
-            () => controller.abort()
+              : "Nén ảnh mất quá nhiều thời gian (worker bị treo)"
           );
-        } catch {
-          compressedBlob = await withTimeout(
-            imageCompression(fileToCompress, {
-              useWebWorker: false,
-              initialQuality: quality / 100,
-              maxSizeMB: 50,
-              maxWidthOrHeight: MAX_WIDTH_OR_HEIGHT,
-              fileType,
-              signal: controller.signal,
-            }),
-            COMPRESSION_TIMEOUT_MS,
+        } catch (error) {
+          if (controller.signal.aborted) throw error;
+          compressedBlob = await attempt(
+            false,
             locale === "en"
               ? "Couldn't compress this image, please try another one"
-              : "Không thể nén ảnh này, vui lòng thử ảnh khác",
-            () => controller.abort()
+              : "Không thể nén ảnh này, vui lòng thử ảnh khác"
           );
         }
 
         if (!isCurrent()) return;
+        assertWebP(convertToWebP, compressedBlob, locale);
         abortControllersRef.current.delete(id);
         const compressedUrl = URL.createObjectURL(compressedBlob);
         const outputFileName = convertToWebP
           ? withExtension(fileToCompress.name, "webp")
-          : fileToCompress.name;
+          : fileNameForBlob(fileToCompress.name, compressedBlob);
 
         setItems((prev) =>
           prev.map((item) => {

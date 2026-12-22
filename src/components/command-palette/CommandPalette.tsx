@@ -14,6 +14,7 @@ import { toolMatchesQuery } from "@/lib/textSearch";
 import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
 import { getAvailableTools } from "@/lib/tools";
+import { localizedPath } from "@/lib/localePath";
 import { useLocale } from "@/hooks/useLocale";
 
 const MAX_RESULTS = 8;
@@ -83,9 +84,9 @@ function CommandPaletteDialog() {
         setPendingHandoff({ files: handoffFiles, suggestedToolSlug: slug });
       }
       close();
-      router.push(`/${slug}`);
+      router.push(localizedPath(`/${slug}`, locale));
     },
-    [close, router]
+    [close, router, locale]
   );
 
   const results = getAvailableTools()

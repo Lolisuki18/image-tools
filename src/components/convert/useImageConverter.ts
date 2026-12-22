@@ -1,6 +1,12 @@
 "use client";
 
-import { createId, withExtension, withTimeout, runWithConcurrency } from "@/lib/async";
+import {
+  assertWebP,
+  createId,
+  withExtension,
+  withTimeout,
+  runWithConcurrency,
+} from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
@@ -53,6 +59,7 @@ export function useImageConverter() {
           () => controller.abort()
         );
         if (!isCurrent()) return;
+        assertWebP(targetFormat === "webp", convertedBlob, locale);
         abortControllersRef.current.delete(id);
         const convertedUrl = URL.createObjectURL(convertedBlob);
         const outputFileName = withExtension(

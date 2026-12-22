@@ -6,6 +6,7 @@ import { ImagePlus, Sparkles, X } from "lucide-react";
 import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
 import { tools } from "@/lib/tools";
+import { localizedPath } from "@/lib/localePath";
 import { useLocale } from "@/hooks/useLocale";
 
 // Các việc hay làm nhất với một bức ảnh. File được chuyển sang tool qua pendingHandoff,
@@ -68,7 +69,7 @@ export default function HeroDropZone() {
 
   const go = (slug: string) => {
     setPendingHandoff({ files, suggestedToolSlug: slug });
-    router.push(`/${slug}`);
+    router.push(localizedPath(`/${slug}`, locale));
   };
 
   const actions = ACTION_SLUGS.map((slug) => tools.find((t) => t.slug === slug)).filter(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { fileNameForBlob } from "@/lib/async";
 import JSZip from "jszip";
 import { encodeCanvas, resolveImageFormat, type CropRectPx } from "@/lib/imageCanvas";
 import { FORMAT_EXTENSION } from "@/lib/imageConversion";
@@ -74,7 +75,8 @@ export function useGridSplitter() {
 
         const zip = new JSZip();
         results.forEach((blob, i) => {
-          zip.file(`tile-${String(i + 1).padStart(2, "0")}.${ext}`, blob);
+          const name = `tile-${String(i + 1).padStart(2, "0")}.${ext}`;
+          zip.file(fileNameForBlob(name, blob), blob);
         });
         const zipBlob = await zip.generateAsync({ type: "blob" });
         await saveBlob(zipBlob, "image-grid-splitter.zip");
