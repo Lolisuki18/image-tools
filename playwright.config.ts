@@ -26,6 +26,16 @@ export default defineConfig({
         channel: process.env.CI ? undefined : "chrome",
       },
     },
+    // WebKit (gần Safari) chỉ chạy ở CI, nơi trình duyệt này được cài sẵn.
+    ...(process.env.CI
+      ? [
+          {
+            name: "webkit",
+            testMatch: "safari.spec.ts",
+            use: { ...devices["Desktop Safari"] },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: `npm run start -- -p ${PORT}`,

@@ -16,9 +16,6 @@ jobs:
     env:
       # Bắt buộc cho build production (xem src/lib/seo.ts). Giá trị giả cho CI.
       NEXT_PUBLIC_SITE_URL: https://ci.example.com
-      # CI build với CSP chặn thật: E2E sẽ lỗi nếu chính sách làm hỏng tool nào
-      # (xem src/lib/csp.ts). Production tự quyết định bằng cách đặt biến này khi build.
-      CSP_ENFORCE: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -44,8 +41,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
 
       - name: E2E tests
         run: npm run test:e2e

@@ -26,14 +26,15 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          // Mặc định Report-Only (chỉ báo vi phạm ở console); CSP_ENFORCE=1 để chặn thật.
+          // Production chặn thật; CSP_ENFORCE=0 để tạm quay về chỉ báo vi phạm ở console.
           cspHeader({
             isDev: process.env.NODE_ENV !== "production",
-            enforce: process.env.CSP_ENFORCE === "1",
+            enforce:
+              process.env.NODE_ENV === "production" && process.env.CSP_ENFORCE !== "0",
           }),
         ],
       },
-      ...["models", "onnx", "tesseract", "pdfjs", "fonts"].map((dir) => ({
+      ...["models", "onnx", "tesseract", "pdfjs", "fonts", "vendor"].map((dir) => ({
         source: `/${dir}/:path*`,
         headers: [{ key: "Cache-Control", value: HEAVY_ASSET_CACHE }],
       })),

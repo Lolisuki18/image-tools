@@ -42,6 +42,7 @@ Tất cả đều là `NEXT_PUBLIC_*` (đọc ở client) — **không đặt se
 - `public/pdfjs` — worker, wasm và font của `pdfjs-dist`
 - `public/tesseract` — worker, core và dữ liệu ngôn ngữ (en, vi) của tesseract.js
 - `public/onnx` — runtime wasm của `onnxruntime-web`
+- `public/vendor` — `browser-image-compression` cho Web Worker (mặc định thư viện tải từ CDN)
 
 ## Cấu trúc
 
@@ -57,13 +58,13 @@ e2e/                Test Playwright (smoke, luồng tool, trợ năng, offline) 
 
 Ghi chú:
 
-- **Đa ngôn ngữ:** chuỗi vi/en nằm cục bộ trong từng component, locale lưu ở `localStorage` (`useLocale`); chưa có URL riêng cho tiếng Anh.
+- **Đa ngôn ngữ:** URL quyết định ngôn ngữ: `/merge-pdf` là tiếng Việt, `/en/merge-pdf` là tiếng Anh ([`localePath.ts`](src/lib/localePath.ts)). Chuỗi vi/en nằm cục bộ trong từng component; link nội bộ dùng [`LocaleLink`](src/components/ui/LocaleLink.tsx) hoặc `localizedPath()`. **Thêm tool mới thì thêm cả `src/app/en/<slug>/page.tsx`** (metadata tiếng Anh lấy từ `tools.ts`). `localStorage` chỉ nhớ lựa chọn để lần sau mở thẳng `/en`.
 - **`serverExternalPackages: ["tesseract.js"]`** trong `next.config.ts` để tránh việc build trace nhầm export dành cho Node của tesseract.js.
-- **Cache:** `next.config.ts` đặt `Cache-Control` 7 ngày cho `/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`. Nếu thay file model, hãy đổi tên file.
-- **Offline (service worker):** [`public/sw.js`](public/sw.js) cache-first cho tài nguyên nặng (`/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`) và `/_next/static`, network-first (rơi về bản cache) cho trang HTML; không bao giờ cache `/api/*`. Tên file model/WASM không có hash nên **khi thay file phải tăng `HEAVY_CACHE` (v1 → v2)** trong `sw.js`. SW chỉ đăng ký ở production (dev tự gỡ SW và cache cũ). Riêng xóa nền (`@imgly/background-removal`) vẫn tải model từ CDN của thư viện lần đầu nên chưa chạy offline hoàn toàn.
-- **CSP:** [`src/lib/csp.ts`](src/lib/csp.ts) sinh `Content-Security-Policy-Report-Only` (chỉ báo vi phạm ở console). Đặt `CSP_ENFORCE=1` **trước khi build** để chặn thật. Trang tĩnh nên dùng `unsafe-inline` cho script hydrate (không dùng được nonce). E2E tự bắt mọi sự kiện `securitypolicyviolation` nên nếu thêm dịch vụ bên ngoài mà quên khai báo, test sẽ lỗi.
+- **Cache:** `next.config.ts` đặt `Cache-Control` 7 ngày cho `/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`, `/vendor`. Nếu thay file model, hãy đổi tên file.
+- **Offline (service worker):** [`public/sw.js`](public/sw.js) cache-first cho tài nguyên nặng (`/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`, `/vendor`) và `/_next/static`, network-first (rơi về bản cache) cho trang HTML; không bao giờ cache `/api/*`. Tên file model/WASM không có hash nên **khi thay file phải tăng `HEAVY_CACHE` (v1 → v2)** trong `sw.js`. SW chỉ đăng ký ở production (dev tự gỡ SW và cache cũ). Riêng xóa nền (`@imgly/background-removal`) vẫn tải model từ CDN của thư viện lần đầu nên chưa chạy offline hoàn toàn.
+- **CSP:** [`src/lib/csp.ts`](src/lib/csp.ts) sinh `Content-Security-Policy`, chặn thật ở production. Đặt `CSP_ENFORCE=0` **trước khi build** để tạm quay về Report-Only (chỉ báo vi phạm ở console). Trang tĩnh nên dùng `unsafe-inline` cho script hydrate (không dùng được nonce); `unsafe-eval` cần cho thư viện xóa nền. E2E tự bắt mọi sự kiện `securitypolicyviolation` nên nếu thêm dịch vụ bên ngoài mà quên khai báo, test sẽ lỗi.
 - **Web Share Target:** service worker chặn `POST /api/share-target`, lưu file vào IndexedDB rồi chuyển về `/?shared=1`. Schema IndexedDB trong `sw.js` phải khớp `src/lib/idb.ts`. Route `src/app/api/share-target` chỉ là dự phòng khi service worker chưa active.
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy prettier, lint, typecheck, test và build trên mỗi push/PR. Build production cần `NEXT_PUBLIC_SITE_URL` (workflow đặt giá trị giả).
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy prettier, lint, typecheck, unit test, build và E2E (Chromium, cộng `safari.spec.ts` trên WebKit) khi push lên `main` và trên mỗi PR. Build production cần `NEXT_PUBLIC_SITE_URL` (workflow đặt giá trị giả).
 - **Suy luận ONNX (upscale, xóa logo)** chạy trong Web Worker ([`src/lib/ai/onnx.worker.ts`](src/lib/ai/onnx.worker.ts)) để không đơ giao diện; nếu không tạo được worker thì tự rơi về main thread ([`onnxClient.ts`](src/lib/ai/onnxClient.ts)). Nén ảnh, OCR và pdf.js vốn đã chạy trong worker của thư viện tương ứng.
 - **HEIC/HEIF (ảnh iPhone):** giải mã sang PNG bằng `heic-to` (libheif WASM, nạp lười khi chọn file HEIC) trong [`src/lib/heic.ts`](src/lib/heic.ts); hiện được nhận ở tool _Đổi định dạng ảnh_. Chưa xuất được AVIF vì trình duyệt không mã hóa AVIF qua canvas.
 - **Nén PDF** có hai chế độ. _Giữ chữ_ (mặc định, [`src/lib/pdf/compressKeepText.ts`](src/lib/pdf/compressKeepText.ts)) chỉ nén lại ảnh JPEG nhúng nên chữ/liên kết còn nguyên, và trả về bản gốc nếu không nhỏ hơn. _Chuyển thành ảnh_ ([`src/lib/pdf/compress.ts`](src/lib/pdf/compress.ts)) vẽ từng trang thành JPEG rồi dựng lại PDF — chữ trở thành ảnh, và với PDF chủ yếu là chữ kết quả có thể lớn hơn (UI có cảnh báo).

@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "public/pdfjs/**",
     "public/tesseract/**",
     "public/onnx/**",
+    "public/vendor/**",
     "public/sw.js",
     // Chỉ chứa workflow YAML; thư mục con do công cụ ngoài tự sinh ra.
     ".github/**",
