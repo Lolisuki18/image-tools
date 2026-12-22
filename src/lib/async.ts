@@ -12,6 +12,17 @@ export function withExtension(name: string, ext: string) {
   return `${base}.${ext}`;
 }
 
+/** Tên chưa có trong `used` (thêm -1, -2… nếu trùng) và ghi nhận luôn vào `used`. */
+export function uniqueName(name: string, used: Set<string>) {
+  const dotIndex = name.lastIndexOf(".");
+  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
+  const ext = dotIndex >= 0 ? name.slice(dotIndex) : "";
+  let result = name;
+  for (let i = 1; used.has(result); i++) result = `${base}-${i}${ext}`;
+  used.add(result);
+  return result;
+}
+
 /** Safari không mã hoá được WebP từ canvas mà lặng lẽ trả về PNG → sửa đuôi cho đúng nội dung. */
 export function fileNameForBlob(name: string, blob: Blob) {
   return blob.type === "image/png" && /\.webp$/i.test(name)

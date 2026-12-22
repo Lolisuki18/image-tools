@@ -4,10 +4,8 @@ import type { Tool } from "@/lib/tools";
 import { Clock, Star } from "lucide-react";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
 import { Badge } from "@/components/ui/Badge";
-import { getHoverDemoKind } from "@/lib/toolHoverDemo";
 import { useLocale } from "@/hooks/useLocale";
 import TiltCardShell from "./TiltCardShell";
-import ToolCardHoverDemo from "./ToolCardHoverDemo";
 
 const accentMap: Record<string, { icon: string; bg: string; border: string }> = {
   indigo: {
@@ -179,12 +177,6 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-0 transition-opacity duration-300 group-hover:opacity-60 dark:bg-grid-pattern-dark"
-        />
-
-        <ToolCardHoverDemo
-          kind={getHoverDemoKind(tool.slug)}
-          accentColor={tool.accentColor}
-          className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
         />
 
         <span

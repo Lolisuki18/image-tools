@@ -8,7 +8,7 @@ import ToolFaqSection from "@/components/tools/ToolFaqSection";
 import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import StepGuide from "@/components/ui/StepGuide";
-import { tools } from "@/lib/tools";
+import { getRelatedTools } from "@/lib/tools";
 import { useLocale, type Locale } from "@/hooks/useLocale";
 
 type Bilingual<T> = { vi: T; en: T };
@@ -44,9 +44,7 @@ export default function ToolPageShell({
   children: ReactNode;
 }) {
   const locale: Locale = useLocale();
-  const otherTools = tools
-    .filter((tool) => tool.slug !== slug && tool.available)
-    .slice(0, 3);
+  const otherTools = getRelatedTools(slug);
 
   return (
     <>

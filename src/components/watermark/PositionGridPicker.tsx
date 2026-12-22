@@ -41,7 +41,8 @@ const LABEL_EN: Record<GridPosition, string> = {
 };
 
 type PositionGridPickerProps = {
-  value: GridPosition;
+  /** null: không ô nào được chọn (vd đang dùng vị trí tự kéo). */
+  value: GridPosition | null;
   onChange: (position: GridPosition) => void;
   disabled?: boolean;
 };

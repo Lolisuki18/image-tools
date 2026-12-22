@@ -37,7 +37,7 @@ export default function BeforeAfterSlider({
 
       <div
         className={`absolute inset-0 pointer-events-none ${checkerboardAfter ? "bg-checkerboard" : ""}`}
-        style={{ clipPath: `inset(0 ${100 - sliderValue}% 0 0)` }}
+        style={{ clipPath: `inset(0 0 0 ${sliderValue}%)` }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
         <img

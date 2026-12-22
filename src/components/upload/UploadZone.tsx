@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { consumePendingHandoff } from "@/lib/pendingHandoff";
+import {
+  consumePendingHandoff,
+  forgetUpload,
+  rememberUpload,
+} from "@/lib/pendingHandoff";
 import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
 import { stripLocale } from "@/lib/localePath";
@@ -27,6 +31,10 @@ const T = {
   pasteHint: { vi: "Ctrl+V để dán từ clipboard", en: "Ctrl+V to paste from clipboard" },
 } as const;
 
+function currentSlug() {
+  return stripLocale(window.location.pathname).replace(/^\/+|\/+$/g, "");
+}
+
 type UploadZoneProps = {
   onFilesSelected: (files: File[]) => void;
   acceptedTypes?: string[];
@@ -51,6 +59,7 @@ export default function UploadZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const dragCounter = useRef(0);
+  const hasFilesRef = useRef(false);
 
   const handleZoneClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const zone = zoneRef.current;
@@ -112,6 +121,8 @@ export default function UploadZone({
 
       if (ready.length > 0) {
         setCompact(true);
+        rememberUpload(currentSlug(), ready, hasFilesRef.current);
+        hasFilesRef.current = true;
         onFilesSelected(ready);
       }
     },
@@ -125,7 +136,9 @@ export default function UploadZone({
     handleFilesRef.current = handleFiles;
   }, [handleFiles]);
   useEffect(() => {
-    const slug = stripLocale(window.location.pathname).replace(/^\/+|\/+$/g, "");
+    // Vùng tải lên vừa hiện ra = tool đang trống, file nhớ từ trước không còn đúng nữa.
+    forgetUpload();
+    const slug = currentSlug();
     const handoff = slug ? consumePendingHandoff(slug) : null;
     if (handoff) handleFilesRef.current(handoff.files);
   }, []);
