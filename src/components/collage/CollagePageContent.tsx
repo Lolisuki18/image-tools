@@ -77,7 +77,7 @@ const copy: ToolPageCopy = {
       },
       {
         icon: ShieldCheck,
-        title: "100% Bảo mật & Miễn phí",
+        title: "Miễn phí, xử lý trên máy bạn",
         description: "Ảnh được xử lý trên trình duyệt — không rời khỏi thiết bị.",
         color: "emerald" as const,
       },
@@ -97,7 +97,7 @@ const copy: ToolPageCopy = {
       },
       {
         icon: ShieldCheck,
-        title: "100% Secure & Free",
+        title: "Free & On Your Device",
         description:
           "Photos are processed in your browser — they never leave your device.",
         color: "emerald" as const,

@@ -66,7 +66,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Đặc biệt quan trọng vì ảnh xử lý ở đây thường chứa thông tin nhạy cảm — xử lý hoàn toàn trên trình duyệt.",
     color: "emerald" as const,
@@ -89,7 +89,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "Especially important since images here often contain sensitive info — processed entirely in your browser.",
     color: "emerald" as const,

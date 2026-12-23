@@ -68,27 +68,27 @@ const T = {
     en: "Every computation runs directly in your device's own RAM and CPU/GPU using Canvas 2D, WebGL, and ONNX WebAssembly AI technology. Your original image or document file never leaves your device.",
   },
   whyTitle: {
-    vi: "Vì sao xử lý trên trình duyệt (Client-side) là tương lai?",
-    en: "Why is browser-side (client-side) processing the future?",
+    vi: "Vì sao chúng tôi chọn xử lý trên trình duyệt (Client-side)?",
+    en: "Why did we choose browser-side (client-side) processing?",
   },
   whyIntro: {
-    vi: "Phần lớn công cụ trực tuyến hiện nay yêu cầu bạn tải file lên máy chủ đám mây của họ để xử lý rồi mới tải kết quả về. Chúng tôi chọn hướng đi bảo mật tối đa:",
-    en: "Most online tools today require you to upload your file to their cloud server for processing before downloading the result. We chose the maximum-security path instead:",
+    vi: "Nhiều công cụ trực tuyến yêu cầu bạn tải file lên máy chủ đám mây của họ để xử lý rồi mới tải kết quả về. Chúng tôi chọn cách khác, để file không rời khỏi máy bạn:",
+    en: "Many online tools require you to upload your file to their cloud server for processing before downloading the result. We chose a different way, so your files never leave your device:",
   },
-  card1Title: { vi: "Bảo mật 100%", en: "100% Secure" },
+  card1Title: { vi: "File ở lại máy bạn", en: "Files stay with you" },
   card1Desc: {
-    vi: "File của bạn không gửi đi bất kỳ đâu. Ảnh CCCD, hợp đồng mật biến mất ngay khi bạn đóng tab.",
-    en: "Your file is never sent anywhere. ID photos and confidential contracts disappear the moment you close the tab.",
+    vi: "File của bạn không bị tải lên máy chủ. Việc làm dở được lưu nháp trên chính máy bạn tối đa 24 giờ, xóa được bất cứ lúc nào.",
+    en: "Your file is never uploaded. Unfinished work is kept as a draft on your own device for up to 24 hours, and you can delete it anytime.",
   },
   card2Title: { vi: "Không mất thời gian upload", en: "No upload wait time" },
   card2Desc: {
-    vi: "Xử lý ngay tức khắc trên máy. Dung lượng file 50MB hay 100MB đều không bị nghẽn mạng.",
-    en: "Processed instantly on your device. A 50MB or 100MB file is never bottlenecked by your connection.",
+    vi: "Xử lý ngay trên máy. Dung lượng file 50MB hay 100MB đều không bị nghẽn mạng.",
+    en: "Processed right on your device. A 50MB or 100MB file is never bottlenecked by your connection.",
   },
   card3Title: { vi: "Hoạt động khi mạng yếu", en: "Works on a weak connection" },
   card3Desc: {
-    vi: "Sau khi tải trang lần đầu, các thuật toán đã nằm sẵn trong bộ nhớ đệm trình duyệt của bạn.",
-    en: "After the first page load, the algorithms are already cached in your browser.",
+    vi: "Sau lần dùng đầu tiên, phần lớn công cụ đã nằm sẵn trong bộ nhớ đệm trình duyệt của bạn.",
+    en: "After the first use, most tools are already cached in your browser.",
   },
   toolsTitle: { vi: "Các công cụ hiện có", en: "Available tools" },
   toolsSubtitle: {
