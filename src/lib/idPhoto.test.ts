@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import {
   createPhotoSheet,
+  cropAroundHead,
+  HEAD_GUIDE,
   ID_PHOTO_SIZES,
   layoutSheet,
   PAPER_SIZES,
@@ -59,4 +61,32 @@ it("tờ in PDF đúng kích thước giấy thật", async () => {
   const page = (await PDFDocument.load(await blob.arrayBuffer())).getPage(0);
   expect((page.getWidth() / 72) * 25.4).toBeCloseTo(102);
   expect((page.getHeight() / 72) * 25.4).toBeCloseTo(152);
+});
+
+describe("cropAroundHead", () => {
+  const image = { width: 3000, height: 4000 };
+
+  it("đặt đỉnh đầu và cằm đúng khung hướng dẫn", () => {
+    const head = { top: 0.3, bottom: 0.5, centerX: 0.4 };
+    const crop = cropAroundHead(head, image, 3 / 4);
+    const inCrop = (y: number) => (y * 100 - crop.y) / crop.height;
+    expect(inCrop(head.top)).toBeCloseTo(HEAD_GUIDE.top);
+    expect(inCrop(head.bottom)).toBeCloseTo(HEAD_GUIDE.top + HEAD_GUIDE.height);
+    expect(crop.x + crop.width / 2).toBeCloseTo(40);
+    expect((crop.width * 3000) / (crop.height * 4000)).toBeCloseTo(3 / 4);
+  });
+
+  it("không vượt ra ngoài ảnh khi mặt sát mép hoặc quá lớn", () => {
+    for (const head of [
+      { top: -0.05, bottom: 0.2, centerX: 0.05 },
+      { top: 0.05, bottom: 0.95, centerX: 0.95 },
+    ]) {
+      const crop = cropAroundHead(head, image, 1);
+      expect(crop.x).toBeGreaterThanOrEqual(0);
+      expect(crop.y).toBeGreaterThanOrEqual(0);
+      expect(crop.x + crop.width).toBeLessThanOrEqual(100.001);
+      expect(crop.y + crop.height).toBeLessThanOrEqual(100.001);
+      expect((crop.width * 3000) / (crop.height * 4000)).toBeCloseTo(1);
+    }
+  });
 });
