@@ -65,3 +65,6 @@ docs
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# generated at predev/prebuild — see scripts/build-licenses.mjs
+/public/third-party-licenses.txt

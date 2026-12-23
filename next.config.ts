@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   // (see src/components/ocr/useOcr.ts). This opts it out of that tracing —
   // see https://github.com/naptha/tesseract.js/issues/868.
   serverExternalPackages: ["tesseract.js"],
+  poweredByHeader: false,
 
   async headers() {
     return [

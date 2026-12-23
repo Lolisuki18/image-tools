@@ -25,6 +25,10 @@ Tất cả đều là `NEXT_PUBLIC_*` (đọc ở client) — **không đặt se
 | `NEXT_PUBLIC_SITE_URL`                                                          | Domain chính thức, dùng cho canonical / sitemap / OG. **Bắt buộc khi build production** (trên Vercel: đặt trong Project Settings → Environment Variables cho môi trường Production). Preview deployment của Vercel tự dùng URL của chính deployment nên không cần. |
 | `NEXT_PUBLIC_DONATE_BANK_ID`, `NEXT_PUBLIC_DONATE_ACCOUNT_NO`, `…_ACCOUNT_NAME` | Để trống cả ba để ẩn nút donate.                                                                                                                                                                                                                                   |
 
+## Giấy phép
+
+Picsmith dùng giấy phép [AGPL-3.0](LICENSE) (bắt buộc, vì `@imgly/background-removal` theo AGPL-3.0). Giấy phép của model và phông nằm trong [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt); `scripts/build-licenses.mjs` gom thêm giấy phép của mọi thư viện vào `/third-party-licenses.txt`. Khi repo đã công khai, đặt `NEXT_PUBLIC_SOURCE_URL` để hiện link mã nguồn ở chân trang. Tên và logo Picsmith không nằm trong giấy phép này.
+
 ## Scripts
 
 | Lệnh                | Việc làm                                                                                 |
