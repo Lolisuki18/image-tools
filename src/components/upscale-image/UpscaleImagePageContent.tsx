@@ -72,7 +72,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Model AI chạy ngay trên trình duyệt của bạn — ảnh không rời khỏi thiết bị.",
     color: "emerald" as const,
@@ -95,7 +95,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "The AI model runs right in your browser — your image never leaves your device.",
     color: "emerald" as const,
