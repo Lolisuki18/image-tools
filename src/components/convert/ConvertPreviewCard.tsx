@@ -22,7 +22,6 @@ import ContextMenu from "@/components/ui/ContextMenu";
 import { copyImageUrlToClipboard } from "@/lib/clipboardImage";
 import { saveBlob } from "@/lib/saveBlob";
 import { showToast } from "@/lib/toast";
-import { useExitTransition } from "@/hooks/useExitTransition";
 import { useContextMenu } from "@/hooks/useContextMenu";
 import { useLocale } from "@/hooks/useLocale";
 import type { ConvertImageItem } from "./types";
@@ -34,7 +33,6 @@ type ConvertPreviewCardProps = {
 
 export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCardProps) {
   const locale = useLocale();
-  const { exiting, requestRemove } = useExitTransition(() => onRemove(item.id));
   const [showCompare, setShowCompare] = useState(false);
   const [copied, setCopied] = useState(false);
   const contextMenu = useContextMenu();
@@ -63,9 +61,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
   };
 
   return (
-    <div
-      className={`list-item-exit animate-fade-slide-up flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md ${exiting ? "is-exiting" : ""}`}
-    >
+    <div className="overflow-hidden animate-fade-slide-up flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
       {/* Thumbnail */}
       <div className="relative h-16 w-16 shrink-0">
         <div
@@ -197,7 +193,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
         <Button
           variant="ghost"
           size="sm"
-          onClick={requestRemove}
+          onClick={() => onRemove(item.id)}
           className="p-1.5 text-slate-400 hover:text-red-500"
           title={locale === "en" ? "Remove image" : "Xóa ảnh"}
           aria-label={locale === "en" ? "Remove image" : "Xóa ảnh"}
@@ -239,7 +235,7 @@ export default function ConvertPreviewCard({ item, onRemove }: ConvertPreviewCar
             {
               label: locale === "en" ? "Remove" : "Xóa",
               icon: Trash2,
-              onClick: requestRemove,
+              onClick: () => onRemove(item.id),
               danger: true,
             },
           ]}

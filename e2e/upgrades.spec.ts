@@ -522,13 +522,16 @@ test("ghép PDF: đổi ngôn ngữ giữ thứ tự, trang đã xóa và góc x
   const right = page.getByRole("button", { name: "Chuyển trang sang phải" });
   await expect(right).toHaveCount(3);
   await right.first().click(); // 2, 1, 3
-  await page.getByRole("button", { name: "Xóa trang này" }).last().click(); // 2, 1
   await page.getByRole("button", { name: "Xoay 90 độ" }).first().click();
-
+  // Xóa rồi đổi ngôn ngữ ngay: lệnh xóa phải có hiệu lực tức thì, không chờ hiệu ứng nào.
+  await page
+    .getByRole("button", { name: "Xóa trang này" })
+    .last()
+    .evaluate((button: HTMLElement) => button.click()); // 2, 1
   await page
     .getByRole("button", { name: /^EN — / })
     .first()
-    .click();
+    .evaluate((button: HTMLElement) => button.click());
   await expect(page.getByRole("button", { name: "Move page right" })).toHaveCount(2);
   const save = page.getByRole("button", { name: "Download merged PDF" });
   await expect(save).toBeEnabled();

@@ -161,6 +161,7 @@ function CommandPaletteDialog() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={T.placeholder[locale]}
+            aria-label={T.placeholder[locale]}
             className="flex-1 bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-slate-500"
           />
           <button

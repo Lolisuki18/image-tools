@@ -393,7 +393,7 @@ test("OCR: nhận ra chữ in rõ trong ảnh", async ({ page }) => {
   await page.locator("#ocr-lang").selectOption({ index: 0 });
   await page.getByRole("button", { name: "Quét chữ" }).click();
 
-  const result = page.locator("textarea[readonly]");
+  const result = page.getByRole("textbox", { name: "Chữ nhận dạng được" });
   await expect(result).toBeVisible({ timeout: 150_000 });
   await expect(result).toHaveValue(/HELLO/i);
   await expect(result).toHaveValue(/WORLD/i);
