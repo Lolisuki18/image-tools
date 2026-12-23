@@ -6,7 +6,8 @@ import {
   forgetUpload,
   rememberUpload,
 } from "@/lib/pendingHandoff";
-import { TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
+import { Camera, TriangleAlert, UploadCloud, Clipboard } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useLocale } from "@/hooks/useLocale";
 import { stripLocale } from "@/lib/localePath";
 import { heicFileToPng, isHeicLike } from "@/lib/heic";
@@ -26,6 +27,7 @@ const T = {
     vi: "Không đọc được ảnh HEIC (file hỏng hoặc không được hỗ trợ):",
     en: "Couldn't read HEIC image (corrupted or unsupported):",
   },
+  takePhoto: { vi: "Chụp ảnh", en: "Take a photo" },
   or: { vi: "hoặc", en: "or" },
   clickToSelect: { vi: "bấm để chọn ảnh", en: "click to select an image" },
   pasteHint: { vi: "Ctrl+V để dán từ clipboard", en: "Ctrl+V to paste from clipboard" },
@@ -39,12 +41,15 @@ type UploadZoneProps = {
   onFilesSelected: (files: File[]) => void;
   acceptedTypes?: string[];
   acceptedLabel?: string;
+  /** Thêm nút mở thẳng camera trên thiết bị cảm ứng. */
+  camera?: boolean;
 };
 
 export default function UploadZone({
   onFilesSelected,
   acceptedTypes = DEFAULT_ACCEPTED_TYPES,
   acceptedLabel = DEFAULT_ACCEPTED_LABEL,
+  camera = false,
 }: UploadZoneProps) {
   const locale = useLocale();
   const handlesHeic = acceptedTypes.includes("image/heic");
@@ -57,6 +62,7 @@ export default function UploadZone({
   const [isDragging, setIsDragging] = useState(false);
   const [rejectedCount, setRejectedCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const dragCounter = useRef(0);
   const hasFilesRef = useRef(false);
@@ -253,6 +259,27 @@ export default function UploadZone({
           }}
         />
       </div>
+
+      {camera && (
+        <div className="mt-3 hidden pointer-coarse:block">
+          <Button size="lg" className="w-full" onClick={() => cameraRef.current?.click()}>
+            <Camera size={18} />
+            {T.takePhoto[locale]}
+          </Button>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            aria-label={T.takePhoto[locale]}
+            className="hidden"
+            onChange={(e) => {
+              handleFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </div>
+      )}
 
       {heicFailed.length > 0 && (
         <div
