@@ -24,6 +24,8 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         channel: process.env.CI ? undefined : "chrome",
+        // Windows có thể tắt cuộn mượt; bật để máy local giống CI.
+        launchOptions: { args: ["--enable-smooth-scrolling"] },
       },
     },
     // WebKit (gần Safari) chỉ chạy ở CI, nơi trình duyệt này được cài sẵn.

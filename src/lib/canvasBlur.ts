@@ -17,7 +17,8 @@ function canvasFilterWorks(): boolean {
 
 /**
  * Chạy `draw` với hiệu ứng blur lên `ctx`. Trình duyệt không có `ctx.filter` thì vẽ vào canvas
- * nhỏ rồi phóng lại, để vùng cần che không bao giờ bị giữ nguyên nét.
+ * nhỏ rồi phóng lại, để vùng cần che không bao giờ bị giữ nguyên nét. Thu nhỏ mỗi lần tối đa một
+ * nửa: WebKit chỉ lấy vài điểm mẫu khi thu nhỏ mạnh, nên thu một lần sẽ để lọt điểm ảnh gốc.
  */
 export function drawBlurred(
   ctx: CanvasRenderingContext2D,
@@ -34,14 +35,31 @@ export function drawBlurred(
 
   const { width, height } = ctx.canvas;
   const factor = Math.max(1, blurPx * 2);
-  const small = document.createElement("canvas");
-  small.width = Math.max(1, Math.ceil(width / factor));
-  small.height = Math.max(1, Math.ceil(height / factor));
-  const smallCtx = small.getContext("2d");
-  if (!smallCtx) throw new Error("Canvas 2D context unavailable");
-  smallCtx.imageSmoothingQuality = "high";
-  smallCtx.scale(small.width / width, small.height / height);
-  draw(smallCtx);
+  const smallWidth = Math.max(1, Math.ceil(width / factor));
+  const smallHeight = Math.max(1, Math.ceil(height / factor));
+  const halve = (
+    fromWidth: number,
+    fromHeight: number,
+    paint: (target: CanvasRenderingContext2D) => void
+  ) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(smallWidth, Math.ceil(fromWidth / 2));
+    canvas.height = Math.max(smallHeight, Math.ceil(fromHeight / 2));
+    const target = canvas.getContext("2d");
+    if (!target) throw new Error("Canvas 2D context unavailable");
+    target.imageSmoothingQuality = "high";
+    target.scale(canvas.width / fromWidth, canvas.height / fromHeight);
+    paint(target);
+    return canvas;
+  };
+
+  let small = halve(width, height, draw);
+  while (small.width > smallWidth || small.height > smallHeight) {
+    const source = small;
+    small = halve(source.width, source.height, (target) =>
+      target.drawImage(source, 0, 0)
+    );
+  }
 
   ctx.save();
   ctx.imageSmoothingEnabled = true;

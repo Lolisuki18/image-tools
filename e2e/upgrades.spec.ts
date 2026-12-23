@@ -182,7 +182,9 @@ test("ảnh thẻ: AI không tải được vẫn cắt đúng khổ với nền
 async function dragOnPage(page: Page, from: [number, number], to: [number, number]) {
   const sheet = page.locator("[data-pdf-page]");
   await sheet.locator("img").waitFor();
-  await sheet.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await sheet.evaluate((el) =>
+    el.scrollIntoView({ block: "start", behavior: "instant" })
+  );
   const box = (await sheet.boundingBox())!;
   await page.mouse.move(box.x + from[0] * box.width, box.y + from[1] * box.height);
   await page.mouse.down();

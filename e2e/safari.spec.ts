@@ -11,6 +11,11 @@ test.beforeEach(async ({ page }) => {
       get: () => "none",
       set: () => {},
     });
+    // WebKit thu nhỏ ảnh bằng vài điểm mẫu, không lấy trung bình; mức "low" của Chromium cũng vậy.
+    Object.defineProperty(CanvasRenderingContext2D.prototype, "imageSmoothingQuality", {
+      get: () => "low",
+      set: () => {},
+    });
     const toBlob = HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
       toBlob.call(this, callback, type === "image/webp" ? "image/png" : type, quality);
