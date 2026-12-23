@@ -32,7 +32,8 @@ const copy: ToolPageCopy = {
       {
         icon: SquareDashedMousePointer,
         title: "Kéo khung che",
-        description: "Kéo khung lên từng chỗ cần bôi đen, ở bất kỳ trang nào.",
+        description:
+          "Bấm tự tìm để đánh dấu email, số giấy tờ, số tài khoản, rồi kéo khung che thêm những chỗ còn lại.",
       },
       {
         icon: Download,
@@ -49,7 +50,8 @@ const copy: ToolPageCopy = {
       {
         icon: SquareDashedMousePointer,
         title: "Draw boxes",
-        description: "Drag a box over each area to black out, on any page.",
+        description:
+          "Let the tool mark emails, ID numbers, and account numbers, then draw boxes over anything else.",
       },
       {
         icon: Download,
@@ -109,6 +111,11 @@ const copy: ToolPageCopy = {
           "Không. Trang được vẽ lại thành ảnh sau khi bôi đen, phần bên dưới không còn trong file. Hãy xem lại file trước khi gửi để chắc rằng khung đã phủ kín chỗ cần che.",
       },
       {
+        question: "Nút tự tìm có tìm hết thông tin nhạy cảm không?",
+        answer:
+          "Không chắc chắn. Nó nhận ra email và các dãy số như CCCD, số điện thoại, số tài khoản, kể cả trên trang scan. Tên người, địa chỉ, chữ ký và ảnh giấy tờ chèn giữa trang chữ thì bạn phải tự che.",
+      },
+      {
         question: "Vì sao không chọn được chữ trong file mới?",
         answer:
           "Vì cả file đã thành ảnh để bảo đảm không sót dữ liệu ẩn. Bạn có thể dùng OCR PDF để tạo lại lớp chữ cho phần còn nhìn thấy.",
@@ -124,6 +131,11 @@ const copy: ToolPageCopy = {
         question: "Can the recipient recover what I hid?",
         answer:
           "No. Pages are redrawn as images after the black boxes are applied, so what was underneath isn't in the file. Review the file before sending to make sure each box fully covers its target.",
+      },
+      {
+        question: "Does the find button catch everything sensitive?",
+        answer:
+          "Not for certain. It recognizes emails and number sequences such as ID, phone, and account numbers, including on scanned pages. Names, addresses, signatures, and document photos placed on text pages are up to you.",
       },
       {
         question: "Why can't I select text in the new file?",

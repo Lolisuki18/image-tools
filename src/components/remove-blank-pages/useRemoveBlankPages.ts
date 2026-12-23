@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { analyzePdfPage, isBlankPage, type BlankSensitivity } from "@/lib/pdf/blankPages";
 import { loadPdfDocument } from "@/lib/pdf/thumbnail";
 import { extractPdfPages } from "@/lib/pdf/split";
 import { saveBlob } from "@/lib/saveBlob";
+import { readCarried, useCarry } from "@/lib/carriedState";
 import { useLocale } from "@/hooks/useLocale";
 
 const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024;
@@ -33,6 +34,17 @@ export function useRemoveBlankPages() {
   >("idle");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  type Choice = { sensitivity: BlankSensitivity; removed: number[] };
+  const carriedChoice = useRef(readCarried<Choice | null>("blank.choice", null));
+  const choice = useMemo(
+    () => ({
+      sensitivity,
+      removed: pages.filter((p) => p.remove).map((p) => p.index),
+    }),
+    [pages, sensitivity]
+  );
+  useCarry("blank.choice", pages.length > 0 ? choice : undefined);
 
   const runIdRef = useRef(0);
   const pagesRef = useRef<BlankPageItem[]>([]);
@@ -111,12 +123,16 @@ export function useRemoveBlankPages() {
           revoke(items);
           return;
         }
+        const restore = carriedChoice.current;
+        carriedChoice.current = null;
         const marked = items.map((p) => ({
           ...p,
-          remove: isBlankPage(p.ink, "balanced"),
+          remove: restore
+            ? restore.removed.includes(p.index)
+            : isBlankPage(p.ink, "balanced"),
         }));
         pagesRef.current = marked;
-        setSensitivityState("balanced");
+        setSensitivityState(restore?.sensitivity ?? "balanced");
         setPages(marked);
         setStatus("ready");
       } catch (error) {

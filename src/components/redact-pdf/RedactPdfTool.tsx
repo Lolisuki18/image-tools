@@ -1,7 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, Loader2, Redo2, RotateCcw, TriangleAlert, Undo2 } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  Redo2,
+  RotateCcw,
+  ScanSearch,
+  TriangleAlert,
+  Undo2,
+} from "lucide-react";
 import RectSelectOverlay from "@/components/censor-blur/RectSelectOverlay";
 import type { RectPx } from "@/components/censor-blur/types";
 import PdfPageImage from "@/components/pdf-viewer/PdfPageImage";
@@ -13,6 +21,8 @@ import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { useUndoableState } from "@/hooks/useUndoableState";
 import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { readCarried, useCarry } from "@/lib/carriedState";
+import { createId } from "@/lib/async";
+import { findSensitiveBoxes } from "@/lib/pdf/findSensitive";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
 import { getPdfPageSizes, redactPdf } from "@/lib/pdf/redactPdf";
 import { saveBlob } from "@/lib/saveBlob";
@@ -28,6 +38,12 @@ type OpenedPdf = {
   pages: { width: number; height: number }[];
 };
 
+const covers = (outer: RectPx, inner: Omit<RectPx, "id">) =>
+  outer.x <= inner.x &&
+  outer.y <= inner.y &&
+  outer.x + outer.width >= inner.x + inner.width &&
+  outer.y + outer.height >= inner.y + inner.height;
+
 const T = {
   vi: {
     loading: "Đang mở PDF…",
@@ -39,6 +55,13 @@ const T = {
     undo: "Hoàn tác",
     redo: "Làm lại",
     count: (boxes: number, pages: number) => `${boxes} chỗ che trên ${pages} trang`,
+    find: "Tự tìm email, số giấy tờ, số tài khoản",
+    finding: (done: number, total: number) => `Đang tìm trang ${done}/${total}…`,
+    found: (count: number, pages: string) =>
+      `Đã đánh dấu ${count} chỗ ở trang ${pages}. Hãy xem lại từng trang: máy có thể sót, và không nhận ra tên, địa chỉ hay ảnh giấy tờ chèn giữa trang chữ.`,
+    notFound:
+      "Không tìm thấy thêm chỗ nào. Máy có thể sót, và không nhận ra tên, địa chỉ hay ảnh giấy tờ chèn giữa trang chữ, nên bạn hãy tự xem lại.",
+    findFailed: "Không quét được file PDF này.",
     save: "Che & tải PDF",
     saving: (done: number, total: number) => `Đang xử lý trang ${done}/${total}…`,
   },
@@ -53,6 +76,13 @@ const T = {
     redo: "Redo",
     count: (boxes: number, pages: number) =>
       `${boxes} box${boxes === 1 ? "" : "es"} on ${pages} page${pages === 1 ? "" : "s"}`,
+    find: "Find emails, ID and account numbers",
+    finding: (done: number, total: number) => `Searching page ${done}/${total}…`,
+    found: (count: number, pages: string) =>
+      `Marked ${count} spot${count === 1 ? "" : "s"} on page ${pages}. Check every page: it can miss things, and it doesn't recognize names, addresses, or document photos placed on text pages.`,
+    notFound:
+      "Nothing else found. It can miss things and doesn't recognize names, addresses, or document photos placed on text pages, so please check yourself.",
+    findFailed: "Couldn't search this PDF.",
     save: "Redact & download PDF",
     saving: (done: number, total: number) => `Processing page ${done}/${total}…`,
   },
@@ -64,6 +94,8 @@ export default function RedactPdfTool() {
   const [pdf, setPdf] = useState<OpenedPdf | null>(null);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [finding, setFinding] = useState<{ done: number; total: number } | null>(null);
+  const [findResult, setFindResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const history = useUndoableState<Boxes>({});
@@ -90,6 +122,7 @@ export default function RedactPdfTool() {
       history.reset(carried.current ?? {});
       carried.current = null;
       setPageIndex(0);
+      setFindResult(null);
       setPdf({ name: file.name, bytes, pages });
     } catch (err) {
       setError(err instanceof Error ? err.message : t.openFailed);
@@ -164,6 +197,55 @@ export default function RedactPdfTool() {
     }
   };
 
+  const find = async () => {
+    setError(null);
+    setFindResult(null);
+    setFinding({ done: 0, total: pdf.pages.length });
+    try {
+      const found = await findSensitiveBoxes(
+        pdf.bytes,
+        pdf.name,
+        (done, total) => setFinding({ done, total }),
+        locale
+      );
+      const added: Boxes = {};
+      for (const [key, areas] of Object.entries(found)) {
+        const index = Number(key);
+        const pageHeight = heightUnits(index);
+        const fresh = areas
+          .map((area) => ({
+            id: createId(),
+            x: area.x * PAGE_UNITS,
+            y: area.y * pageHeight,
+            width: area.width * PAGE_UNITS,
+            height: area.height * pageHeight,
+          }))
+          // Chỗ đã được che kín thì không đánh dấu lần nữa.
+          .filter((area) => !(boxes[index] ?? []).some((box) => covers(box, area)));
+        if (fresh.length > 0) added[index] = fresh;
+      }
+      const marked = Object.keys(added).map(Number);
+      const count = Object.values(added).reduce((sum, list) => sum + list.length, 0);
+      if (count > 0) {
+        history.setState((prev) => ({
+          ...prev,
+          ...Object.fromEntries(
+            marked.map((index) => [index, [...(prev[index] ?? []), ...added[index]]])
+          ),
+        }));
+        if (!added[pageIndex]) setPageIndex(marked[0]);
+      }
+      setFindResult(
+        count > 0 ? t.found(count, marked.map((i) => i + 1).join(", ")) : t.notFound
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.findFailed);
+    } finally {
+      setFinding(null);
+    }
+  };
+
+  const busy = progress !== null || finding !== null;
   const page = pdf.pages[pageIndex];
   return (
     <div className="space-y-4">
@@ -176,7 +258,7 @@ export default function RedactPdfTool() {
           size="sm"
           aria-label={t.undo}
           title={`${t.undo} (Ctrl+Z)`}
-          disabled={!history.canUndo || progress !== null}
+          disabled={!history.canUndo || busy}
           onClick={history.undo}
         >
           <Undo2 size={15} />
@@ -186,23 +268,34 @@ export default function RedactPdfTool() {
           size="sm"
           aria-label={t.redo}
           title={`${t.redo} (Ctrl+Y)`}
-          disabled={!history.canRedo || progress !== null}
+          disabled={!history.canRedo || busy}
           onClick={history.redo}
         >
           <Redo2 size={15} />
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={progress !== null}
-          onClick={() => setPdf(null)}
-        >
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => setPdf(null)}>
           <RotateCcw size={14} />
           {t.another}
         </Button>
       </div>
 
       <p className="text-sm text-slate-600 dark:text-slate-300">{t.hint}</p>
+      <Button variant="secondary" disabled={busy} onClick={find}>
+        {finding ? (
+          <Loader2 size={15} className="animate-spin" />
+        ) : (
+          <ScanSearch size={15} />
+        )}
+        {finding ? t.finding(finding.done, finding.total) : t.find}
+      </Button>
+      {findResult && (
+        <p
+          role="status"
+          className="rounded-xl bg-primary-light px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
+        >
+          {findResult}
+        </p>
+      )}
       {errorBox}
 
       <div
@@ -219,7 +312,7 @@ export default function RedactPdfTool() {
           }
           containerWidth={PAGE_UNITS}
           containerHeight={heightUnits(pageIndex)}
-          disabled={progress !== null}
+          disabled={busy}
           rectClassName="bg-black"
         />
       </div>
@@ -241,7 +334,7 @@ export default function RedactPdfTool() {
       <Button
         size="lg"
         className="w-full"
-        disabled={boxCount === 0 || progress !== null}
+        disabled={boxCount === 0 || busy}
         onClick={save}
       >
         {progress ? (
