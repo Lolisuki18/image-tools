@@ -8,8 +8,8 @@ const copy: ToolPageCopy = {
   heroLine1: { vi: "Tạo ảnh thẻ 3×4, 4×6 —", en: "Make ID Photos —" },
   heroLine2: { vi: "nền trắng, nền xanh", en: "White or Blue Background" },
   subtitle: {
-    vi: "Tải ảnh chụp thường lên, AI tự tách nền và thay bằng nền trắng hoặc xanh. Căn khung, rồi tải ảnh đúng khổ hoặc tờ in xếp sẵn nhiều ảnh.",
-    en: "Upload a regular photo and AI replaces the background with white or blue. Line up the frame, then download the photo at the exact size or a ready-to-print sheet.",
+    vi: "Tải ảnh chụp thường lên, AI tự tách nền và thay bằng nền trắng hoặc xanh, khung ảnh tự căn theo khuôn mặt. Bạn chỉ cần xem lại rồi tải ảnh đúng khổ hoặc tờ in xếp sẵn nhiều ảnh.",
+    en: "Upload a regular photo and AI replaces the background with white or blue while the frame lines up with your face. Check it, then download the photo at the exact size or a ready-to-print sheet.",
   },
   aboutHeading: {
     vi: "Công cụ tạo ảnh thẻ này dùng để làm gì?",

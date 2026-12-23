@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactCrop, {
   centerCrop,
   makeAspectCrop,
   type PercentCrop,
 } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
-import { Download, Loader2, Printer, RotateCcw, TriangleAlert } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  Printer,
+  RotateCcw,
+  ScanFace,
+  TriangleAlert,
+} from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -15,11 +22,15 @@ import { useLocale } from "@/hooks/useLocale";
 import { useCarriedState } from "@/lib/carriedState";
 import {
   createPhotoSheet,
+  cropAroundHead,
+  HEAD_GUIDE,
   ID_PHOTO_SIZES,
   layoutSheet,
   PAPER_SIZES,
   renderIdPhoto,
+  type HeadArea,
 } from "@/lib/idPhoto";
+import { findHead } from "@/lib/findHead";
 import {
   backgroundRemovalError,
   removeImageBackground,
@@ -37,6 +48,9 @@ const T = {
     loadingModel: "Đang tải AI lần đầu, chỉ cần một lần…",
     removing: "Đang tách nền. Bạn có thể chỉnh khung ngay trong lúc chờ.",
     retry: "Tách nền lại",
+    align: "Căn theo khuôn mặt",
+    aligned: "Đã tự căn theo khuôn mặt. Bạn vẫn có thể kéo khung để chỉnh.",
+    noFace: "Không tự tìm thấy khuôn mặt, bạn hãy tự kéo khung.",
     hint: "Kéo khung sao cho đỉnh đầu và cằm vừa trong hình bầu dục.",
     alt: "Ảnh chân dung cần cắt",
     size: "Khổ ảnh",
@@ -54,6 +68,9 @@ const T = {
     loadingModel: "Loading the AI for the first time, only needed once…",
     removing: "Removing the background. You can adjust the frame while waiting.",
     retry: "Remove background again",
+    align: "Align to face",
+    aligned: "Aligned to the face. You can still drag the frame to adjust it.",
+    noFace: "Couldn't find a face automatically, so please move the frame yourself.",
     hint: "Move the frame so the top of the head and the chin fit inside the oval.",
     alt: "Portrait to crop",
     size: "Photo size",
@@ -91,6 +108,11 @@ export default function IdPhotoMakerTool() {
   const [busy, setBusy] = useState(false);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const [crop, setCrop] = useCarriedState<PercentCrop | null>("id-photo.crop", null);
+  const [face, setFace] = useState<{ source: Source; head: HeadArea | null } | null>(
+    null
+  );
+  // Người dùng đã tự chỉnh khung (kể cả trước khi đổi ngôn ngữ) thì không tự căn đè lên.
+  const cropTouched = useRef(crop !== null);
   const [sizeId, setSizeId] = useCarriedState<string>("id-photo.size", "3x4");
   const [paperId, setPaperId] = useCarriedState<string>("id-photo.paper", "10x15");
   const [color, setColor] = useCarriedState<string>("id-photo.color", "#ffffff");
@@ -99,6 +121,7 @@ export default function IdPhotoMakerTool() {
   const size = ID_PHOTO_SIZES.find((item) => item.id === sizeId)!;
   const paper = PAPER_SIZES.find((item) => item.id === paperId)!;
   const aspect = size.width / size.height;
+  const head = face?.source === source ? face?.head : undefined;
   const ready = cutout?.source === source ? cutout : null;
 
   useEffect(() => {
@@ -119,16 +142,42 @@ export default function IdPhotoMakerTool() {
     };
   }, [source, attempt, locale]);
 
+  const aspectRef = useRef(aspect);
+  useEffect(() => {
+    aspectRef.current = aspect;
+  }, [aspect]);
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false;
+    findHead(source.file).then(
+      ({ image, head }) => {
+        if (cancelled) return;
+        setFace({ source, head });
+        if (head && !cropTouched.current)
+          setCrop(cropAroundHead(head, image, aspectRef.current));
+      },
+      // Không tải được model thì vẫn tự kéo khung như thường.
+      () => {
+        if (!cancelled) setFace({ source, head: null });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [source, setCrop]);
+
   useEffect(() => () => void (source && URL.revokeObjectURL(source.url)), [source]);
   useEffect(() => () => void (cutout && URL.revokeObjectURL(cutout.url)), [cutout]);
 
   const seedCrop = (image: { width: number; height: number }, ratio: number) =>
     setCrop(
-      centerCrop(
-        makeAspectCrop({ unit: "%", height: 90 }, ratio, image.width, image.height),
-        image.width,
-        image.height
-      )
+      head
+        ? cropAroundHead(head, image, ratio)
+        : centerCrop(
+            makeAspectCrop({ unit: "%", height: 90 }, ratio, image.width, image.height),
+            image.width,
+            image.height
+          )
     );
 
   const openFile = ([file]: File[]) => {
@@ -183,6 +232,7 @@ export default function IdPhotoMakerTool() {
           onClick={() => {
             setSource(null);
             setCrop(null);
+            cropTouched.current = false;
           }}
         >
           <RotateCcw size={14} />
@@ -229,8 +279,15 @@ export default function IdPhotoMakerTool() {
             keepSelection
             minWidth={40}
             onChange={(_, percent) => setCrop(percent)}
+            onDragStart={() => (cropTouched.current = true)}
             renderSelectionAddon={() => (
-              <div className="pointer-events-none absolute left-1/2 top-[12%] h-[62%] w-[58%] -translate-x-1/2 rounded-[50%] border-2 border-dashed border-primary/70" />
+              <div
+                className="pointer-events-none absolute left-1/2 w-[58%] -translate-x-1/2 rounded-[50%] border-2 border-dashed border-primary/70"
+                style={{
+                  top: `${HEAD_GUIDE.top * 100}%`,
+                  height: `${HEAD_GUIDE.height * 100}%`,
+                }}
+              />
             )}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- blob URL preview */}
@@ -247,7 +304,20 @@ export default function IdPhotoMakerTool() {
               }}
             />
           </ReactCrop>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t.hint}</p>
+          <p role="status" className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            {head ? t.aligned : head === null ? t.noFace : null} {!head && t.hint}
+          </p>
+          {head && natural && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-1"
+              onClick={() => seedCrop(natural, aspect)}
+            >
+              <ScanFace size={14} />
+              {t.align}
+            </Button>
+          )}
         </div>
 
         <div className="space-y-5">
