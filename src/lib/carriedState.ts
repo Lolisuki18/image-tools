@@ -2,12 +2,24 @@ import { useEffect, useState } from "react";
 
 // Đổi ngôn ngữ là chuyển sang trang khác nên React dựng lại tool từ đầu. Tool ghi trạng thái
 // đang đặt vào `live`; khi đổi ngôn ngữ, bản chụp `carried` được trao cho tool vừa dựng lại.
-// shortcut: chưa giữ thứ tự/lựa chọn từng trang ở các tool sắp xếp PDF, thêm useCarry nếu cần.
-const live = new Map<string, unknown>();
-let carried = new Map<string, unknown>();
+export type CarriedState = Map<string, unknown>;
+const live: CarriedState = new Map();
+let carried: CarriedState = new Map();
+const listeners = new Set<() => void>();
 
-export function carryState() {
-  carried = new Map(live);
+export const snapshotState = (): CarriedState => new Map(live);
+
+/** Trao trạng thái (mặc định: đang đặt) cho tool sắp được dựng lại. */
+export function carryState(state = snapshotState()) {
+  carried = state;
+}
+
+/** Báo mỗi khi tool đổi trạng thái, để lưu bản nháp. */
+export function subscribeCarry(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function readCarried<T>(key: string, fallback: T): T {
@@ -22,6 +34,7 @@ export function useCarry(key: string, value: unknown) {
   }, [key]);
   useEffect(() => {
     live.set(key, value);
+    listeners.forEach((listener) => listener());
     return () => {
       live.delete(key);
     };

@@ -1,14 +1,33 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocale } from "@/hooks/useLocale";
+import { autosaveDraft, deleteDraft } from "@/lib/draft";
+import { stripLocale } from "@/lib/localePath";
+
+export const WORK_STARTED_EVENT = "picsmith:work-started";
+const currentSlug = () => stripLocale(window.location.pathname).slice(1);
 
 /**
  * Hỏi lại trước khi đóng/tải lại tab hoặc bấm link sang trang khác khi còn việc chưa tải về.
- * shortcut: nút Back của trình duyệt chưa được chặn, làm khi Next.js hỗ trợ chặn điều hướng.
+ * Trong lúc đó tự lưu bản nháp, để đóng tab, bấm Back hay sập trình duyệt vẫn mở lại được.
+ * shortcut: nút Back không hiện hộp thoại hỏi, làm khi Next.js hỗ trợ chặn điều hướng.
  */
 export function useUnsavedWarning(active: boolean) {
   const locale = useLocale();
+
+  const wasActive = useRef(false);
+  useEffect(() => {
+    if (active) {
+      wasActive.current = true;
+      window.dispatchEvent(new Event(WORK_STARTED_EVENT));
+      return autosaveDraft(currentSlug());
+    }
+    // Chỉ xoá khi việc đã xong (tải về, bỏ file), không xoá khi rời trang giữa chừng.
+    if (wasActive.current) deleteDraft(currentSlug());
+    wasActive.current = false;
+  }, [active]);
+
   useEffect(() => {
     if (!active) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
