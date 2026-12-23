@@ -28,8 +28,12 @@ const T = {
   },
   s2Title: { vi: "2. Dữ liệu chúng tôi thu thập", en: "2. Data we collect" },
   s2Para: {
-    vi: "Chúng tôi không yêu cầu đăng ký tài khoản và không thu thập bất kỳ thông tin cá nhân nào (tên, số điện thoại, mật khẩu...). Hạ tầng hosting có thể ghi nhận nhật ký truy cập tiêu chuẩn (địa chỉ IP ẩn danh, loại trình duyệt) nhằm phòng chống tấn công mạng DDoS và kiểm soát lưu lượng máy chủ — điều này hoàn toàn tách biệt và không liên quan đến file ảnh bạn xử lý.",
-    en: "We do not require an account and do not collect any personal information (name, phone number, password...). Our hosting infrastructure may log standard access data (anonymized IP address, browser type) to prevent DDoS attacks and monitor server traffic — this is completely separate from, and unrelated to, the image files you process.",
+    vi: "Chúng tôi không yêu cầu đăng ký tài khoản và không thu thập bất kỳ thông tin cá nhân nào (tên, số điện thoại, mật khẩu...). Hạ tầng hosting có thể ghi nhận nhật ký truy cập tiêu chuẩn (địa chỉ IP, loại trình duyệt) nhằm phòng chống tấn công mạng DDoS và kiểm soát lưu lượng máy chủ — điều này hoàn toàn tách biệt và không liên quan đến file ảnh bạn xử lý.",
+    en: "We do not require an account and do not collect any personal information (name, phone number, password...). Our hosting infrastructure may log standard access data (IP address, browser type) to prevent DDoS attacks and monitor server traffic — this is completely separate from, and unrelated to, the image files you process.",
+  },
+  s2ThirdParty: {
+    vi: "Dịch vụ bên ngoài: các công cụ dùng AI tách nền (xóa nền, làm mờ nền, ảnh thẻ, xử lý hàng loạt có bước xóa nền) tải mô hình AI từ staticimgly.com của IMG.LY. Nếu trang có nút ủng hộ, mã QR được tải từ img.vietqr.io khi bạn mở nút đó. Như mọi lần tải file trên mạng, các máy chủ này thấy địa chỉ IP và loại trình duyệt của bạn, nhưng không nhận được ảnh hay tài liệu bạn xử lý.",
+    en: "External services: tools that use AI to separate the background (background removal, background blur, ID photos, and batch workflows with a background-removal step) download the AI model from IMG.LY's staticimgly.com. If the site shows a donate button, its QR code is loaded from img.vietqr.io when you open it. As with any download, those servers see your IP address and browser type, but they never receive the images or documents you process.",
   },
   s3Title: {
     vi: "3. Cookie và lưu trữ trên thiết bị",
@@ -109,6 +113,9 @@ export default function PrivacyPolicyContent() {
 
           <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {T.s2Para[locale]}
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {T.s2ThirdParty[locale]}
           </p>
         </section>
 

@@ -8,16 +8,16 @@ import { useLocale } from "@/hooks/useLocale";
 
 const T = {
   tagline: {
-    vi: "Bộ công cụ xử lý ảnh & file chạy thẳng trên trình duyệt của bạn — không upload, không máy chủ, không rủi ro rò rỉ dữ liệu.",
-    en: "A toolkit for images & files that runs right in your browser — no upload, no server, no data-leak risk.",
+    vi: "Bộ công cụ xử lý ảnh & file chạy thẳng trên trình duyệt của bạn — file của bạn không bị tải lên máy chủ.",
+    en: "A toolkit for images & files that runs right in your browser — your files are never uploaded.",
   },
   badgeLocal: {
     vi: "Ảnh không rời khỏi thiết bị của bạn",
     en: "Your images never leave your device",
   },
   badgeOffline: {
-    vi: "Xử lý hoàn toàn ngoại tuyến (offline-first)",
-    en: "Fully offline processing (offline-first)",
+    vi: "Nhiều công cụ dùng được khi mất mạng",
+    en: "Many tools work offline",
   },
   badgeNoAccount: { vi: "Không cần đăng ký tài khoản", en: "No account required" },
   popularTools: { vi: "Công cụ phổ biến", en: "Popular Tools" },
@@ -26,12 +26,17 @@ const T = {
   about: { vi: "Giới thiệu", en: "About" },
   privacyPolicy: { vi: "Chính sách bảo mật", en: "Privacy Policy" },
   termsOfUse: { vi: "Điều khoản sử dụng", en: "Terms of Use" },
+  licenses: { vi: "Giấy phép nguồn mở", en: "Open-source licences" },
+  sourceCode: { vi: "Mã nguồn", en: "Source code" },
   contact: { vi: "Liên hệ & Góp ý", en: "Contact & Feedback" },
   copyright: {
     vi: "Mọi thao tác xử lý đều diễn ra cục bộ trên trình duyệt của bạn.",
     en: "All processing happens locally, right in your browser.",
   },
 } as const;
+
+// Để trống tới khi repo được công khai.
+const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL;
 
 export default function Footer() {
   const locale = useLocale();
@@ -134,6 +139,26 @@ export default function Footer() {
                   {T.contact[locale]}
                 </Link>
               </li>
+              <li>
+                <a
+                  href="/third-party-licenses.txt"
+                  className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                >
+                  {T.licenses[locale]}
+                </a>
+              </li>
+              {SOURCE_URL && (
+                <li>
+                  <a
+                    href={SOURCE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                  >
+                    {T.sourceCode[locale]}
+                  </a>
+                </li>
+              )}
               <li>
                 <DonateButton />
               </li>

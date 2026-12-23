@@ -36,8 +36,8 @@ const T = {
     en: "No tools match your search.",
   },
   safeBrowser: {
-    vi: "100% xử lý an toàn tại trình duyệt",
-    en: "100% safe, processed in your browser",
+    vi: "Xử lý ngay trên trình duyệt của bạn",
+    en: "Processed right in your browser",
   },
   viewAll: { vi: "Xem toàn bộ", en: "View all" },
   toolsSuffix: { vi: "công cụ →", en: "tools →" },

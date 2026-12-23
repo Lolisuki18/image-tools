@@ -89,7 +89,7 @@ export default function ContactContent() {
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             {T.responseTimeDesc[locale]}
           </p>
-          <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 size={15} />
             <span>{T.freeSupport[locale]}</span>
           </div>
