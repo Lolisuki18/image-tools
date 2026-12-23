@@ -225,7 +225,7 @@ export default function UploadZone({
         </p>
         <p className="relative mt-1 text-sm text-slate-500">
           {T.or[locale]}{" "}
-          <span className="font-medium text-primary underline underline-offset-2">
+          <span className="font-medium text-primary underline underline-offset-2 dark:text-blue-400">
             {T[isPdf ? "clickToSelectPdf" : "clickToSelect"][locale]}
           </span>
         </p>

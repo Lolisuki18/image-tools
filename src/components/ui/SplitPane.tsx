@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type KeyboardEvent,
 } from "react";
+import { useLocale } from "@/hooks/useLocale";
 
 const ARROW_STEP_PX = 16;
 
@@ -129,6 +130,7 @@ export default function SplitPane({
     maxWidth: max,
     handleKeyDown,
   } = useResizableSplit({ defaultWidth, minWidth, maxWidth });
+  const isEn = useLocale() === "en";
 
   return (
     <div
@@ -142,7 +144,9 @@ export default function SplitPane({
         ref={handleRef}
         role="separator"
         aria-orientation="vertical"
-        aria-label="Kéo để đổi kích thước bảng điều khiển"
+        aria-label={
+          isEn ? "Drag to resize the panel" : "Kéo để đổi kích thước bảng điều khiển"
+        }
         aria-valuenow={sidebarWidth}
         aria-valuemin={min}
         aria-valuemax={max}

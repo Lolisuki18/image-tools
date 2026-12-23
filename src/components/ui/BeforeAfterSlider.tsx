@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 type BeforeAfterSliderProps = {
   beforeUrl: string;
@@ -18,12 +19,15 @@ type BeforeAfterSliderProps = {
 export default function BeforeAfterSlider({
   beforeUrl,
   afterUrl,
-  beforeLabel = "Gốc",
-  afterLabel = "Đã xử lý",
+  beforeLabel: before,
+  afterLabel: after,
   className = "",
   checkerboardAfter = true,
   interactive = true,
 }: BeforeAfterSliderProps) {
+  const isEn = useLocale() === "en";
+  const beforeLabel = before ?? (isEn ? "Original" : "Gốc");
+  const afterLabel = after ?? (isEn ? "Processed" : "Đã xử lý");
   const [sliderValue, setSliderValue] = useState(50);
 
   return (
@@ -69,7 +73,11 @@ export default function BeforeAfterSlider({
           interactive ? "" : "pointer-events-none"
         }`}
         style={{ height: "100%" }}
-        aria-label={`So sánh ${beforeLabel} và ${afterLabel}`}
+        aria-label={
+          isEn
+            ? `Compare ${beforeLabel} and ${afterLabel}`
+            : `So sánh ${beforeLabel} và ${afterLabel}`
+        }
       />
 
       <div className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/50 px-2 py-0.5 text-xs font-medium text-white">
