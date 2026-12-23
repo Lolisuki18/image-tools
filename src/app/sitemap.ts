@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/lib/guides";
 import { tools } from "@/lib/tools";
 import { languageAlternates, SITE_URL } from "@/lib/seo";
 import { localizedPath } from "@/lib/localePath";
@@ -25,8 +26,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     }));
 
+  const guideRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/guides`, changeFrequency: "monthly", priority: 0.7 },
+    ...guides.map((guide) => ({
+      url: `${SITE_URL}/guides/${guide.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+  ];
+
   // Mỗi trang có hai URL (vi, /en) và cùng khai báo hreflang trỏ tới nhau.
-  return [...staticRoutes, ...toolRoutes].flatMap((route) => {
+  return [...staticRoutes, ...toolRoutes, ...guideRoutes].flatMap((route) => {
     const path = route.url.slice(SITE_URL.length) || "/";
     const languages = Object.fromEntries(
       Object.entries(languageAlternates(path)).map(([lang, p]) => [lang, absolute(p)])

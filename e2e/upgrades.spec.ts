@@ -354,3 +354,272 @@ test("xóa nền nhiều ảnh: ảnh lỗi không chặn ảnh sau, thử lại
   await retry.first().click();
   await expect(retry).toHaveCount(2);
 });
+
+/** Chữ trên từng trang của file PDF. */
+async function textOfPages(bytes: Buffer) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
+  const pages: string[] = [];
+  for (let number = 1; number <= doc.numPages; number++) {
+    const { items } = await (await doc.getPage(number)).getTextContent();
+    pages.push(items.map((item) => ("str" in item ? item.str : "")).join(""));
+  }
+  return pages;
+}
+
+test("ảnh thẻ: tự căn khung theo khuôn mặt, đổi khổ vẫn bám theo mặt", async ({
+  page,
+}) => {
+  await page.route(/staticimgly/, (route) => route.abort());
+  await page.goto("/id-photo-maker");
+  // Ảnh mẫu đi kèm thư viện nhận diện khuôn mặt, chỉ dùng khi chạy test.
+  await upload(page, [
+    {
+      name: "mat.jpg",
+      mimeType: "image/jpeg",
+      buffer: await readFile("node_modules/@vladmandic/face-api/demo/sample1.jpg"),
+    },
+  ]);
+  await expect(page.getByText("Đã tự căn theo khuôn mặt")).toBeVisible();
+  const frame = page.locator(".ReactCrop__crop-selection");
+  const ratio = async () => {
+    const box = (await frame.boundingBox())!;
+    return box.width / box.height;
+  };
+  expect(await ratio()).toBeCloseTo(3 / 4, 1);
+  await page.getByRole("button", { name: "2×2 inch (5,1 cm)" }).click();
+  await expect.poll(ratio).toBeCloseTo(1, 1);
+});
+
+test("ảnh thẻ: không thấy khuôn mặt thì báo để tự kéo khung", async ({ page }) => {
+  await page.route(/staticimgly/, (route) => route.abort());
+  await page.goto("/id-photo-maker");
+  await upload(page, [png("khong-mat.png", 600, 800)]);
+  await expect(page.getByText("Không tự tìm thấy khuôn mặt")).toBeVisible();
+});
+
+test("che PDF: tự tìm số giấy tờ và email, kể cả trang scan", async ({ page }) => {
+  const doc = await PDFDocument.create();
+  const first = doc.addPage([595, 842]);
+  first.drawText("Cong hoa xa hoi chu nghia Viet Nam", { x: 72, y: 760, size: 14 });
+  first.drawText("CCCD: 001203004567 - Email: an@example.com", {
+    x: 72,
+    y: 700,
+    size: 14,
+  });
+  first.drawText("Tong tien 1.250.000.000 dong", { x: 72, y: 640, size: 14 });
+  // Trang 2 là ảnh chụp chữ, không có lớp chữ.
+  await page.goto("/redact-pdf");
+  const scan = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1190;
+    canvas.height = 1684;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#000";
+    ctx.font = "40px Arial";
+    ctx.fillText("Dien thoai: 0912345678", 150, 300);
+    return canvas.toDataURL("image/png");
+  });
+  const image = await doc.embedPng(scan);
+  doc.addPage([595, 842]).drawImage(image, { x: 0, y: 0, width: 595, height: 842 });
+
+  await upload(page, [
+    {
+      name: "ho-so.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  await page.getByRole("button", { name: /^Tự tìm email/ }).click();
+  await expect(page.getByText("Đã đánh dấu 3 chỗ ở trang 1, 2.")).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.getByText("3 chỗ che trên 2 trang")).toBeVisible();
+
+  // Khung che trùng với chữ: dòng CCCD cách mép trên khoảng 16–17% trang.
+  const sheet = (await page.locator("[data-pdf-page]").boundingBox())!;
+  const box = (await page.locator("[data-pdf-page] .bg-black").first().boundingBox())!;
+  expect((box.y - sheet.y) / sheet.height).toBeGreaterThan(0.14);
+  expect((box.y + box.height - sheet.y) / sheet.height).toBeLessThan(0.19);
+  expect((box.x - sheet.x) / sheet.width).toBeGreaterThan(0.17);
+  expect((box.x - sheet.x) / sheet.width).toBeLessThan(0.225);
+
+  // Chạy lại không đánh dấu trùng; hoàn tác bỏ cả lượt tự tìm.
+  await page.getByRole("button", { name: /^Tự tìm email/ }).click();
+  await expect(page.getByText("Không tìm thấy thêm chỗ nào")).toBeVisible({
+    timeout: 60_000,
+  });
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(page.getByText(/chỗ che trên/)).toHaveCount(0);
+});
+
+test("bản nháp: đóng tab hay bấm Back đều mở lại được, tải về thì tự xóa", async ({
+  page,
+}) => {
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.goto("/");
+  await page.goto("/edit-pdf");
+  await upload(page, [await pdf("don-xin.pdf")]);
+  await page.locator("[data-pdf-page] img").click({ position: { x: 200, y: 300 } });
+  await page.getByRole("textbox", { name: "Nội dung ô chữ" }).fill("Đang làm dở");
+  const drafts = () =>
+    page.evaluate(
+      () =>
+        new Promise<string[]>((resolve) => {
+          const open = indexedDB.open("image-tools-db", 1);
+          open.onsuccess = () => {
+            const keys = open.result
+              .transaction("shared-uploads")
+              .objectStore("shared-uploads")
+              .getAllKeys();
+            keys.onsuccess = () => {
+              open.result.close();
+              resolve(keys.result.map(String).filter((key) => key.startsWith("draft")));
+            };
+          };
+        })
+    );
+  await expect.poll(async () => (await drafts()).length).toBe(2);
+  await page.waitForTimeout(1200); // lần lưu cuối sau khi ngừng gõ
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/edit-pdf");
+  await expect(page.getByText("Việc đang làm dở: don-xin.pdf")).toBeVisible();
+  await page.getByRole("button", { name: "Làm tiếp", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Nội dung ô chữ" })).toHaveValue(
+    "Đang làm dở"
+  );
+
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Tải PDF đã điền" }).click();
+  await pending;
+  await expect.poll(drafts).toEqual([]);
+  await page.goto("/edit-pdf");
+  await expect(page.locator('input[type="file"]').first()).toBeAttached();
+  await expect(page.getByText("Việc đang làm dở")).toHaveCount(0);
+});
+
+test("ghép PDF: đổi ngôn ngữ giữ thứ tự, trang đã xóa và góc xoay", async ({ page }) => {
+  await page.goto("/merge-pdf");
+  await upload(page, [await pdf("mot.pdf", 3)]);
+  const right = page.getByRole("button", { name: "Chuyển trang sang phải" });
+  await expect(right).toHaveCount(3);
+  await right.first().click(); // 2, 1, 3
+  await page.getByRole("button", { name: "Xóa trang này" }).last().click(); // 2, 1
+  await page.getByRole("button", { name: "Xoay 90 độ" }).first().click();
+
+  await page
+    .getByRole("button", { name: /^EN — / })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: "Move page right" })).toHaveCount(2);
+  const save = page.getByRole("button", { name: "Download merged PDF" });
+  await expect(save).toBeEnabled();
+  const pending = page.waitForEvent("download");
+  await save.click();
+  const bytes = await bytesOf(await pending);
+  expect(await textOfPages(bytes)).toEqual(["Page 2", "Page 1"]);
+  const merged = await PDFDocument.load(bytes);
+  expect(merged.getPages().map((item) => item.getRotation().angle)).toEqual([90, 0]);
+});
+
+test("ảnh sang PDF: đổi ngôn ngữ giữ thứ tự ảnh", async ({ page }) => {
+  await page.goto("/images-to-pdf");
+  await upload(page, [png("ngang.png", 200, 100), png("doc.png", 100, 200)]);
+  await page
+    .getByRole("button", { name: /sang phải/ })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^EN — / })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/en\/images-to-pdf$/);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^(Create|Download|Export).*PDF/ }).click();
+  const doc = await PDFDocument.load(await bytesOf(await pending));
+  expect(doc.getPages().map((item) => item.getWidth() < item.getHeight())).toEqual([
+    true,
+    false,
+  ]);
+});
+
+test("quét giấy tờ: tự tìm mép giấy, nắn thẳng và xuất PDF nhiều trang", async ({
+  page,
+}) => {
+  await page.goto("/scan-document");
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 1600;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#4a3a2c";
+    ctx.fillRect(0, 0, 1200, 1600);
+    ctx.fillStyle = "#d9d5cc";
+    ctx.beginPath();
+    ctx.moveTo(210, 180);
+    ctx.lineTo(1010, 240);
+    ctx.lineTo(1080, 1400);
+    ctx.lineTo(130, 1330);
+    ctx.fill();
+    return canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
+  });
+  const shot = {
+    name: "giay.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(photo, "base64"),
+  };
+  await upload(page, [shot, png("khong-ro.png", 300, 200)]);
+  await expect(page.getByText("Đã tìm thấy tờ giấy")).toBeVisible();
+  await expect(page.getByAltText("Kết quả")).toBeVisible();
+
+  const editor = (await page.locator("[data-scan-editor]").boundingBox())!;
+  const corner = (await page
+    .getByRole("button", { name: "Góc trên trái" })
+    .boundingBox())!;
+  const x = (corner.x + corner.width / 2 - editor.x) / editor.width;
+  const y = (corner.y + corner.height / 2 - editor.y) / editor.height;
+  expect(x).toBeCloseTo(210 / 1200, 1);
+  expect(y).toBeCloseTo(180 / 1600, 1);
+
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Tải PDF", exact: true }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("giay-scan.pdf");
+  const doc = await PDFDocument.load(await bytesOf(download));
+  expect(doc.getPageCount()).toBe(2);
+  expect(doc.getPage(0).getWidth()).toBeCloseTo(595.28, 1);
+});
+
+test("hướng dẫn: mở từ chân trang, đổi ngôn ngữ và dẫn vào đúng công cụ", async ({
+  page,
+}) => {
+  await page.goto("/guides");
+  await page.getByRole("link", { name: /nén ảnh dưới 200KB/ }).click();
+  await expect(page.locator("h1")).toHaveText("Cách nén ảnh dưới 200KB để nộp hồ sơ");
+  await page
+    .getByRole("button", { name: /^EN — / })
+    .first()
+    .click();
+  await expect(page.locator("h1")).toHaveText("How to compress an image under 200KB");
+  await page.getByRole("link", { name: "Open Compress Image" }).click();
+  await expect(page).toHaveURL(/\/en\/compress-image$/);
+  expect((await page.request.get("/guides/khong-co")).status()).toBe(404);
+});
+
+test("quét giấy tờ: nút chụp ảnh chỉ hiện trên thiết bị cảm ứng", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/scan-document");
+  await expect(page.getByText("Kéo-thả ảnh vào đây")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Chụp ảnh" })).toBeHidden();
+  const phone = await browser.newContext({ isMobile: true, hasTouch: true });
+  const phonePage = await phone.newPage();
+  await phonePage.goto(page.url());
+  await expect(phonePage.getByRole("button", { name: "Chụp ảnh" })).toBeVisible();
+  await phone.close();
+});

@@ -186,7 +186,7 @@ const useCases = [
       vi: "Tạo ảnh thẻ, nén ảnh dưới mức quy định, điền và ký PDF, gộp giấy tờ chụp thành một file.",
       en: "Make ID photos, get images under the size limit, fill and sign PDFs, and combine scans into one file.",
     },
-    slugs: ["id-photo-maker", "compress-image", "images-to-pdf", "edit-pdf", "sign-pdf"],
+    slugs: ["id-photo-maker", "compress-image", "scan-document", "edit-pdf", "sign-pdf"],
     accent: "border-t-primary",
     iconBg: "bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400",
   },

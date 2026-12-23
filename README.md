@@ -2,7 +2,7 @@
 
 Bộ công cụ xử lý ảnh và PDF miễn phí chạy **hoàn toàn trên trình duyệt** — file của người dùng không được upload lên máy chủ. Xây dựng bằng Next.js (App Router), React 19 và Tailwind CSS 4.
 
-Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén / điền / đặt mật khẩu / che thông tin PDF, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
+Công cụ hiện có: nén / đổi định dạng / crop / watermark / làm mờ ảnh, xóa nền AI, xóa logo, upscale AI, OCR (ảnh và PDF), ghép / tách / xoay / cắt / ký / đóng dấu / nén / điền / đặt mật khẩu / che thông tin PDF, quét giấy tờ bằng camera, PDF ⇄ ảnh, PDF → Markdown, tạo QR (kèm VietQR), trích bảng màu, xóa metadata, ảnh thẻ, pipeline builder… Danh sách đầy đủ nằm ở [`src/lib/tools.ts`](src/lib/tools.ts).
 
 ## Bắt đầu
 
@@ -42,7 +42,7 @@ Tất cả đều là `NEXT_PUBLIC_*` (đọc ở client) — **không đặt se
 - `public/pdfjs` — worker, wasm và font của `pdfjs-dist`
 - `public/tesseract` — worker, core và dữ liệu ngôn ngữ (en, vi) của tesseract.js
 - `public/onnx` — runtime wasm của `onnxruntime-web`
-- `public/vendor` — `browser-image-compression` cho Web Worker (mặc định thư viện tải từ CDN)
+- `public/vendor` — `browser-image-compression` cho Web Worker (mặc định thư viện tải từ CDN) và `face/` — model tìm khuôn mặt cho ảnh thẻ, copy từ `@vladmandic/face-api`
 
 ## Cấu trúc
 
@@ -61,6 +61,8 @@ Ghi chú:
 - **Đa ngôn ngữ:** URL quyết định ngôn ngữ: `/merge-pdf` là tiếng Việt, `/en/merge-pdf` là tiếng Anh ([`localePath.ts`](src/lib/localePath.ts)). Chuỗi vi/en nằm cục bộ trong từng component; link nội bộ dùng [`LocaleLink`](src/components/ui/LocaleLink.tsx) hoặc `localizedPath()`. **Thêm tool mới thì thêm cả `src/app/en/<slug>/page.tsx`** (metadata tiếng Anh lấy từ `tools.ts`). `localStorage` chỉ nhớ lựa chọn để lần sau mở thẳng `/en`.
 - **`serverExternalPackages: ["tesseract.js"]`** trong `next.config.ts` để tránh việc build trace nhầm export dành cho Node của tesseract.js.
 - **Cache:** `next.config.ts` đặt `Cache-Control` 7 ngày cho `/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`, `/vendor`. Nếu thay file model, hãy đổi tên file.
+- **Bản nháp:** tool gọi `useUnsavedWarning(active)` thì trong lúc làm dở, file và trạng thái (`useCarry`) được lưu vào IndexedDB ([`draft.ts`](src/lib/draft.ts)), hết hạn sau 24 giờ, xóa khi tải kết quả về.
+- **Bài hướng dẫn:** thêm một mục vào [`guides.ts`](src/lib/guides.ts) là có trang vi/en, sitemap và link từ tool liên quan.
 - **Offline (service worker):** [`public/sw.js`](public/sw.js) cache-first cho tài nguyên nặng (`/models`, `/onnx`, `/tesseract`, `/pdfjs`, `/fonts`, `/vendor`) và `/_next/static`, network-first (rơi về bản cache) cho trang HTML; không bao giờ cache `/api/*`. Tên file model/WASM không có hash nên **khi thay file phải tăng `HEAVY_CACHE` (v1 → v2)** trong `sw.js`. SW chỉ đăng ký ở production (dev tự gỡ SW và cache cũ). Riêng xóa nền (`@imgly/background-removal`) vẫn tải model từ CDN của thư viện lần đầu nên chưa chạy offline hoàn toàn.
 - **CSP:** [`src/lib/csp.ts`](src/lib/csp.ts) sinh `Content-Security-Policy`, chặn thật ở production. Đặt `CSP_ENFORCE=0` **trước khi build** để tạm quay về Report-Only (chỉ báo vi phạm ở console). Trang tĩnh nên dùng `unsafe-inline` cho script hydrate (không dùng được nonce); `unsafe-eval` cần cho thư viện xóa nền. E2E tự bắt mọi sự kiện `securitypolicyviolation` nên nếu thêm dịch vụ bên ngoài mà quên khai báo, test sẽ lỗi.
 - **Web Share Target:** service worker chặn `POST /api/share-target`, lưu file vào IndexedDB rồi chuyển về `/?shared=1`. Schema IndexedDB trong `sw.js` phải khớp `src/lib/idb.ts`. Route `src/app/api/share-target` chỉ là dự phòng khi service worker chưa active.
