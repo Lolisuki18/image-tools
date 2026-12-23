@@ -152,7 +152,7 @@ export default function SplitPane({
         aria-valuemax={max}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className={`relative hidden shrink-0 cursor-col-resize touch-none self-stretch rounded-full outline-none lg:block ${
+        className={`relative hidden shrink-0 cursor-col-resize touch-none self-stretch rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary lg:block ${
           isDragging ? "bg-primary/10" : ""
         }`}
       >
