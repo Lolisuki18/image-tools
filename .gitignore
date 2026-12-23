@@ -68,3 +68,6 @@ docs
 
 # generated at predev/prebuild — see scripts/build-licenses.mjs
 /public/third-party-licenses.txt
+
+# báo cáo rà soát trước ra mắt, chỉ dùng nội bộ
+/launch-check/
