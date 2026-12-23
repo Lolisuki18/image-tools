@@ -13,6 +13,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Ảnh có sẵn trình duyệt và thư viện hệ thống, khỏi tải bằng apt (từng chậm tới mức CI bị hủy).
+    # Số phiên bản phải khớp @playwright/test trong package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
     env:
       # Bắt buộc cho build production (xem src/lib/seo.ts). Giá trị giả cho CI.
       NEXT_PUBLIC_SITE_URL: https://ci.example.com
@@ -40,9 +45,6 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
 
       - name: E2E tests
         run: npm run test:e2e

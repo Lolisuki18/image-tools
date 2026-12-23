@@ -170,7 +170,7 @@ Mỗi công cụ đi theo chuỗi `XxxPageContent` → `XxxTool` (→ `XxxToolCl
 <details>
 <summary><strong>⚙️ Build và CI</strong></summary>
 
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy prettier, lint, typecheck, unit test, build và E2E (Chromium, cộng `safari.spec.ts` trên WebKit) khi push lên `main` và trên mỗi PR. Build production cần `NEXT_PUBLIC_SITE_URL` (workflow đặt giá trị giả).
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy prettier, lint, typecheck, unit test, build và E2E (Chromium, cộng `safari.spec.ts` trên WebKit) trong ảnh Docker của Playwright khi push lên `main` và trên mỗi PR. Build production cần `NEXT_PUBLIC_SITE_URL` (workflow đặt giá trị giả). Khi nâng `@playwright/test`, đổi số phiên bản ảnh trong workflow cho khớp.
 - **`serverExternalPackages: ["tesseract.js"]`** trong `next.config.ts` để tránh việc build trace nhầm export dành cho Node của tesseract.js.
 
 </details>
