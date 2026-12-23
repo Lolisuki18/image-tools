@@ -185,14 +185,13 @@ export default function BankVietQRForm({ data, onChange }: BankVietQRFormProps) 
         <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {locale === "en" ? (
           <span>
-            <strong>VietQR (NAPAS) standard:</strong> the generated code is 100%
-            compatible with every banking app in Vietnam (Vietcombank, MB, Techcombank,
-            etc.).
+            <strong>VietQR (NAPAS) standard:</strong> scan the code with your banking app
+            and check the recipient&apos;s name before you use it.
           </span>
         ) : (
           <span>
-            <strong>Chuẩn VietQR (NAPAS):</strong> Mã sinh ra tương thích 100% với ứng
-            dụng tất cả các ngân hàng tại Việt Nam (Vietcombank, MB, Techcombank, v.v.).
+            <strong>Chuẩn VietQR (NAPAS):</strong> Hãy quét thử bằng app ngân hàng và kiểm
+            tra tên người nhận trước khi dùng.
           </span>
         )}
       </div>
