@@ -4,7 +4,7 @@ import { Scale, ShieldCheck, AlertTriangle, Copyright, RefreshCw } from "lucide-
 import { useLocale } from "@/hooks/useLocale";
 import TelegramLink from "@/components/ui/TelegramLink";
 
-const LAST_UPDATED = "22/12/2026";
+const LAST_UPDATED = "23/12/2026";
 
 const T = {
   heroTitle: { vi: "Điều khoản", en: "Terms" },
@@ -35,8 +35,8 @@ const T = {
     en: "You retain 100% of the intellectual property rights to all images, documents, and outputs produced by this site. We claim no ownership or usage rights over content you process through our tools.",
   },
   s2Para2: {
-    vi: 'Mã nguồn giao diện và thương hiệu "Picsmith" thuộc quyền sở hữu của ban quản trị dự án, được bảo vệ theo quy định pháp luật hiện hành.',
-    en: 'The interface source code and the "Picsmith" brand belong to the project\'s administrators and are protected under applicable law.',
+    vi: 'Phần mềm Picsmith dùng giấy phép nguồn mở AGPL-3.0; các thư viện và mô hình AI đi kèm giữ giấy phép riêng của chúng (xem “Giấy phép nguồn mở” ở chân trang). Tên và logo "Picsmith" thuộc về dự án và không nằm trong giấy phép này.',
+    en: 'The Picsmith software is licensed under the open-source AGPL-3.0 licence; bundled libraries and AI models keep their own licences (see “Open-source licences” in the footer). The "Picsmith" name and logo belong to the project and are not covered by that licence.',
   },
   s3Title: {
     vi: "3. Quy định sử dụng và hành vi bị cấm",
