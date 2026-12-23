@@ -170,6 +170,7 @@ export default function OcrTool() {
           </div>
           <textarea
             readOnly
+            aria-label={locale === "en" ? "Recognized text" : "Chữ nhận dạng được"}
             value={
               resultText ||
               (locale === "en"
@@ -177,7 +178,7 @@ export default function OcrTool() {
                 : "(Không nhận diện được chữ nào trong ảnh này)")
             }
             rows={8}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
         </div>
       )}

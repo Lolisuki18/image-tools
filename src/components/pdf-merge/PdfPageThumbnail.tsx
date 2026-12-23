@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
-import { useExitTransition } from "@/hooks/useExitTransition";
 import { useLocale } from "@/hooks/useLocale";
 import type { PdfPageItem } from "./types";
 
@@ -34,12 +33,9 @@ export default function PdfPageThumbnail({
   onMove,
 }: PdfPageThumbnailProps) {
   const locale = useLocale();
-  const { exiting, requestRemove } = useExitTransition(() => onDelete(page.id));
 
   return (
-    <div
-      className={`grid-item-exit animate-fade-slide-up rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-200 ${exiting ? "is-exiting" : ""}`}
-    >
+    <div className="animate-fade-slide-up rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-200">
       <div className="relative aspect-square overflow-hidden rounded-lg bg-slate-100">
         <span className="absolute left-1 top-1 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900/70 px-1 text-[10px] font-semibold text-white">
           {pageNumberInGrid}
@@ -122,7 +118,7 @@ export default function PdfPageThumbnail({
             variant="ghost"
             size="sm"
             className="!px-1.5 hover:text-red-500"
-            onClick={requestRemove}
+            onClick={() => onDelete(page.id)}
             aria-label={locale === "en" ? "Remove this page" : "Xóa trang này"}
           >
             <Trash2 size={14} />

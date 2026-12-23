@@ -107,6 +107,7 @@ export default function PdfToMarkdownTool() {
               </div>
               <textarea
                 readOnly
+                aria-label={locale === "en" ? "Markdown result" : "Kết quả Markdown"}
                 value={
                   markdown ||
                   (locale === "en"
@@ -114,7 +115,7 @@ export default function PdfToMarkdownTool() {
                     : "(Không trích xuất được văn bản nào)")
                 }
                 rows={16}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
           )}
