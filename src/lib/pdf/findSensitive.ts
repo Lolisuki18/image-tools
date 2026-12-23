@@ -1,6 +1,8 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import type { Locale } from "@/lib/localePath";
+import { normalizeVietnamese } from "@/lib/textSearch";
 import { rasterPdfPageForOcr } from "./ocrPdf";
+import { createOcrReader } from "./ocrReader";
 import type { RedactBox } from "./redactPdf";
 import { loadPdfDocument } from "./thumbnail";
 
@@ -32,28 +34,83 @@ export function findSensitiveRanges(text: string): TextRange[] {
   return ranges.sort((a, b) => a.start - b.start);
 }
 
+/** Chỉ giữ chữ và số, bỏ dấu; `at` là vị trí gốc của từng ký tự còn lại. */
+function lettersOf(text: string) {
+  let letters = "";
+  const at: number[] = [];
+  let index = 0;
+  for (const char of text) {
+    for (const letter of normalizeVietnamese(char).match(/[\p{L}\p{N}]/gu) ?? []) {
+      letters += letter;
+      for (let i = 0; i < letter.length; i++) at.push(index);
+    }
+    index += char.length;
+  }
+  return { letters, at };
+}
+
+export const isSearchable = (keyword: string) => lettersOf(keyword).letters.length > 1;
+
+/**
+ * Mọi chỗ có `keyword`, tính theo cả từ. Bỏ qua hoa thường, dấu, dấu câu và chỗ xuống dòng,
+ * vì OCR hay đọc sai dấu và địa chỉ thường bị ngắt thành hai dòng.
+ */
+export function findKeywordRanges(text: string, keyword: string): TextRange[] {
+  const wanted = lettersOf(keyword).letters;
+  if (!wanted) return [];
+  const { letters, at } = lettersOf(text);
+  const ranges: TextRange[] = [];
+  let found = letters.indexOf(wanted);
+  while (found >= 0) {
+    const start = at[found];
+    const last = at[found + wanted.length - 1];
+    const end = last + /^[^]\p{M}*/u.exec(text.slice(last))![0].length;
+    const wholeWord =
+      !/[\p{L}\p{N}\p{M}]$/u.test(text.slice(Math.max(0, start - 2), start)) &&
+      !/^[\p{L}\p{N}]/u.test(text.slice(end, end + 2));
+    if (wholeWord) ranges.push({ start, end });
+    found = letters.indexOf(wanted, found + (wholeWord ? wanted.length : 1));
+  }
+  return ranges;
+}
+
 /** Một mẩu chữ trên trang; `box` trả về vùng của các ký tự [from, to), theo tỉ lệ trang. */
 type Run = { text: string; box: (from: number, to: number) => RedactBox };
 
-export function boxesForRuns(runs: Run[]): RedactBox[] {
-  return findSensitiveRanges(runs.map((run) => run.text).join("")).map((range) => {
-    const parts: RedactBox[] = [];
-    let offset = 0;
-    for (const run of runs) {
-      const from = Math.max(0, range.start - offset);
-      const to = Math.min(run.text.length, range.end - offset);
-      if (from < to) parts.push(run.box(from, to));
-      offset += run.text.length;
+/** Vùng của các đoạn tìm thấy; đoạn nằm trên nhiều dòng thì mỗi dòng một vùng. */
+export function boxesForLines(
+  lines: Run[][],
+  find: (text: string) => TextRange[]
+): RedactBox[] {
+  const ranges = find(
+    lines.map((runs) => runs.map((run) => run.text).join("")).join("\n")
+  );
+  const boxes: RedactBox[] = [];
+  let lineStart = 0;
+  for (const runs of lines) {
+    for (const range of ranges) {
+      const parts: RedactBox[] = [];
+      let offset = lineStart;
+      for (const run of runs) {
+        const from = Math.max(0, range.start - offset);
+        const to = Math.min(run.text.length, range.end - offset);
+        if (run.text.slice(from, Math.max(from, to)).trim())
+          parts.push(run.box(from, to));
+        offset += run.text.length;
+      }
+      if (parts.length === 0) continue;
+      const x = Math.min(...parts.map((part) => part.x));
+      const y = Math.min(...parts.map((part) => part.y));
+      boxes.push({
+        x,
+        y,
+        width: Math.max(...parts.map((part) => part.x + part.width)) - x,
+        height: Math.max(...parts.map((part) => part.y + part.height)) - y,
+      });
     }
-    const x = Math.min(...parts.map((part) => part.x));
-    const y = Math.min(...parts.map((part) => part.y));
-    return {
-      x,
-      y,
-      width: Math.max(...parts.map((part) => part.x + part.width)) - x,
-      height: Math.max(...parts.map((part) => part.y + part.height)) - y,
-    };
-  });
+    lineStart += runs.reduce((sum, run) => sum + run.text.length, 0) + 1;
+  }
+  return boxes;
 }
 
 async function readTextLines(page: PDFPageProxy): Promise<Run[][]> {
@@ -78,11 +135,12 @@ async function readTextLines(page: PDFPageProxy): Promise<Run[][]> {
       lines.push([]);
     baseline = { x: e, y: f };
 
-    ctx.font = `100px ${styles[item.fontName]?.fontFamily ?? "sans-serif"}`;
-    const total = ctx.measureText(item.str).width || 1;
+    const font = `100px ${styles[item.fontName]?.fontFamily ?? "sans-serif"}`;
     lines[lines.length - 1].push({
       text: item.str,
       box: (from, to) => {
+        ctx.font = font;
+        const total = ctx.measureText(item.str).width || 1;
         // Vị trí ký tự được ước lượng theo font gần giống nên nới thêm hai đầu.
         const ratio = (end: number) =>
           (ctx.measureText(item.str.slice(0, end)).width / total) * item.width;
@@ -119,69 +177,84 @@ function toBox(xs: number[], ys: number[]): RedactBox {
   };
 }
 
-type OcrWord = { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } };
-
-async function createOcrReader() {
-  const { createWorker } = await import("tesseract.js");
-  const asset = (path: string) => `${window.location.origin}/tesseract/${path}`;
-  const worker = await createWorker("vie", undefined, {
-    workerPath: asset("worker.min.js"),
-    corePath: asset("core"),
-    langPath: asset("lang-data"),
-  });
-  return {
-    close: () => worker.terminate(),
-    read: async (page: PDFPageProxy): Promise<Run[][]> => {
-      const { canvas } = await rasterPdfPageForOcr(page);
-      const { data } = await worker.recognize(canvas, {}, { blocks: true });
-      const lines = (data.blocks ?? []).flatMap((block) =>
-        block.paragraphs.flatMap((paragraph) => paragraph.lines)
-      );
-      return lines.map((line) =>
-        (line.words as OcrWord[]).flatMap(({ text, bbox }) => {
-          const pad = (bbox.y1 - bbox.y0) * 0.15;
-          const box = toBox(
-            [(bbox.x0 - pad) / canvas.width, (bbox.x1 + pad) / canvas.width],
-            [(bbox.y0 - pad) / canvas.height, (bbox.y1 + pad) / canvas.height]
-          );
-          return [
-            { text, box: () => box },
-            { text: " ", box: () => box },
-          ];
-        })
-      );
-    },
-  };
-}
-
 const MIN_TEXT_LENGTH = 20;
 
-/** Đề xuất vùng cần che trên mọi trang. Trang scan (không có lớp chữ) được đọc bằng OCR. */
-export async function findSensitiveBoxes(
-  bytes: ArrayBuffer,
-  fileName: string,
+type OcrReader = Awaited<ReturnType<typeof createOcrReader>>;
+
+async function readPage(page: PDFPageProxy, getOcr: () => Promise<OcrReader>) {
+  const lines = await readTextLines(page);
+  const length = lines.flat().reduce((sum, run) => sum + run.text.trim().length, 0);
+  if (length >= MIN_TEXT_LENGTH) return lines;
+
+  // Trang scan (không có lớp chữ) được đọc bằng OCR.
+  const ocr = await getOcr();
+  const { canvas } = await rasterPdfPageForOcr(page);
+  const scanned = (await ocr.readLines(canvas)).map((words) =>
+    words.flatMap((word): Run[] => {
+      const pad = (word.y1 - word.y0) * 0.15;
+      const box = toBox(
+        [(word.x0 - pad) / canvas.width, (word.x1 + pad) / canvas.width],
+        [(word.y0 - pad) / canvas.height, (word.y1 + pad) / canvas.height]
+      );
+      return [
+        { text: word.text, box: () => box },
+        { text: " ", box: () => box },
+      ];
+    })
+  );
+  return [...lines, ...scanned];
+}
+
+// Chữ đã đọc của từng file, để tìm lần nữa không phải OCR lại.
+const readPages = new WeakMap<ArrayBuffer, Map<number, Run[][]>>();
+
+/**
+ * Đề xuất vùng cần che trên mọi trang. Dừng giữa chừng qua `signal` thì vẫn trả về phần đã
+ * tìm được, kèm các trang chưa đọc.
+ */
+export async function findTextBoxes(
+  file: { bytes: ArrayBuffer; name: string },
+  find: (text: string) => TextRange[],
   onProgress: (done: number, total: number) => void,
+  signal: AbortSignal,
   locale: Locale
-): Promise<Record<number, RedactBox[]>> {
-  const loaded = await loadPdfDocument(bytes, fileName, locale);
-  let ocr: Awaited<ReturnType<typeof createOcrReader>> | null = null;
+): Promise<{ boxes: Record<number, RedactBox[]>; unread: number[] }> {
+  const cache = readPages.get(file.bytes) ?? new Map<number, Run[][]>();
+  readPages.set(file.bytes, cache);
+  const loaded = await loadPdfDocument(file.bytes, file.name, locale);
+  // Không đợi trang đang OCR xong mới dừng, vì một trang có thể mất nhiều giây.
+  const stopped = new Promise<null>((resolve) => {
+    if (signal.aborted) resolve(null);
+    signal.addEventListener("abort", () => resolve(null), { once: true });
+  });
+  let ocr: Promise<OcrReader> | null = null;
+  const getOcr = () => (ocr ??= createOcrReader());
+  const total = loaded.doc.numPages;
+  const boxes: Record<number, RedactBox[]> = {};
   try {
-    const result: Record<number, RedactBox[]> = {};
-    const total = loaded.doc.numPages;
-    for (let index = 0; index < total; index++) {
-      const page = await loaded.doc.getPage(index + 1);
-      let lines = await readTextLines(page);
-      const length = lines.flat().reduce((sum, run) => sum + run.text.trim().length, 0);
-      if (length < MIN_TEXT_LENGTH) {
-        ocr ??= await createOcrReader();
-        lines = [...lines, ...(await ocr.read(page))];
+    for (let index = 0; index < total && !signal.aborted; index++) {
+      let lines = cache.get(index) ?? null;
+      if (!lines) {
+        const reading = loaded.doc
+          .getPage(index + 1)
+          .then((page) => readPage(page, getOcr));
+        lines = await Promise.race([reading, stopped]);
+        if (!lines) break;
+        cache.set(index, lines);
       }
-      result[index] = lines.flatMap(boxesForRuns);
+      boxes[index] = boxesForLines(lines, find);
       onProgress(index + 1, total);
     }
-    return result;
+    return {
+      boxes,
+      unread: Array.from({ length: total }, (_, i) => i).filter((i) => !(i in boxes)),
+    };
   } finally {
-    await ocr?.close();
+    // Đóng cả khi bộ đọc còn đang tải dở lúc bấm dừng.
+    (ocr as Promise<OcrReader> | null)?.then(
+      (reader) => reader.close(),
+      () => {}
+    );
     await loaded.destroy();
   }
 }

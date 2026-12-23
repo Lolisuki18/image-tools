@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxesForRuns, findSensitiveRanges } from "./findSensitive";
+import { boxesForLines, findKeywordRanges, findSensitiveRanges } from "./findSensitive";
 
 const found = (text: string) =>
   findSensitiveRanges(text).map(({ start, end }) => text.slice(start, end));
@@ -27,17 +27,43 @@ describe("findSensitiveRanges", () => {
   });
 });
 
-it("số bị tách qua nhiều mẩu chữ vẫn được che trọn", () => {
-  const run = (text: string, x: number) => ({
-    text,
-    box: (from: number, to: number) => ({
-      x: x + from,
-      y: 1,
-      width: to - from,
-      height: 2,
-    }),
+describe("findKeywordRanges", () => {
+  const match = (text: string, keyword: string) =>
+    findKeywordRanges(text, keyword).map(({ start, end }) => text.slice(start, end));
+
+  it.each([
+    ["Ông Nguyễn Văn An và NGUYỄN VĂN AN", "nguyễn văn an", 2],
+    ["OCR đọc sai dấu: Nguyên Vân An.", "Nguyễn Văn An", 1],
+    ["Số 12, đường Lê\nLợi - Quận 1", "12 đường Lê Lợi, Quận 1", 1],
+    ["Đỗ Đức", "đỗ đức", 1],
+    ["Nguyễn Văn Anh, Loan", "An", 0],
+    ["Nguyễn Văn An", "...", 0],
+  ])("%j có %j: %i chỗ", (text, keyword, count) => {
+    expect(match(text, keyword)).toHaveLength(count);
   });
-  expect(boxesForRuns([run("ĐT: 0912", 0), run("345", 8), run("678 (nhà)", 11)])).toEqual(
-    [{ x: 4, y: 1, width: 10, height: 2 }]
-  );
+
+  it("chữ tổ hợp (NFD) vẫn lấy trọn dấu cuối và không khớp nửa từ", () => {
+    const text = "Lê Hà, Hàn".normalize("NFD");
+    expect(match(text, "Hà")).toEqual(["Hà".normalize("NFD")]);
+  });
+});
+
+const run = (text: string, x: number, y = 1) => ({
+  text,
+  box: (from: number, to: number) => ({ x: x + from, y, width: to - from, height: 2 }),
+});
+
+it("số bị tách qua nhiều mẩu chữ vẫn được che trọn", () => {
+  const line = [run("ĐT: 0912", 0), run("345", 8), run("678 (nhà)", 11)];
+  expect(boxesForLines([line], findSensitiveRanges)).toEqual([
+    { x: 4, y: 1, width: 10, height: 2 },
+  ]);
+});
+
+it("địa chỉ ngắt hai dòng được che trên cả hai dòng, không trùm phần khác", () => {
+  const lines = [[run("Ở: 12 Lê", 0, 1)], [], [run("Lợi, Huế", 0, 5)]];
+  expect(boxesForLines(lines, (text) => findKeywordRanges(text, "12 Lê Lợi"))).toEqual([
+    { x: 3, y: 1, width: 5, height: 2 },
+    { x: 0, y: 5, width: 3, height: 2 },
+  ]);
 });

@@ -1,5 +1,7 @@
 import { encodeCanvas } from "./imageCanvas";
 import { closeDrawable, getDrawableSize, loadDrawable } from "./imageLoader";
+import { buildSearchablePdf, type PageOcrResult } from "./pdf/ocrPdf";
+import { createOcrReader } from "./pdf/ocrReader";
 
 /** Toạ độ theo tỉ lệ 0–1 của ảnh. */
 export type Point = { x: number; y: number };
@@ -300,18 +302,34 @@ export async function renderScan(
 export async function createScanPdf(
   pages: { file: File; corners: Corners }[],
   mode: ScanMode,
+  searchable: boolean,
   onProgress: (done: number) => void
 ): Promise<Blob> {
   const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.create();
-  for (const [index, { file, corners }] of pages.entries()) {
-    const canvas = await renderScan(file, corners, mode);
-    const jpeg = await encodeCanvas(canvas, "jpeg", 85);
-    const image = await doc.embedJpg(await jpeg.arrayBuffer());
-    const width = canvas.width > canvas.height ? A4_LONG_PT : A4_SHORT_PT;
-    const height = (width * canvas.height) / canvas.width;
-    doc.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
-    onProgress(index + 1);
+  const reader = searchable ? await createOcrReader() : null;
+  const pagesWords: PageOcrResult[] = [];
+  try {
+    for (const [index, { file, corners }] of pages.entries()) {
+      const canvas = await renderScan(file, corners, mode);
+      const jpeg = await encodeCanvas(canvas, "jpeg", 85);
+      const image = await doc.embedJpg(await jpeg.arrayBuffer());
+      const width = canvas.width > canvas.height ? A4_LONG_PT : A4_SHORT_PT;
+      const height = (width * canvas.height) / canvas.width;
+      doc.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+      if (reader)
+        pagesWords.push({
+          pageIndex: index,
+          scale: canvas.width / width,
+          words: (await reader.readLines(canvas)).flat(),
+        });
+      onProgress(index + 1);
+    }
+  } finally {
+    await reader?.close();
   }
-  return new Blob([new Uint8Array(await doc.save())], { type: "application/pdf" });
+  const bytes = new Uint8Array(await doc.save());
+  return reader
+    ? buildSearchablePdf(bytes.buffer, pagesWords)
+    : new Blob([bytes], { type: "application/pdf" });
 }

@@ -204,7 +204,7 @@ export const guides: Guide[] = [
       ],
       tips: [
         "Chụp từ trên xuống, càng vuông góc với tờ giấy thì chữ càng đều.",
-        "Cần tìm kiếm hoặc sao chép chữ trong file thì chạy thêm công cụ OCR PDF.",
+        "Cần tìm kiếm hoặc sao chép chữ trong file thì bật “Nhận dạng chữ” trước khi tải PDF.",
         "File vượt mức dung lượng cho phép thì dùng công cụ Nén PDF.",
       ],
       faqs: [
@@ -246,7 +246,7 @@ export const guides: Guide[] = [
       ],
       tips: [
         "Shoot from directly above: the squarer the angle, the more even the text.",
-        "To search or copy the text, run the file through OCR PDF.",
+        "To search or copy the text, turn on “Recognize text” before downloading.",
         "If the file is over a size limit, use Compress PDF.",
       ],
       faqs: [
@@ -283,7 +283,7 @@ export const guides: Guide[] = [
         },
         {
           title: "Xem lại và che thêm bằng tay",
-          text: "Kéo khung lên tên, địa chỉ, chữ ký, mã QR hoặc bất cứ chỗ nào máy bỏ sót.",
+          text: "Gõ tên, địa chỉ để đánh dấu mọi chỗ xuất hiện, rồi kéo khung lên chữ ký, mã QR và những chỗ máy bỏ sót.",
         },
         {
           title: "Tải file mới và mở ra kiểm tra",
@@ -325,7 +325,7 @@ export const guides: Guide[] = [
         },
         {
           title: "Review and add boxes yourself",
-          text: "Drag boxes over names, addresses, signatures, QR codes, and anything it missed.",
+          text: "Type names and addresses to mark every place they appear, then drag boxes over signatures, QR codes, and anything it missed.",
         },
         {
           title: "Download and check the new file",

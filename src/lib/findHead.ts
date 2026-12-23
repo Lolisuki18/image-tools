@@ -23,8 +23,8 @@ function loadFaceApi() {
   return loading;
 }
 
-/** Vị trí đầu của khuôn mặt rõ nhất trong ảnh; `head` là null khi không thấy mặt. */
-export async function findHead(file: File) {
+/** Vị trí đầu của mọi khuôn mặt, từ trái sang phải; `main` là khuôn mặt lớn nhất. */
+export async function findHeads(file: File) {
   const [faceapi, drawable] = await Promise.all([loadFaceApi(), loadDrawable(file)]);
   try {
     const image = getDrawableSize(drawable);
@@ -34,21 +34,24 @@ export async function findHead(file: File) {
     canvas.height = Math.round(image.height * scale);
     canvas.getContext("2d")!.drawImage(drawable, 0, 0, canvas.width, canvas.height);
 
-    const face = await faceapi
-      .detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 512 }))
+    const faces = await faceapi
+      .detectAllFaces(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 512 }))
       .withFaceLandmarks(true);
-    if (!face) return { image, head: null };
+    faces.sort((a, b) => a.detection.box.x - b.detection.box.x);
+    const areas = faces.map((face) => face.detection.box.area);
 
-    const eyes = [...face.landmarks.getLeftEye(), ...face.landmarks.getRightEye()];
-    const average = (key: "x" | "y") =>
-      eyes.reduce((sum, point) => sum + point[key], 0) / eyes.length;
-    const chin = face.landmarks.getJawOutline()[8];
-    const head: HeadArea = {
-      top: (chin.y - HEAD_TO_CHIN_EYE_RATIO * (chin.y - average("y"))) / canvas.height,
-      bottom: chin.y / canvas.height,
-      centerX: average("x") / canvas.width,
-    };
-    return { image, head };
+    const heads = faces.map(({ landmarks }): HeadArea => {
+      const eyes = [...landmarks.getLeftEye(), ...landmarks.getRightEye()];
+      const average = (key: "x" | "y") =>
+        eyes.reduce((sum, point) => sum + point[key], 0) / eyes.length;
+      const chin = landmarks.getJawOutline()[8];
+      return {
+        top: (chin.y - HEAD_TO_CHIN_EYE_RATIO * (chin.y - average("y"))) / canvas.height,
+        bottom: chin.y / canvas.height,
+        centerX: average("x") / canvas.width,
+      };
+    });
+    return { image, heads, main: areas.indexOf(Math.max(...areas)) };
   } finally {
     closeDrawable(drawable);
   }
