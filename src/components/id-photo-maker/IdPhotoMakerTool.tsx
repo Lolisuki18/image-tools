@@ -31,6 +31,7 @@ import {
   type HeadArea,
 } from "@/lib/idPhoto";
 import { findHeads } from "@/lib/findHead";
+import { keepPerson } from "@/lib/keepPerson";
 import {
   backgroundRemovalError,
   removeImageBackground,
@@ -50,6 +51,8 @@ const T = {
     loadingModel: "Đang tải AI lần đầu, chỉ cần một lần…",
     removing: "Đang tách nền. Bạn có thể chỉnh khung ngay trong lúc chờ.",
     retry: "Tách nền lại",
+    touching:
+      "Có người đứng dính vào người này nên không xóa riêng được. Hãy thu nhỏ khung hoặc dùng ảnh chụp một mình.",
     choose: "Chọn người cần làm ảnh thẻ:",
     person: (index: number) => `Người thứ ${index} từ trái sang`,
     align: "Căn theo khuôn mặt",
@@ -72,6 +75,8 @@ const T = {
     loadingModel: "Loading the AI for the first time, only needed once…",
     removing: "Removing the background. You can adjust the frame while waiting.",
     retry: "Remove background again",
+    touching:
+      "Someone is touching this person, so they couldn't be removed separately. Tighten the frame or use a photo of one person.",
     choose: "Choose who the ID photo is for:",
     person: (index: number) => `Person ${index} from the left`,
     align: "Align to face",
@@ -119,6 +124,14 @@ const LEGEND_CLASS = "mb-2 text-sm font-semibold text-slate-700 dark:text-slate-
 type Faces = { source: Source; image: Size; heads: HeadArea[]; main: number };
 type Source = { file: File; url: string };
 type Cutout = { source: Source; blob: Blob; url: string };
+/** Ảnh tách nền chỉ còn một người, dùng khi ảnh có nhiều khuôn mặt. */
+type Solo = {
+  cutout: Cutout;
+  faceIndex: number;
+  touching: boolean;
+  blob: Blob;
+  url: string;
+};
 
 export default function IdPhotoMakerTool() {
   const locale = useLocale();
@@ -151,7 +164,13 @@ export default function IdPhotoMakerTool() {
   const found = faces?.source === source ? faces : null;
   const faceIndex = chosenFace ?? found?.main ?? -1;
   const head = found ? (found.heads[faceIndex] ?? null) : undefined;
-  const ready = cutout?.source === source ? cutout : null;
+  const separated = cutout?.source === source ? cutout : null;
+  const [solo, setSolo] = useState<Solo | null>(null);
+  const soloReady =
+    solo?.cutout === separated && solo?.faceIndex === faceIndex ? solo : null;
+  const heads = found?.heads;
+  const crowded = heads !== undefined && heads.length > 1;
+  const ready = crowded ? soloReady : separated;
 
   useEffect(() => {
     if (!source) return;
@@ -170,6 +189,23 @@ export default function IdPhotoMakerTool() {
       cancelled = true;
     };
   }, [source, attempt, locale]);
+
+  useEffect(() => {
+    if (!separated || !heads || !crowded) return;
+    let cancelled = false;
+    keepPerson(separated.blob, heads, faceIndex)
+      // Không tách riêng được (vd thiếu bộ nhớ) thì vẫn dùng ảnh còn đủ mọi người.
+      .catch(() => ({ blob: separated.blob, touching: true }))
+      .then(({ blob, touching }) => {
+        if (cancelled) return;
+        const url = URL.createObjectURL(blob);
+        setSolo({ cutout: separated, faceIndex, touching, blob, url });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [separated, heads, crowded, faceIndex]);
+  useEffect(() => () => void (solo && URL.revokeObjectURL(solo.url)), [solo]);
 
   const aspectRef = useRef(aspect);
   useEffect(() => {
@@ -365,6 +401,11 @@ export default function IdPhotoMakerTool() {
                 ))}
               </div>
             </div>
+          )}
+          {soloReady?.touching && !keepBackground && (
+            <p role="status" className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+              {t.touching}
+            </p>
           )}
           {head && natural && (
             <Button

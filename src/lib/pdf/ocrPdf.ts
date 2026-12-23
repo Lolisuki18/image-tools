@@ -11,7 +11,8 @@ const OCR_RASTER_MAX_DIMENSION = 1800;
 
 export async function rasterPdfPageForOcr(
   page: PDFPageProxy,
-  maxDimension: number = OCR_RASTER_MAX_DIMENSION
+  maxDimension: number = OCR_RASTER_MAX_DIMENSION,
+  recordImages = false
 ): Promise<{ canvas: HTMLCanvasElement; scale: number }> {
   const unscaledViewport = page.getViewport({ scale: 1 });
   const scale = maxDimension / Math.max(unscaledViewport.width, unscaledViewport.height);
@@ -22,6 +23,7 @@ export async function rasterPdfPageForOcr(
     canvas: canvas as unknown as HTMLCanvasElement,
     viewport,
     intent: "print",
+    recordImages,
   });
   await renderTask.promise;
 

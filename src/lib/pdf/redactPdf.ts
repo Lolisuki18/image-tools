@@ -26,13 +26,15 @@ export function redactPdf(
   fileName: string,
   boxes: Record<number, RedactBox[]>,
   onProgress?: (processed: number, total: number) => void,
-  locale: Locale = "vi"
+  locale: Locale = "vi",
+  signal?: AbortSignal
 ): Promise<Blob> {
   return rasterizePdf(bytes, fileName, {
     maxDimension: MAX_DIMENSION,
     quality: JPEG_QUALITY,
     onProgress,
     locale,
+    signal,
     paint: (ctx, pageIndex) => {
       const { width, height } = ctx.canvas;
       ctx.resetTransform();

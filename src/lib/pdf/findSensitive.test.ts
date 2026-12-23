@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { boxesForLines, findKeywordRanges, findSensitiveRanges } from "./findSensitive";
+import {
+  boxesForLines,
+  findKeywordRanges,
+  findKeywordsRanges,
+  findSensitiveRanges,
+} from "./findSensitive";
 
 const found = (text: string) =>
   findSensitiveRanges(text).map(({ start, end }) => text.slice(start, end));
@@ -66,4 +71,15 @@ it("địa chỉ ngắt hai dòng được che trên cả hai dòng, không trù
     { x: 3, y: 1, width: 5, height: 2 },
     { x: 0, y: 5, width: 3, height: 2 },
   ]);
+});
+
+it("nhiều cụm: gộp chỗ chồng nhau và nhớ cụm nào có mặt", () => {
+  const seen = new Set<string>();
+  const text = "Nguyễn Văn An, An Phú";
+  const ranges = findKeywordsRanges(text, ["An", "Nguyễn Văn An", "Huế"], seen);
+  expect(ranges.map(({ start, end }) => text.slice(start, end))).toEqual([
+    "Nguyễn Văn An",
+    "An",
+  ]);
+  expect([...seen].sort()).toEqual(["An", "Nguyễn Văn An"]);
 });

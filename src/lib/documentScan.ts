@@ -1,5 +1,6 @@
 import { encodeCanvas } from "./imageCanvas";
 import { closeDrawable, getDrawableSize, loadDrawable } from "./imageLoader";
+import { orAbort } from "./async";
 import { buildSearchablePdf, type PageOcrResult } from "./pdf/ocrPdf";
 import { createOcrReader } from "./pdf/ocrReader";
 
@@ -303,15 +304,17 @@ export async function createScanPdf(
   pages: { file: File; corners: Corners }[],
   mode: ScanMode,
   searchable: boolean,
-  onProgress: (done: number) => void
+  onProgress: (done: number) => void,
+  signal: AbortSignal
 ): Promise<Blob> {
   const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.create();
-  const reader = searchable ? await createOcrReader() : null;
+  const opening = searchable ? createOcrReader() : null;
   const pagesWords: PageOcrResult[] = [];
   try {
+    const reader = opening && (await orAbort(opening, signal));
     for (const [index, { file, corners }] of pages.entries()) {
-      const canvas = await renderScan(file, corners, mode);
+      const canvas = await orAbort(renderScan(file, corners, mode), signal);
       const jpeg = await encodeCanvas(canvas, "jpeg", 85);
       const image = await doc.embedJpg(await jpeg.arrayBuffer());
       const width = canvas.width > canvas.height ? A4_LONG_PT : A4_SHORT_PT;
@@ -321,15 +324,19 @@ export async function createScanPdf(
         pagesWords.push({
           pageIndex: index,
           scale: canvas.width / width,
-          words: (await reader.readLines(canvas)).flat(),
+          words: (await orAbort(reader.readLines(canvas), signal)).flat(),
         });
       onProgress(index + 1);
     }
   } finally {
-    await reader?.close();
+    // Đóng cả khi bộ đọc còn đang tải dở lúc bấm dừng.
+    opening?.then(
+      (reader) => reader.close(),
+      () => {}
+    );
   }
   const bytes = new Uint8Array(await doc.save());
-  return reader
+  return searchable
     ? buildSearchablePdf(bytes.buffer, pagesWords)
     : new Blob([bytes], { type: "application/pdf" });
 }

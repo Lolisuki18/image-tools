@@ -1,5 +1,6 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import type { Locale } from "@/lib/localePath";
+import { orAbort } from "@/lib/async";
 import { normalizeVietnamese } from "@/lib/textSearch";
 import { rasterPdfPageForOcr } from "./ocrPdf";
 import { createOcrReader } from "./ocrReader";
@@ -72,6 +73,27 @@ export function findKeywordRanges(text: string, keyword: string): TextRange[] {
     found = letters.indexOf(wanted, found + (wholeWord ? wanted.length : 1));
   }
   return ranges;
+}
+
+/** Gộp kết quả của nhiều cụm; cụm nào có mặt thì được thêm vào `seen`. */
+export function findKeywordsRanges(
+  text: string,
+  keywords: string[],
+  seen: Set<string>
+): TextRange[] {
+  const ranges = keywords.flatMap((keyword) => {
+    const found = findKeywordRanges(text, keyword);
+    if (found.length > 0) seen.add(keyword);
+    return found;
+  });
+  ranges.sort((a, b) => a.start - b.start);
+  const merged: TextRange[] = [];
+  for (const range of ranges) {
+    const last = merged.at(-1);
+    if (last && range.start < last.end) last.end = Math.max(last.end, range.end);
+    else merged.push({ ...range });
+  }
+  return merged;
 }
 
 /** Một mẩu chữ trên trang; `box` trả về vùng của các ký tự [from, to), theo tỉ lệ trang. */
@@ -178,23 +200,31 @@ function toBox(xs: number[], ys: number[]): RedactBox {
 }
 
 const MIN_TEXT_LENGTH = 20;
+// Chữ trên ảnh giấy tờ nhỏ hơn chữ của trang nên cần dựng trang nét hơn.
+const IMAGE_RASTER_SIZE = 3000;
+// Bỏ qua biểu tượng, con dấu nhỏ: ảnh CCCD cỡ thật chiếm khoảng 7% trang A4.
+const MIN_IMAGE_AREA = 0.015;
 
 type OcrReader = Awaited<ReturnType<typeof createOcrReader>>;
+/** `images` là chữ trong các ảnh chèn trên trang; null khi chưa đọc. */
+type PageText = { lines: Run[][]; images: Run[][] | null };
 
-async function readPage(page: PDFPageProxy, getOcr: () => Promise<OcrReader>) {
-  const lines = await readTextLines(page);
-  const length = lines.flat().reduce((sum, run) => sum + run.text.trim().length, 0);
-  if (length >= MIN_TEXT_LENGTH) return lines;
+/** Đọc chữ trong một phần của trang đã dựng thành ảnh. */
+async function readRegion(ocr: OcrReader, canvas: HTMLCanvasElement, region: RedactBox) {
+  const left = Math.floor(region.x * canvas.width);
+  const top = Math.floor(region.y * canvas.height);
+  const width = Math.ceil(region.width * canvas.width);
+  const height = Math.ceil(region.height * canvas.height);
+  const part = new OffscreenCanvas(width, height);
+  part.getContext("2d")!.drawImage(canvas, -left, -top);
 
-  // Trang scan (không có lớp chữ) được đọc bằng OCR.
-  const ocr = await getOcr();
-  const { canvas } = await rasterPdfPageForOcr(page);
-  const scanned = (await ocr.readLines(canvas)).map((words) =>
+  const lines = await ocr.readLines(part as unknown as HTMLCanvasElement);
+  return lines.map((words) =>
     words.flatMap((word): Run[] => {
       const pad = (word.y1 - word.y0) * 0.15;
       const box = toBox(
-        [(word.x0 - pad) / canvas.width, (word.x1 + pad) / canvas.width],
-        [(word.y0 - pad) / canvas.height, (word.y1 + pad) / canvas.height]
+        [word.x0 - pad, word.x1 + pad].map((x) => (left + x) / canvas.width),
+        [word.y0 - pad, word.y1 + pad].map((y) => (top + y) / canvas.height)
       );
       return [
         { text: word.text, box: () => box },
@@ -202,53 +232,96 @@ async function readPage(page: PDFPageProxy, getOcr: () => Promise<OcrReader>) {
       ];
     })
   );
-  return [...lines, ...scanned];
+}
+
+async function readPage(
+  page: PDFPageProxy,
+  getOcr: () => Promise<OcrReader>
+): Promise<PageText> {
+  const lines = await readTextLines(page);
+  const length = lines.flat().reduce((sum, run) => sum + run.text.trim().length, 0);
+  if (length >= MIN_TEXT_LENGTH) return { lines, images: null };
+
+  // Trang scan (không có lớp chữ) được đọc cả trang bằng OCR.
+  const ocr = await getOcr();
+  const { canvas } = await rasterPdfPageForOcr(page);
+  const scanned = await readRegion(ocr, canvas, { x: 0, y: 0, width: 1, height: 1 });
+  return { lines: [...lines, ...scanned], images: [] };
+}
+
+async function readPageImages(
+  page: PDFPageProxy,
+  textLines: Run[][],
+  getOcr: () => Promise<OcrReader>
+): Promise<Run[][]> {
+  const { canvas } = await rasterPdfPageForOcr(page, IMAGE_RASTER_SIZE, true);
+  // Mỗi ảnh là 3 góc (x, y) theo tỉ lệ trang; góc thứ tư suy ra từ hình bình hành.
+  const corners: ArrayLike<number> = page.imageCoordinates ?? [];
+  const textBoxes = textLines
+    .flat()
+    .filter((run) => run.text.trim())
+    .map((run) => run.box(0, run.text.length));
+  const isTextLayer = ({ x, y, width, height }: RedactBox) => {
+    const [cx, cy] = [x + width / 2, y + height / 2];
+    return textBoxes.some(
+      (box) =>
+        cx > box.x && cx < box.x + box.width && cy > box.y && cy < box.y + box.height
+    );
+  };
+
+  const result: Run[][] = [];
+  for (let i = 0; i + 5 < corners.length; i += 6) {
+    const [x1, y1, x2, y2, x3, y3] = Array.from({ length: 6 }, (_, k) => corners[i + k]);
+    const region = toBox([x1, x2, x3, x2 + x3 - x1], [y1, y2, y3, y2 + y3 - y1]);
+    if (region.width * region.height < MIN_IMAGE_AREA) continue;
+    const lines = await readRegion(await getOcr(), canvas, region);
+    // Chữ đã có trong lớp chữ thì bỏ, để không đánh dấu hai lần.
+    result.push(
+      ...lines.map((runs) => runs.filter((run) => !isTextLayer(run.box(0, 1))))
+    );
+  }
+  return result;
 }
 
 // Chữ đã đọc của từng file, để tìm lần nữa không phải OCR lại.
-const readPages = new WeakMap<ArrayBuffer, Map<number, Run[][]>>();
+const readPages = new WeakMap<ArrayBuffer, Map<number, PageText>>();
 
 /**
  * Đề xuất vùng cần che trên mọi trang. Dừng giữa chừng qua `signal` thì vẫn trả về phần đã
- * tìm được, kèm các trang chưa đọc.
+ * tìm được, kèm các trang chưa đọc. `withImages`: đọc cả ảnh chèn trên trang có chữ.
  */
 export async function findTextBoxes(
   file: { bytes: ArrayBuffer; name: string },
   find: (text: string) => TextRange[],
+  withImages: boolean,
   onProgress: (done: number, total: number) => void,
   signal: AbortSignal,
   locale: Locale
 ): Promise<{ boxes: Record<number, RedactBox[]>; unread: number[] }> {
-  const cache = readPages.get(file.bytes) ?? new Map<number, Run[][]>();
+  const cache = readPages.get(file.bytes) ?? new Map<number, PageText>();
   readPages.set(file.bytes, cache);
   const loaded = await loadPdfDocument(file.bytes, file.name, locale);
-  // Không đợi trang đang OCR xong mới dừng, vì một trang có thể mất nhiều giây.
-  const stopped = new Promise<null>((resolve) => {
-    if (signal.aborted) resolve(null);
-    signal.addEventListener("abort", () => resolve(null), { once: true });
-  });
   let ocr: Promise<OcrReader> | null = null;
   const getOcr = () => (ocr ??= createOcrReader());
+  const read = async (index: number) => {
+    const page = await loaded.doc.getPage(index + 1);
+    const text = cache.get(index) ?? (await readPage(page, getOcr));
+    if (withImages) text.images ??= await readPageImages(page, text.lines, getOcr);
+    return text;
+  };
   const total = loaded.doc.numPages;
   const boxes: Record<number, RedactBox[]> = {};
   try {
     for (let index = 0; index < total && !signal.aborted; index++) {
-      let lines = cache.get(index) ?? null;
-      if (!lines) {
-        const reading = loaded.doc
-          .getPage(index + 1)
-          .then((page) => readPage(page, getOcr));
-        lines = await Promise.race([reading, stopped]);
-        if (!lines) break;
-        cache.set(index, lines);
-      }
+      // Không đợi trang đang OCR xong mới dừng, vì một trang có thể mất nhiều giây.
+      const text = await orAbort(read(index), signal);
+      cache.set(index, text);
+      const lines = withImages ? [...text.lines, ...(text.images ?? [])] : text.lines;
       boxes[index] = boxesForLines(lines, find);
       onProgress(index + 1, total);
     }
-    return {
-      boxes,
-      unread: Array.from({ length: total }, (_, i) => i).filter((i) => !(i in boxes)),
-    };
+  } catch (error) {
+    if (!signal.aborted) throw error;
   } finally {
     // Đóng cả khi bộ đọc còn đang tải dở lúc bấm dừng.
     (ocr as Promise<OcrReader> | null)?.then(
@@ -257,4 +330,8 @@ export async function findTextBoxes(
     );
     await loaded.destroy();
   }
+  return {
+    boxes,
+    unread: Array.from({ length: total }, (_, i) => i).filter((i) => !(i in boxes)),
+  };
 }

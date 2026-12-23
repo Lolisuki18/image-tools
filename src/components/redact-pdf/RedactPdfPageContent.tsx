@@ -113,7 +113,7 @@ const copy: ToolPageCopy = {
       {
         question: "Nút tự tìm có tìm hết thông tin nhạy cảm không?",
         answer:
-          "Không chắc chắn. Nó nhận ra email và các dãy số như CCCD, số điện thoại, số tài khoản, kể cả trên trang scan. Với tên người, địa chỉ, bạn gõ vào ô bên cạnh để đánh dấu mọi chỗ xuất hiện. Chữ ký và ảnh giấy tờ chèn giữa trang chữ thì phải tự che.",
+          "Không chắc chắn. Nó nhận ra email và các dãy số như CCCD, số điện thoại, số tài khoản, kể cả trên trang scan. Với tên người, địa chỉ, bạn gõ vào ô bên cạnh để đánh dấu mọi chỗ xuất hiện. Nếu file có ảnh giấy tờ chèn giữa trang chữ, hãy bật “Đọc cả ảnh chèn trong trang”. Chữ ký và khuôn mặt thì phải tự che.",
       },
       {
         question: "Vì sao không chọn được chữ trong file mới?",
@@ -135,7 +135,7 @@ const copy: ToolPageCopy = {
       {
         question: "Does the find button catch everything sensitive?",
         answer:
-          "Not for certain. It recognizes emails and number sequences such as ID, phone, and account numbers, including on scanned pages. For names and addresses, type them in the box to mark every place they appear. Signatures and document photos placed on text pages have to be covered by hand.",
+          "Not for certain. It recognizes emails and number sequences such as ID, phone, and account numbers, including on scanned pages. For names and addresses, type them in the box to mark every place they appear. If document photos sit among the text, turn on “Also read pictures placed on pages”. Signatures and faces have to be covered by hand.",
       },
       {
         question: "Why can't I select text in the new file?",

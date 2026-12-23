@@ -8,6 +8,7 @@ import {
   Loader2,
   RotateCcw,
   RotateCw,
+  Square,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
@@ -64,6 +65,7 @@ const T = {
     clear: "Làm lại từ đầu",
     download: "Tải PDF",
     saving: (done: number, total: number) => `Đang tạo trang ${done}/${total}…`,
+    stop: "Dừng",
     failed: "Không tạo được PDF từ các ảnh này.",
   },
   en: {
@@ -93,6 +95,7 @@ const T = {
     clear: "Start over",
     download: "Download PDF",
     saving: (done: number, total: number) => `Creating page ${done}/${total}…`,
+    stop: "Stop",
     failed: "Couldn't create a PDF from these images.",
   },
 } as const;
@@ -108,6 +111,8 @@ export default function ScanDocumentTool() {
   const [searchable, setSearchable] = useCarriedState("scan.searchable", false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState<number | null>(null);
+  const stopSaving = useRef<AbortController | null>(null);
+  useEffect(() => () => stopSaving.current?.abort(), []);
   const [error, setError] = useState<string | null>(null);
   const [savedPages, setSavedPages] = useState<ScanPage[] | null>(null);
   const [preview, setPreview] = useState<{ url: string; ratio: number } | null>(null);
@@ -217,13 +222,23 @@ export default function ScanDocumentTool() {
     });
 
   const download = async () => {
+    const controller = new AbortController();
+    stopSaving.current = controller;
     setError(null);
     setSaving(0);
     try {
-      const blob = await createScanPdf(pages, mode, searchable, setSaving);
+      const blob = await createScanPdf(
+        pages,
+        mode,
+        searchable,
+        setSaving,
+        controller.signal
+      );
+      if (controller.signal.aborted) return;
       await saveBlob(blob, `${pages[0].file.name.replace(/\.[^/.]+$/, "")}-scan.pdf`);
       setSavedPages(pages);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(err instanceof Error ? err.message : t.failed);
     } finally {
       setSaving(null);
@@ -458,6 +473,16 @@ export default function ScanDocumentTool() {
               ? t.saving(Math.min(saving + 1, pages.length), pages.length)
               : t.download}
           </Button>
+          {busy && (
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => stopSaving.current?.abort()}
+            >
+              <Square size={13} />
+              {t.stop}
+            </Button>
+          )}
         </>
       )}
     </div>

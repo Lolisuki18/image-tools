@@ -671,12 +671,14 @@ test("che PDF: gõ tên thì đánh dấu mọi chỗ, kể cả trang scan", as
   ]);
   const mark = page.getByRole("button", { name: "Đánh dấu", exact: true });
   await expect(mark).toBeDisabled();
-  await page.getByLabel("Tên, địa chỉ hoặc cụm từ cần che").fill("Nguyễn Văn An");
+  await page
+    .getByLabel("Tên, địa chỉ hoặc cụm từ cần che")
+    .fill("Nguyễn Văn An\n\nquê ở Huế\nTrần Thị Bình");
   await mark.click();
   await expect(
-    page.getByText(/Đã đánh dấu 3 chỗ có “Nguyễn Văn An” ở trang 1–2/)
+    page.getByText(/Đã đánh dấu 4 chỗ ở trang 1–2\..*Không thấy “Trần Thị Bình”/)
   ).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("3 chỗ che trên 2 trang")).toBeVisible();
+  await expect(page.getByText("4 chỗ che trên 2 trang")).toBeVisible();
 });
 
 test("che PDF: dừng giữa chừng giữ phần đã tìm và báo trang chưa đọc", async ({
@@ -735,4 +737,106 @@ test("quét giấy tờ: bật nhận dạng chữ thì PDF tìm được chữ"
   await page.getByRole("button", { name: "Tải PDF", exact: true }).click();
   const [text] = await textOfPages(await bytesOf(await pending));
   expect(text.normalize("NFC").replace(/\s/g, "")).toContain("Đơnxinxácnhận");
+});
+
+test("che PDF: đọc ảnh giấy tờ chèn giữa trang chữ khi được bật", async ({ page }) => {
+  await page.goto("/redact-pdf");
+  const doc = await PDFDocument.create();
+  const sheet = doc.addPage([595, 842]);
+  sheet.drawText("Kem theo anh chup giay to cua nguoi lam don", {
+    x: 72,
+    y: 760,
+    size: 14,
+  });
+  const card = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1000;
+    canvas.height = 630;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#d7ece4";
+    ctx.fillRect(0, 0, 1000, 630);
+    ctx.fillStyle = "#111";
+    ctx.font = "44px Arial";
+    ctx.fillText("CĂN CƯỚC CÔNG DÂN", 300, 120);
+    ctx.fillText("Số: 001203004567", 300, 320);
+    return canvas.toDataURL("image/png");
+  });
+  // Cỡ thẻ thật 85,6 × 54 mm, cách mép trái 200pt, mép dưới 400pt.
+  const image = await doc.embedPng(card);
+  sheet.drawImage(image, { x: 200, y: 400, width: 243, height: 153 });
+  await upload(page, [
+    {
+      name: "kem-anh.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  const find = page.getByRole("button", { name: /^Tự tìm email/ });
+  await find.click();
+  await expect(page.getByText(/Chưa đọc ảnh chèn giữa trang chữ/)).toBeVisible();
+  await expect(page.getByText(/chỗ che trên/)).toHaveCount(0);
+
+  await page.getByRole("checkbox", { name: /Đọc cả ảnh chèn/ }).check();
+  await find.click();
+  await expect(page.getByText("Đã đánh dấu 1 chỗ ở trang 1.")).toBeVisible({
+    timeout: 60_000,
+  });
+  // Dãy số nằm ở nửa phải của thẻ, ngang khoảng giữa thẻ.
+  const area = (await page.locator("[data-pdf-page]").boundingBox())!;
+  const box = (await page.locator("[data-pdf-page] .bg-black").first().boundingBox())!;
+  const middle = (box.y + box.height / 2 - area.y) / area.height;
+  expect(middle).toBeGreaterThan((842 - 553 + 65) / 842);
+  expect(middle).toBeLessThan((842 - 553 + 85) / 842);
+  expect((box.x - area.x) / area.width).toBeGreaterThan((200 + 80) / 595);
+  expect((box.x + box.width - area.x) / area.width).toBeLessThan((200 + 190) / 595);
+});
+
+test("dừng khi đang xuất: không tải file, làm lại được ngay", async ({ page }) => {
+  const downloads: string[] = [];
+  page.on("download", (item) => downloads.push(item.suggestedFilename()));
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.context().route(/traineddata/, async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  await page.goto("/scan-document");
+  await upload(page, [png("giay.png", 600, 800)]);
+  const text = page.getByRole("checkbox", { name: /Nhận dạng chữ/ });
+  await text.check();
+  const save = page.getByRole("button", { name: "Tải PDF", exact: true });
+  const stop = page.getByRole("button", { name: "Dừng", exact: true });
+  await save.click();
+  await stop.click();
+  await expect(save).toBeEnabled();
+  await expect(stop).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveCount(0);
+  release();
+  await text.uncheck();
+  await save.click();
+  await expect.poll(() => downloads).toEqual(["giay-scan.pdf"]);
+
+  // Che PDF: 40 trang đủ lâu để bấm Dừng giữa chừng.
+  await page.goto("/redact-pdf");
+  const long = await PDFDocument.create();
+  for (let i = 0; i < 40; i++)
+    long
+      .addPage([595, 842])
+      .drawText("Trang nay co ten Nguyen Van An", { x: 72, y: 760 });
+  await upload(page, [
+    {
+      name: "dai.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await long.save()),
+    },
+  ]);
+  await page.getByLabel(/^Tên, địa chỉ/).fill("Nguyễn Văn An");
+  await page.getByRole("button", { name: "Đánh dấu", exact: true }).click();
+  await expect(page.getByText("40 chỗ che trên 40 trang")).toBeVisible();
+  const redact = page.getByRole("button", { name: "Che & tải PDF" });
+  await redact.click();
+  await stop.click();
+  await expect(redact).toBeEnabled();
+  await expect(page.getByText("40 chỗ che trên 40 trang")).toBeVisible();
+  expect(downloads).toEqual(["giay-scan.pdf"]);
 });

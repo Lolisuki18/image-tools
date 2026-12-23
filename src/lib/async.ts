@@ -64,6 +64,16 @@ export function withTimeout<T>(
   });
 }
 
+/** Chờ `work`, nhưng thôi chờ ngay khi người dùng bấm dừng. */
+export function orAbort<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(new DOMException("Aborted", "AbortError"));
+    if (signal.aborted) stop();
+    signal.addEventListener("abort", stop, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+  });
+}
+
 export async function runWithConcurrency<T>(
   items: T[],
   limit: number,

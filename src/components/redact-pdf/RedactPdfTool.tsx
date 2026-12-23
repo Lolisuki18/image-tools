@@ -22,10 +22,10 @@ import { useLocale } from "@/hooks/useLocale";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { useUndoableState } from "@/hooks/useUndoableState";
 import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
-import { readCarried, useCarry } from "@/lib/carriedState";
+import { readCarried, useCarriedState, useCarry } from "@/lib/carriedState";
 import { createId } from "@/lib/async";
 import {
-  findKeywordRanges,
+  findKeywordsRanges,
   findSensitiveRanges,
   findTextBoxes,
   isSearchable,
@@ -76,16 +76,17 @@ const T = {
     find: "Tự tìm email, số giấy tờ, số tài khoản",
     finding: (done: number, total: number) => `Đang tìm trang ${done}/${total}…`,
     found: (count: number, pages: string) =>
-      `Đã đánh dấu ${count} chỗ ở trang ${pages}. Hãy xem lại từng trang: máy có thể sót, và không nhận ra tên, địa chỉ hay ảnh giấy tờ chèn giữa trang chữ.`,
-    notFound:
-      "Không tìm thấy thêm chỗ nào. Máy có thể sót, và không nhận ra tên, địa chỉ hay ảnh giấy tờ chèn giữa trang chữ, nên bạn hãy tự xem lại.",
-    keyword: "Tên, địa chỉ hoặc cụm từ cần che",
-    keywordPlaceholder: "Ví dụ: Nguyễn Văn A",
+      `Đã đánh dấu ${count} chỗ ở trang ${pages}. Hãy xem lại từng trang vì máy có thể sót.`,
+    autoLimit: "Nút tự tìm không nhận ra tên và địa chỉ, bạn hãy nhập vào ô bên trên.",
+    imageLimit: "Chưa đọc ảnh chèn giữa trang chữ.",
+    withImages: "Đọc cả ảnh chèn trong trang (chậm hơn)",
+    withImagesHint: "Bật khi file có ảnh CCCD hoặc ảnh giấy tờ dán giữa trang chữ.",
+    notFound: "Không tìm thấy thêm chỗ nào. Máy có thể sót, bạn hãy tự xem lại.",
+    keyword: "Tên, địa chỉ hoặc cụm từ cần che (mỗi dòng một cụm)",
+    keywordPlaceholder: "Nguyễn Văn A\n12 Lê Lợi, Quận 1",
     findKeyword: "Đánh dấu",
-    keywordFound: (keyword: string, count: number, pages: string) =>
-      `Đã đánh dấu ${count} chỗ có “${keyword}” ở trang ${pages}. Hãy xem lại từng trang, máy có thể sót, nhất là ở trang scan.`,
-    keywordNotFound: (keyword: string) =>
-      `Không thấy thêm chỗ nào có “${keyword}”. Hãy thử một phần ngắn hơn; chữ trong ảnh chèn giữa trang chữ thì phải tự che.`,
+    missing: (keywords: string) =>
+      `Không thấy ${keywords} trong file. Hãy thử một phần ngắn hơn.`,
     stop: "Dừng",
     stopped: (pages: string) =>
       `Đã dừng, chưa đọc trang ${pages}. Tìm lại sẽ chạy tiếp từ đó.`,
@@ -107,16 +108,18 @@ const T = {
     find: "Find emails, ID and account numbers",
     finding: (done: number, total: number) => `Searching page ${done}/${total}…`,
     found: (count: number, pages: string) =>
-      `Marked ${count} spot${count === 1 ? "" : "s"} on page ${pages}. Check every page: it can miss things, and it doesn't recognize names, addresses, or document photos placed on text pages.`,
-    notFound:
-      "Nothing else found. It can miss things and doesn't recognize names, addresses, or document photos placed on text pages, so please check yourself.",
-    keyword: "Name, address, or phrase to hide",
-    keywordPlaceholder: "Example: Jane Smith",
+      `Marked ${count} spot${count === 1 ? "" : "s"} on page ${pages}. Check every page, because it can miss things.`,
+    autoLimit:
+      "This search doesn't recognize names or addresses, so type them in the box above.",
+    imageLimit: "Pictures placed on text pages weren't read.",
+    withImages: "Also read pictures placed on pages (slower)",
+    withImagesHint: "Turn on when photos of ID cards or documents sit among the text.",
+    notFound: "Nothing else found. It can miss things, so please check yourself.",
+    keyword: "Names, addresses, or phrases to hide (one per line)",
+    keywordPlaceholder: "Jane Smith\n12 Main Street",
     findKeyword: "Mark",
-    keywordFound: (keyword: string, count: number, pages: string) =>
-      `Marked ${count} spot${count === 1 ? "" : "s"} with “${keyword}” on page ${pages}. Check every page: it can miss things, especially on scans.`,
-    keywordNotFound: (keyword: string) =>
-      `Nothing else found for “${keyword}”. Try a shorter part of it; text inside pictures on text pages has to be covered by hand.`,
+    missing: (keywords: string) =>
+      `Couldn't find ${keywords} in the file. Try a shorter part.`,
     stop: "Stop",
     stopped: (pages: string) =>
       `Stopped before reading page ${pages}. Searching again continues from there.`,
@@ -134,9 +137,14 @@ export default function RedactPdfTool() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [finding, setFinding] = useState<{ done: number; total: number } | null>(null);
   const [findResult, setFindResult] = useState<string | null>(null);
-  const [keyword, setKeyword] = useState("");
-  const stopFinding = useRef<AbortController | null>(null);
-  useEffect(() => () => stopFinding.current?.abort(), []);
+  const [keywordText, setKeywordText] = useState("");
+  const keywords = [
+    ...new Set(keywordText.split("\n").map((line) => line.trim())),
+  ].filter(isSearchable);
+  const [withImages, setWithImages] = useCarriedState("redact.images", false);
+  // Việc đang chạy (tìm hoặc xuất file), để nút Dừng và lúc rời trang ngắt được.
+  const running = useRef<AbortController | null>(null);
+  useEffect(() => () => running.current?.abort(), []);
   const [error, setError] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const history = useUndoableState<Boxes>({});
@@ -205,6 +213,8 @@ export default function RedactPdfTool() {
     (PAGE_UNITS * pdf.pages[index].height) / pdf.pages[index].width;
 
   const save = async () => {
+    const controller = new AbortController();
+    running.current = controller;
     setError(null);
     setProgress({ done: 0, total: pdf.pages.length });
     try {
@@ -227,28 +237,33 @@ export default function RedactPdfTool() {
         pdf.name,
         areas,
         (done, total) => setProgress({ done, total }),
-        locale
+        locale,
+        controller.signal
       );
+      if (controller.signal.aborted) return;
       await saveBlob(blob, `${pdf.name.replace(/\.pdf$/i, "")}-redacted.pdf`);
       setSavedBoxes(boxes);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(err instanceof Error ? err.message : t.saveFailed);
     } finally {
       setProgress(null);
     }
   };
 
-  /** Có `phrase` thì tìm đúng cụm đó, không thì tự tìm email và các loại số. */
-  const find = async (phrase?: string) => {
+  /** Có `phrases` thì tìm đúng các cụm đó, không thì tự tìm email và các loại số. */
+  const find = async (phrases?: string[]) => {
     const controller = new AbortController();
-    stopFinding.current = controller;
+    running.current = controller;
+    const seen = new Set<string>();
     setError(null);
     setFindResult(null);
     setFinding({ done: 0, total: pdf.pages.length });
     try {
       const { boxes: found, unread } = await findTextBoxes(
         pdf,
-        phrase ? (text) => findKeywordRanges(text, phrase) : findSensitiveRanges,
+        phrases ? (text) => findKeywordsRanges(text, phrases, seen) : findSensitiveRanges,
+        withImages,
         (done, total) => setFinding({ done, total }),
         controller.signal,
         locale
@@ -280,19 +295,19 @@ export default function RedactPdfTool() {
         }));
         if (!added[pageIndex]) setPageIndex(marked[0]);
       }
-      const pages = pageList(marked);
-      const summary = phrase
-        ? count > 0
-          ? t.keywordFound(phrase, count, pages)
-          : t.keywordNotFound(phrase)
-        : count > 0
-          ? t.found(count, pages)
-          : t.notFound;
+      const finished = unread.length === 0;
+      const missing = (phrases ?? []).filter((phrase) => !seen.has(phrase));
       // Dừng giữa chừng mà chưa thấy gì thì không nói "không tìm thấy".
       setFindResult(
         [
-          (count > 0 || unread.length === 0) && summary,
-          unread.length > 0 && t.stopped(pageList(unread)),
+          count > 0 && t.found(count, pageList(marked)),
+          count === 0 && finished && t.notFound,
+          finished &&
+            missing.length > 0 &&
+            t.missing(missing.map((phrase) => `“${phrase}”`).join(", ")),
+          !phrases && t.autoLimit,
+          !withImages && t.imageLimit,
+          !finished && t.stopped(pageList(unread)),
         ]
           .filter(Boolean)
           .join(" ")
@@ -347,7 +362,7 @@ export default function RedactPdfTool() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            find(keyword.trim());
+            find(keywords);
           }}
         >
           <label
@@ -356,37 +371,48 @@ export default function RedactPdfTool() {
           >
             {t.keyword}
           </label>
-          <div className="flex gap-2">
-            <input
+          <div className="flex items-end gap-2">
+            <textarea
               id="redact-keyword"
-              type="text"
+              rows={3}
               autoComplete="off"
-              value={keyword}
+              value={keywordText}
               placeholder={t.keywordPlaceholder}
-              onChange={(e) => setKeyword(e.target.value)}
+              onChange={(e) => setKeywordText(e.target.value)}
               className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
             <Button
               type="submit"
               variant="secondary"
-              disabled={busy || !isSearchable(keyword)}
+              disabled={busy || keywords.length === 0}
             >
               <Search size={15} />
               {t.findKeyword}
             </Button>
           </div>
         </form>
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+          <input
+            type="checkbox"
+            checked={withImages}
+            disabled={busy}
+            onChange={(e) => setWithImages(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-primary"
+          />
+          <span>
+            {t.withImages}
+            <span className="block text-xs text-slate-500 dark:text-slate-400">
+              {t.withImagesHint}
+            </span>
+          </span>
+        </label>
         {finding && (
           <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
             <Loader2 size={15} className="shrink-0 animate-spin text-primary" />
             <span role="status" className="flex-1">
               {t.finding(Math.min(finding.done + 1, finding.total), finding.total)}
             </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => stopFinding.current?.abort()}
-            >
+            <Button variant="ghost" size="sm" onClick={() => running.current?.abort()}>
               <Square size={13} />
               {t.stop}
             </Button>
@@ -449,6 +475,16 @@ export default function RedactPdfTool() {
         )}
         {progress ? t.saving(progress.done, progress.total) : t.save}
       </Button>
+      {progress && (
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() => running.current?.abort()}
+        >
+          <Square size={13} />
+          {t.stop}
+        </Button>
+      )}
     </div>
   );
 }
