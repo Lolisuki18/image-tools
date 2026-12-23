@@ -3,7 +3,6 @@
 import { ChevronLeft, ChevronRight, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
-import { useExitTransition } from "@/hooks/useExitTransition";
 import { useLocale } from "@/hooks/useLocale";
 import type { ImagePageItem } from "./types";
 
@@ -27,12 +26,9 @@ export default function ImagePageThumbnail({
   onMove,
 }: ImagePageThumbnailProps) {
   const locale = useLocale();
-  const { exiting, requestRemove } = useExitTransition(() => onDelete(item.id));
 
   return (
-    <div
-      className={`grid-item-exit animate-fade-slide-up rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-200 ${exiting ? "is-exiting" : ""}`}
-    >
+    <div className="animate-fade-slide-up rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-200">
       <div className="relative aspect-square overflow-hidden rounded-lg bg-checkerboard">
         <span className="absolute left-1 top-1 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900/70 px-1 text-[10px] font-semibold text-white">
           {numberInGrid}
@@ -47,7 +43,7 @@ export default function ImagePageThumbnail({
         />
       </div>
 
-      <p className="mt-1.5 truncate text-[10px] text-slate-400" title={item.file.name}>
+      <p className="mt-1.5 truncate text-[10px] text-slate-500" title={item.file.name}>
         {item.file.name}
       </p>
 
@@ -92,7 +88,7 @@ export default function ImagePageThumbnail({
             variant="ghost"
             size="sm"
             className="!px-1.5 hover:text-red-500"
-            onClick={requestRemove}
+            onClick={() => onDelete(item.id)}
             aria-label={locale === "en" ? "Remove this image" : "Xóa ảnh này"}
           >
             <Trash2 size={14} />

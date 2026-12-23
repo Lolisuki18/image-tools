@@ -1,9 +1,10 @@
 "use client";
 
-import { Lock, EyeOff, Cookie, AlertCircle, Mail } from "lucide-react";
+import { Lock, EyeOff, Cookie, AlertCircle, Send } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import TelegramLink from "@/components/ui/TelegramLink";
 
-const LAST_UPDATED = "23/09/2026";
+const LAST_UPDATED = "23/12/2026";
 
 const T = {
   heroTitle: { vi: "Chính sách", en: "Privacy" },
@@ -22,26 +23,25 @@ const T = {
     en: "Every tool on this site (image compression, format conversion, AI background removal, QR code generation, PDF merging...) runs entirely in your browser (100% client-side) using JavaScript, WebGL, and WebAssembly.",
   },
   s1Callout: {
-    vi: "🛡️ File ảnh, PDF hay dữ liệu của bạn không bao giờ được gửi lên máy chủ của chúng tôi hay bất kỳ bên thứ ba nào. Mọi phép toán diễn ra trực tiếp trong chip CPU/GPU của máy bạn, và dữ liệu tự động biến mất khi bạn đóng hoặc tải lại trang.",
-    en: "🛡️ Your image, PDF, or data files are never sent to our servers or any third party. Every computation happens directly on your device's CPU/GPU chip, and the data automatically disappears when you close or reload the page.",
+    vi: "🛡️ File ảnh, PDF hay dữ liệu của bạn không bao giờ được gửi lên máy chủ của chúng tôi hay bất kỳ bên thứ ba nào. Mọi phép toán diễn ra trực tiếp trong chip CPU/GPU của máy bạn, và không được lưu lại sau khi bạn đóng trang, trừ bản nháp trên chính máy bạn (xem mục 3).",
+    en: "🛡️ Your image, PDF, or data files are never sent to our servers or any third party. Every computation happens directly on your device's CPU/GPU chip, and nothing is kept after you close the page, except drafts on your own device (see section 3).",
   },
   s2Title: { vi: "2. Dữ liệu chúng tôi thu thập", en: "2. Data we collect" },
   s2Para: {
-    vi: "Chúng tôi không yêu cầu đăng ký tài khoản và không thu thập bất kỳ thông tin cá nhân nào (tên, số điện thoại, mật khẩu...). Hạ tầng hosting có thể ghi nhận nhật ký truy cập tiêu chuẩn (địa chỉ IP ẩn danh, loại trình duyệt) nhằm phòng chống tấn công mạng DDoS và kiểm soát lưu lượng máy chủ — điều này hoàn toàn tách biệt và không liên quan đến file ảnh bạn xử lý.",
-    en: "We do not require an account and do not collect any personal information (name, phone number, password...). Our hosting infrastructure may log standard access data (anonymized IP address, browser type) to prevent DDoS attacks and monitor server traffic — this is completely separate from, and unrelated to, the image files you process.",
+    vi: "Chúng tôi không yêu cầu đăng ký tài khoản và không thu thập bất kỳ thông tin cá nhân nào (tên, số điện thoại, mật khẩu...). Hạ tầng hosting có thể ghi nhận nhật ký truy cập tiêu chuẩn (địa chỉ IP, loại trình duyệt) nhằm phòng chống tấn công mạng DDoS và kiểm soát lưu lượng máy chủ — điều này hoàn toàn tách biệt và không liên quan đến file ảnh bạn xử lý.",
+    en: "We do not require an account and do not collect any personal information (name, phone number, password...). Our hosting infrastructure may log standard access data (IP address, browser type) to prevent DDoS attacks and monitor server traffic — this is completely separate from, and unrelated to, the image files you process.",
+  },
+  s2ThirdParty: {
+    vi: "Dịch vụ bên ngoài: các công cụ dùng AI tách nền (xóa nền, làm mờ nền, ảnh thẻ, xử lý hàng loạt có bước xóa nền) tải mô hình AI từ staticimgly.com của IMG.LY. Nếu trang có nút ủng hộ, mã QR được tải từ img.vietqr.io khi bạn mở nút đó. Như mọi lần tải file trên mạng, các máy chủ này thấy địa chỉ IP và loại trình duyệt của bạn, nhưng không nhận được ảnh hay tài liệu bạn xử lý.",
+    en: "External services: tools that use AI to separate the background (background removal, background blur, ID photos, and batch workflows with a background-removal step) download the AI model from IMG.LY's staticimgly.com. If the site shows a donate button, its QR code is loaded from img.vietqr.io when you open it. As with any download, those servers see your IP address and browser type, but they never receive the images or documents you process.",
   },
   s3Title: {
-    vi: "3. Cookie và quảng cáo của bên thứ ba",
-    en: "3. Cookies and third-party ads",
+    vi: "3. Cookie và lưu trữ trên thiết bị",
+    en: "3. Cookies and on-device storage",
   },
-  s3Para1: {
-    vi: "Trang web có thể hiển thị quảng cáo từ Google AdSense để duy trì chi phí máy chủ và tên miền. Google có thể sử dụng cookie để phân phát quảng cáo phù hợp với sở thích của bạn. Bạn hoàn toàn có thể tắt tính năng cá nhân hóa quảng cáo tại",
-    en: "This site may display ads from Google AdSense to cover server and domain costs. Google may use cookies to serve ads relevant to your interests. You can fully opt out of personalized ads at",
-  },
-  s3LinkLabel: { vi: "Cài đặt quảng cáo Google", en: "Google Ads Settings" },
-  s3Para2: {
-    vi: "Việc sử dụng cookie quảng cáo hoàn toàn độc lập và không có quyền truy cập vào nội dung file của bạn.",
-    en: "Ad cookies operate completely independently and have no access to the content of your files.",
+  s3Para: {
+    vi: "Trang web không hiển thị quảng cáo và không dùng cookie theo dõi. Các tùy chọn của bạn (giao diện sáng/tối, ngôn ngữ, công cụ yêu thích...) chỉ được lưu trong trình duyệt trên máy bạn; bạn có thể xóa bất cứ lúc nào bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt. Riêng chữ ký chỉ được lưu khi bạn tự bấm “Lưu chữ ký này để dùng lại” trong công cụ Ký PDF, cũng chỉ nằm trên máy bạn, và xóa được ngay tại đó. Khi bạn đang làm dở (ví dụ ghi chữ, ký, che thông tin PDF, quét giấy tờ), công cụ tự lưu bản nháp gồm file và phần đã làm vào trình duyệt để bạn mở lại được. Bản nháp bị xóa khi bạn tải kết quả về hoặc bấm “Xóa bản nháp”, và hết hạn sau 24 giờ (được dọn khi bạn mở lại trang web). Đừng để việc dở dang trên máy dùng chung.",
+    en: "This site shows no ads and uses no tracking cookies. Your preferences (light/dark theme, language, favorite tools...) are stored only in the browser on your device; you can erase them at any time by clearing this site's data in your browser settings. A signature is stored only if you choose “Save this signature for next time” in the Sign PDF tool; it also stays on your device, and you can delete it right there. While you have unfinished work (such as writing on, signing, or redacting a PDF, or scanning documents), the tool saves a draft with the file and your changes in your browser so you can reopen it. The draft is deleted when you download the result or choose “Delete draft”, and it expires after 24 hours (it is cleaned up the next time you open the site). Avoid leaving unfinished work on a shared computer.",
   },
   s4Title: {
     vi: "4. Thay đổi chính sách & Quyền trẻ em",
@@ -114,9 +114,12 @@ export default function PrivacyPolicyContent() {
           <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {T.s2Para[locale]}
           </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {T.s2ThirdParty[locale]}
+          </p>
         </section>
 
-        {/* 3. Cookie & Quảng cáo */}
+        {/* 3. Cookie & lưu trữ */}
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
@@ -127,21 +130,9 @@ export default function PrivacyPolicyContent() {
             </h2>
           </div>
 
-          <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            <p>
-              {T.s3Para1[locale]}{" "}
-              <a
-                href="https://adssettings.google.com/"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="font-semibold text-primary hover:underline dark:text-blue-400"
-              >
-                {T.s3LinkLabel[locale]}
-              </a>
-              .
-            </p>
-            <p>{T.s3Para2[locale]}</p>
-          </div>
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {T.s3Para[locale]}
+          </p>
         </section>
 
         {/* 4. Trẻ em & Thay đổi chính sách */}
@@ -164,7 +155,7 @@ export default function PrivacyPolicyContent() {
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400">
-              <Mail size={18} />
+              <Send size={18} />
             </span>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               {T.s5Title[locale]}
@@ -176,13 +167,7 @@ export default function PrivacyPolicyContent() {
           </p>
 
           <div className="mt-4">
-            <a
-              href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
-            >
-              <Mail size={14} />
-              <span>leninh2004@gmail.com</span>
-            </a>
+            <TelegramLink />
           </div>
         </section>
       </div>

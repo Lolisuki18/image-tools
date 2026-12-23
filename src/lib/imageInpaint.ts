@@ -1,4 +1,5 @@
 import type { Locale } from "@/hooks/useLocale";
+import { drawBlurred } from "./canvasBlur";
 import { encodeCanvas, resolveImageFormat } from "./imageCanvas";
 import { loadDrawable, getDrawableSize, closeDrawable } from "./imageLoader";
 import { runMiganInpaint } from "./ai/migan";
@@ -77,9 +78,9 @@ export async function removeLogoFromImage(
   featheredMaskFull.width = origWidth;
   featheredMaskFull.height = origHeight;
   const featheredCtx = featheredMaskFull.getContext("2d")!;
-  featheredCtx.filter = `blur(${MASK_FEATHER_PX}px)`;
-  featheredCtx.drawImage(sharpMaskFull, 0, 0);
-  featheredCtx.filter = "none";
+  drawBlurred(featheredCtx, MASK_FEATHER_PX, (target) =>
+    target.drawImage(sharpMaskFull, 0, 0)
+  );
 
   const scale = Math.min(1, MAX_INPAINT_DIMENSION / Math.max(origWidth, origHeight));
   const procWidth = Math.max(1, Math.round(origWidth * scale));

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState, readCarried, useCarry } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactCrop, {
   centerCrop,
@@ -73,11 +74,15 @@ export default function CropResizeTool() {
   const cropStepHistory = useUndoableState<{
     aspect: number | undefined;
     completedCrop: PixelCrop | undefined;
-  }>({ aspect: undefined, completedCrop: undefined });
+  }>(readCarried("crop.step", { aspect: undefined, completedCrop: undefined }));
+  useCarry("crop.step", cropStepHistory.state);
   const { aspect, completedCrop } = cropStepHistory.state;
   const [liveCrop, setLiveCrop] = useState<Crop | null>(null);
   const displayCrop: Crop | undefined = liveCrop ?? completedCrop;
-  const [maxDimension, setMaxDimension] = useState<number | null>(null);
+  const [maxDimension, setMaxDimension] = useCarriedState<number | null>(
+    "crop.maxDimension",
+    null
+  );
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resultBlob, setResultBlob] = useState<Blob | null>(null);
@@ -125,18 +130,14 @@ export default function CropResizeTool() {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-  }, [cropStepHistory]);
+  }, [cropStepHistory, setMaxDimension]);
 
-  const handleRawFilesSelected = useCallback(
-    (files: File[]) => {
-      const [selected] = files;
-      if (!selected) return;
-      reset();
-      setFile(selected);
-      setImgSrc(URL.createObjectURL(selected));
-    },
-    [reset]
-  );
+  const handleRawFilesSelected = useCallback((files: File[]) => {
+    const [selected] = files;
+    if (!selected) return;
+    setFile(selected);
+    setImgSrc(URL.createObjectURL(selected));
+  }, []);
 
   const { suggestion, handleFilesSelected, accept, dismiss } =
     useSmartSuggestion(handleRawFilesSelected);
@@ -163,10 +164,11 @@ export default function CropResizeTool() {
       const img = e.currentTarget;
       setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
       setDisplaySize({ width: img.width, height: img.height });
+      if (completedCrop) return; // khung vừa được giữ lại khi đổi ngôn ngữ
       const seeded = seedCrop(img.width, img.height, aspect);
       cropStepHistory.reset({ aspect, completedCrop: seeded });
     },
-    [aspect, seedCrop, cropStepHistory]
+    [aspect, completedCrop, seedCrop, cropStepHistory]
   );
   const handleAspectChange = useCallback(
     (nextAspect: number | undefined) => {

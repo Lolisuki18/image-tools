@@ -5,6 +5,8 @@ export type { PdfRotation };
 export type PdfSourceFile = {
   sourceId: string;
   file: File;
+  /** Thứ tự file lúc tải lên. */
+  fileIndex: number;
   fileBytes: ArrayBuffer;
   pageCount: number;
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, FileStack, Loader2, Trash2, TriangleAlert } from "lucide-react";
+import StickyActions from "@/components/ui/StickyActions";
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import { useSplitPdf } from "./useSplitPdf";
@@ -103,7 +104,7 @@ export default function SplitPdfTool() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <StickyActions className="flex flex-col gap-2 sm:flex-row">
             <Button
               variant="primary"
               size="md"
@@ -137,7 +138,7 @@ export default function SplitPdfTool() {
                 ? "Split into separate files"
                 : "Tách mỗi trang thành 1 file"}
             </Button>
-          </div>
+          </StickyActions>
         </>
       )}
     </div>

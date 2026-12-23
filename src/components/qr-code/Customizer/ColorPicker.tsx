@@ -107,6 +107,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
             />
             <input
               type="text"
+              aria-label={locale === "en" ? "QR dot color (hex)" : "Mã màu chấm QR (hex)"}
               value={options.foregroundColor}
               onChange={(e) => onChange({ ...options, foregroundColor: e.target.value })}
               className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-700 dark:text-slate-200 shadow-sm"
@@ -152,6 +153,7 @@ export default function ColorPicker({ options, onChange }: ColorPickerProps) {
             />
             <input
               type="text"
+              aria-label={locale === "en" ? "Background color (hex)" : "Mã màu nền (hex)"}
               disabled={options.transparentBackground}
               value={
                 options.transparentBackground

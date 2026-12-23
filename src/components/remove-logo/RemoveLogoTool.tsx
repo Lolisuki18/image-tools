@@ -14,6 +14,7 @@ import {
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import Tooltip from "@/components/ui/Tooltip";
+import { readCarried, useCarry } from "@/lib/carriedState";
 import { useUndoableState } from "@/hooks/useUndoableState";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { formatBytes } from "@/lib/format";
@@ -43,8 +44,9 @@ export default function RemoveLogoTool() {
     width: number;
     height: number;
   } | null>(null);
-  const rectsHistory = useUndoableState<RectPx[]>([]);
+  const rectsHistory = useUndoableState<RectPx[]>(readCarried("logo.rects", []));
   const rects = rectsHistory.state;
+  useCarry("logo.rects", rects);
   const setRects = rectsHistory.setState;
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -116,16 +118,12 @@ export default function RemoveLogoTool() {
     });
   }, [rectsHistory]);
 
-  const handleFilesSelected = useCallback(
-    (files: File[]) => {
-      const [selected] = files;
-      if (!selected) return;
-      reset();
-      setFile(selected);
-      setImgSrc(URL.createObjectURL(selected));
-    },
-    [reset]
-  );
+  const handleFilesSelected = useCallback((files: File[]) => {
+    const [selected] = files;
+    if (!selected) return;
+    setFile(selected);
+    setImgSrc(URL.createObjectURL(selected));
+  }, []);
 
   const handleExport = useCallback(async () => {
     if (!file || !baseImg || !previewSize || rects.length === 0) return;

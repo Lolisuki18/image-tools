@@ -1,14 +1,14 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import ToolDirectory from "@/components/tools/ToolDirectory";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import ImpactBanner from "@/components/home/ImpactBanner";
 import FrequentlyUsedTools from "@/components/home/FrequentlyUsedTools";
 import SharedUploadBanner from "@/components/home/SharedUploadBanner";
-import AdSlot from "@/components/ads/AdSlot";
-import { getAvailableTools, getPopularTools } from "@/lib/tools";
+import HeroDropZone from "@/components/home/HeroDropZone";
+import { getAvailableTools, getPopularTools, getTool } from "@/lib/tools";
 import { useLocale } from "@/hooks/useLocale";
 import {
   ShieldCheck,
@@ -67,8 +67,6 @@ const ACCENT_STYLES: Record<string, { icon: string; bg: string }> = {
   },
 };
 
-// Chuỗi hiển thị trang chủ — tra theo locale hiện tại (xem useLocale.ts).
-// Không có URL riêng cho tiếng Anh, chỉ đổi chữ hiển thị tại chỗ.
 const T = {
   heroBadge: {
     vi: "100% Client-side · Không lưu trữ máy chủ · Hoàn toàn miễn phí",
@@ -80,8 +78,8 @@ const T = {
   },
   heroTitleLine2: { vi: "trực tiếp trên trình duyệt", en: "Right in Your Browser" },
   heroSubtitle: {
-    vi: "Nén ảnh, tách nền AI, tạo VietQR, ghép PDF và nhiều hơn thế. Mọi thao tác xử lý ngay trong RAM thiết bị của bạn — nhanh chóng, an toàn, không lo lộ lọt dữ liệu.",
-    en: "Compress images, remove backgrounds with AI, generate QR codes, merge PDFs, and more. Everything runs right in your device's RAM — fast, safe, and worry-free.",
+    vi: "Nén ảnh, tách nền AI, tạo VietQR, ghép PDF và nhiều hơn thế. Mọi thao tác xử lý ngay trên thiết bị của bạn, file không bị tải lên máy chủ.",
+    en: "Compress images, remove backgrounds with AI, generate QR codes, merge PDFs, and more. Everything runs right on your device, and your files are never uploaded.",
   },
   ctaExplore: { vi: "Khám phá", en: "Explore" },
   ctaExploreSuffix: { vi: "công cụ ngay", en: "tools now" },
@@ -92,12 +90,12 @@ const T = {
   statUploadLabel: { vi: "Tải lên máy chủ", en: "Uploaded to server" },
   statFree: { vi: "0đ", en: "$0" },
   statFreeLabel: { vi: "Miễn phí vĩnh viễn", en: "Forever free" },
-  feature1Title: { vi: "Bảo mật tuyệt đối", en: "Absolute Security" },
+  feature1Title: { vi: "File ở lại máy bạn", en: "Files Stay With You" },
   feature1Desc: {
     vi: "Ảnh cá nhân, CCCD, hóa đơn tài chính của bạn không bao giờ gửi qua internet.",
     en: "Your personal photos, ID cards, and financial documents never go over the internet.",
   },
-  feature2Title: { vi: "Tốc độ tức thì", en: "Instant Speed" },
+  feature2Title: { vi: "Không chờ upload", en: "No Upload Wait" },
   feature2Desc: {
     vi: "Không mất thời gian upload hay tải lại. Xử lý trực tiếp bằng sức mạnh CPU/GPU máy bạn.",
     en: "No time wasted uploading or reloading. Processed directly using your device's CPU/GPU.",
@@ -107,46 +105,46 @@ const T = {
     vi: "Không bắt đăng ký tài khoản, không chèn watermark quảng cáo, dùng không giới hạn lượt.",
     en: "No account required, no ad watermarks, unlimited use.",
   },
-  useCasesTitle: { vi: "Ai dùng Picsmith?", en: "Who uses Picsmith?" },
+  useCasesTitle: { vi: "Bạn đang cần làm gì?", en: "What do you need to do?" },
   useCasesSubtitle: {
-    vi: "Từ dân văn phòng đến chủ kinh doanh — đều có công cụ phù hợp",
-    en: "From office workers to business owners — there's a tool for everyone",
+    vi: "Chọn việc của bạn, chúng tôi gợi ý sẵn công cụ phù hợp",
+    en: "Pick your task and go straight to the right tools",
   },
   comparisonBadge: {
     vi: "Công nghệ WebAssembly & Web Worker",
     en: "WebAssembly & Web Worker Technology",
   },
   comparisonTitle: {
-    vi: "Vì sao xử lý trực tiếp trên trình duyệt lại vượt trội?",
-    en: "Why is processing directly in the browser better?",
+    vi: "Xử lý trực tiếp trên trình duyệt khác gì?",
+    en: "What is different about processing in your browser?",
   },
   comparisonSubtitle: {
-    vi: "Đa số các trang web trực tuyến bắt bạn tải file lên máy chủ của họ rồi xử lý. Điều này tiềm ẩn nguy cơ bảo mật và phụ thuộc vào đường truyền mạng.",
-    en: "Most online tools make you upload your file to their server before processing it. This carries security risks and depends on your network connection.",
+    vi: "Nhiều trang web yêu cầu bạn tải file lên máy chủ của họ rồi xử lý. Khi đó file của bạn rời khỏi máy và tốc độ phụ thuộc vào đường truyền mạng.",
+    en: "Many online tools make you upload your file to their server before processing it. Your file then leaves your device, and the speed depends on your connection.",
   },
-  traditionalTitle: { vi: "Web công cụ truyền thống", en: "Traditional web tools" },
+  traditionalTitle: { vi: "Công cụ xử lý trên máy chủ", en: "Server-based tools" },
   traditionalItems: {
     vi: [
-      "Tải ảnh lên server máy chủ bên thứ ba không rõ nguồn gốc.",
-      "Mạng yếu sẽ tải lên rất lâu, dễ bị đứt quãng giữa chừng.",
-      "Thường giới hạn số lần tải, kích thước file hoặc ép mua gói VIP.",
+      "Ảnh được gửi lên máy chủ của bên cung cấp.",
+      "Mạng yếu thì tải lên lâu, có thể bị ngắt giữa chừng.",
+      "Có thể giới hạn số lượt, kích thước file hoặc cần mua gói trả phí.",
     ],
     en: [
-      "Uploads your image to an unknown third-party server.",
+      "Your image is sent to the provider's server.",
       "Weak connections mean slow uploads that can fail midway.",
-      "Often limits usage count, file size, or pushes a paid upgrade.",
+      "May limit usage or file size, or need a paid plan.",
     ],
   },
-  modernTitle: { vi: "Picsmith (Hiện đại)", en: "Picsmith (Modern)" },
+  modernTitle: { vi: "Picsmith", en: "Picsmith" },
   modernItems: {
     vi: [
       {
         bold: "100% Client-side:",
-        rest: "Dữ liệu chỉ nằm trong bộ nhớ RAM trình duyệt của bạn.",
+        rest: "File và bản nháp chỉ nằm trong trình duyệt trên máy bạn.",
       },
       {
-        bold: "Tốc độ bản địa:",
-        rest: "Xử lý siêu tốc với Canvas 2D, WebGL và AI ONNX Runtime.",
+        bold: "Không chờ mạng:",
+        rest: "Xử lý bằng Canvas 2D, WebGL và AI ONNX Runtime ngay trên máy.",
       },
       {
         bold: "Hoàn toàn tự do:",
@@ -156,11 +154,11 @@ const T = {
     en: [
       {
         bold: "100% Client-side:",
-        rest: "Your data only ever lives in your browser's RAM.",
+        rest: "Your files and drafts stay in the browser on your device.",
       },
       {
-        bold: "Native speed:",
-        rest: "Blazing-fast processing with Canvas 2D, WebGL, and the ONNX Runtime AI engine.",
+        bold: "No network wait:",
+        rest: "Processed on your device with Canvas 2D, WebGL, and the ONNX Runtime AI engine.",
       },
       {
         bold: "Completely free:",
@@ -168,14 +166,14 @@ const T = {
       },
     ],
   },
-  aiSectionBadge: { vi: "Công nghệ độc quyền", en: "Exclusive Technology" },
+  aiSectionBadge: { vi: "AI trên máy bạn", en: "On-Device AI" },
   aiSectionTitle: {
-    vi: "AI chạy thẳng trên trình duyệt — không nơi nào miễn phí làm được",
-    en: "AI that runs right in your browser — free, and nowhere else does this",
+    vi: "AI chạy thẳng trên trình duyệt, miễn phí",
+    en: "AI that runs right in your browser, for free",
   },
   aiSectionSubtitle: {
-    vi: "Các công cụ dưới đây chạy mô hình AI (ONNX Runtime + WebAssembly) ngay trên máy bạn — không upload ảnh lên server nào, kể cả các dịch vụ AI trả phí. Đây là phần chúng tôi đầu tư nhiều nhất.",
-    en: "The tools below run AI models (ONNX Runtime + WebAssembly) directly on your device — no image is ever uploaded, not even to paid AI services. This is where we invest the most.",
+    vi: "Các công cụ dưới đây chạy mô hình AI (ONNX Runtime + WebAssembly) ngay trên máy bạn — không upload ảnh lên server nào. Lần đầu dùng, trình duyệt cần tải mô hình AI về máy.",
+    en: "The tools below run AI models (ONNX Runtime + WebAssembly) directly on your device — no image is ever uploaded. The first time, your browser downloads the AI model.",
   },
   aiSectionCta: { vi: "Dùng thử ngay", en: "Try it now" },
 } as const;
@@ -183,39 +181,47 @@ const T = {
 const useCases = [
   {
     icon: Briefcase,
-    persona: { vi: "Dân văn phòng", en: "Office Workers" },
+    title: { vi: "Nộp hồ sơ, giấy tờ", en: "Paperwork & applications" },
     description: {
-      vi: "Gộp nhiều file PDF báo cáo, hóa đơn thành một file duy nhất để gửi email, không lo vượt giới hạn dung lượng đính kèm.",
-      en: "Merge multiple report and invoice PDFs into one file for email, without worrying about attachment size limits.",
+      vi: "Tạo ảnh thẻ, nén ảnh dưới mức quy định, điền và ký PDF, gộp giấy tờ chụp thành một file.",
+      en: "Make ID photos, get images under the size limit, fill and sign PDFs, and combine scans into one file.",
     },
-    ctaLabel: { vi: "Ghép PDF ngay", en: "Merge PDF now" },
-    href: "/merge-pdf",
+    slugs: ["id-photo-maker", "compress-image", "scan-document", "edit-pdf", "sign-pdf"],
     accent: "border-t-primary",
     iconBg: "bg-blue-50 text-primary dark:bg-blue-950/60 dark:text-blue-400",
   },
   {
-    icon: Camera,
-    persona: { vi: "Content Creator", en: "Content Creator" },
-    description: {
-      vi: "Xóa nền, đóng khung ảnh chụp màn hình đẹp mắt và chia lưới ảnh cho carousel Instagram chỉ trong vài giây.",
-      en: "Remove backgrounds, frame beautiful screenshots, and split images into an Instagram carousel grid in seconds.",
-    },
-    ctaLabel: { vi: "Chia lưới ảnh ngay", en: "Split image grid now" },
-    href: "/image-grid-splitter",
-    accent: "border-t-fuchsia-500",
-    iconBg: "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-400",
-  },
-  {
     icon: Store,
-    persona: { vi: "Chủ cửa hàng online", en: "Online Shop Owners" },
+    title: { vi: "Bán hàng online", en: "Selling online" },
     description: {
-      vi: "Tạo mã VietQR nhận tiền, đóng watermark lên ảnh sản phẩm và che thông tin nhạy cảm trên hóa đơn trước khi đăng bán.",
-      en: "Generate a VietQR payment code, watermark product photos, and blur sensitive info on invoices before posting.",
+      vi: "Đổi nền ảnh sản phẩm, xử lý cả loạt một lần, đóng dấu và tạo mã VietQR nhận tiền.",
+      en: "Swap product backgrounds, process photos in bulk, watermark them, and create payment QR codes.",
     },
-    ctaLabel: { vi: "Tạo mã QR ngay", en: "Generate QR code now" },
-    href: "/qr-code-generator",
+    slugs: [
+      "remove-background",
+      "image-pipeline-builder",
+      "watermark-image",
+      "qr-code-generator",
+    ],
     accent: "border-t-amber-500",
     iconBg: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
+  },
+  {
+    icon: Camera,
+    title: { vi: "Đăng mạng xã hội", en: "Social media" },
+    description: {
+      vi: "Cắt đúng khổ, ghép ảnh, chia lưới Instagram và che thông tin riêng tư trước khi đăng.",
+      en: "Crop to size, make collages, split Instagram grids, and hide private details before posting.",
+    },
+    slugs: [
+      "crop-resize-image",
+      "photo-collage",
+      "image-grid-splitter",
+      "screenshot-frame",
+      "blur-censor-image",
+    ],
+    accent: "border-t-fuchsia-500",
+    iconBg: "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-400",
   },
 ] as const;
 
@@ -297,6 +303,8 @@ export default function Home() {
               <ArrowRight size={15} />
             </Link>
           </div>
+
+          <HeroDropZone />
 
           {/* Stats Metrics Row */}
           <div className="mt-14 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-10 sm:grid-cols-4 dark:border-white/10">
@@ -404,7 +412,55 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 2a. Công cụ AI độc quyền (lợi thế kỹ thuật khó sao chép) ── */}
+      {/* ── 2. Chọn theo nhu cầu ── */}
+      <section className="mx-auto mt-14 max-w-5xl px-4 sm:mt-16 sm:px-6">
+        <div className="mb-8 text-center">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            {T.useCasesTitle[locale]}
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            {T.useCasesSubtitle[locale]}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {useCases.map((useCase) => (
+            <div
+              key={useCase.title.vi}
+              className={`flex flex-col rounded-2xl border border-t-4 border-slate-200/80 bg-white p-5 shadow-sm transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] ${useCase.accent}`}
+            >
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${useCase.iconBg}`}
+              >
+                <useCase.icon size={22} />
+              </span>
+              <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
+                {useCase.title[locale]}
+              </h3>
+              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {useCase.description[locale]}
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {useCase.slugs.map((slug) => {
+                  const tool = getTool(slug);
+                  return (
+                    <li key={slug}>
+                      <Link
+                        href={`/${slug}`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary/40 hover:text-primary dark:border-slate-700 dark:text-slate-200 dark:hover:text-blue-300"
+                      >
+                        <tool.icon size={13} aria-hidden />
+                        {locale === "en" ? tool.nameEn : tool.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 2a. Công cụ AI chạy trên máy người dùng ── */}
       <section className="mx-auto mt-14 max-w-5xl px-4 sm:mt-16 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl border border-fuchsia-200/60 bg-gradient-to-br from-fuchsia-50/70 via-white to-blue-50/50 p-6 shadow-sm sm:p-8 dark:border-fuchsia-900/40 dark:from-fuchsia-950/20 dark:via-[#0d1220] dark:to-blue-950/20">
           <div
@@ -464,44 +520,6 @@ export default function Home() {
 
       {/* ── 3. Interactive Tool Directory (Filter & Live Search) ── */}
       <ToolDirectory />
-
-      {/* ── 3b. Social Proof / Use-case Section ── */}
-      <section className="mx-auto max-w-5xl px-4 pb-6 sm:px-6">
-        <div className="mb-8 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            {T.useCasesTitle[locale]}
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
-            {T.useCasesSubtitle[locale]}
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {useCases.map((useCase) => (
-            <div
-              key={useCase.persona.vi}
-              className={`flex flex-col rounded-2xl border border-t-4 border-slate-200/80 bg-white p-5 shadow-sm transition-transform duration-200 hover:-translate-y-1 dark:border-slate-800/80 dark:bg-[#111726] ${useCase.accent}`}
-            >
-              <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${useCase.iconBg}`}
-              >
-                <useCase.icon size={22} />
-              </span>
-              <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
-                {useCase.persona[locale]}
-              </h3>
-              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                {useCase.description[locale]}
-              </p>
-              <Link
-                href={useCase.href}
-                className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary-dark dark:text-blue-400 dark:hover:text-blue-300"
-              >
-                {useCase.ctaLabel[locale]} <ArrowRight size={13} />
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ── 4. Client-side vs Server-side Comparison Banner ── */}
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
@@ -579,9 +597,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Khung quảng cáo an toàn ở chân trang chủ */}
-      <AdSlot className="mt-12" />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronUp, Loader2, PackageCheck, X } from "lucide-react";
 import { useDocumentPictureInPicture } from "@/hooks/useDocumentPictureInPicture";
+import { useLocale } from "@/hooks/useLocale";
 import PipToggleButton from "./PipToggleButton";
 import PipProgressView from "./PipProgressView";
 
@@ -22,6 +23,7 @@ export default function FloatingQueuePanel({
   itemLabel = "ảnh",
   threshold = 20,
 }: FloatingQueuePanelProps) {
+  const isEn = useLocale() === "en";
   const [collapsed, setCollapsed] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const {
@@ -36,6 +38,14 @@ export default function FloatingQueuePanel({
 
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
+  const toggleLabel = collapsed
+    ? isEn
+      ? "Expand"
+      : "Mở rộng"
+    : isEn
+      ? "Collapse"
+      : "Thu nhỏ";
+
   return (
     <>
       <div className="fixed top-20 right-5 z-[60] w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 fade-in-50 duration-200 dark:border-slate-800 dark:bg-slate-900/95">
@@ -47,8 +57,8 @@ export default function FloatingQueuePanel({
           )}
           <p className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
             {processing
-              ? `Đang xử lý ${done}/${total} ${itemLabel}...`
-              : `Hoàn tất ${done}/${total} ${itemLabel}`}
+              ? `${isEn ? "Processing" : "Đang xử lý"} ${done}/${total} ${itemLabel}...`
+              : `${isEn ? "Done" : "Hoàn tất"} ${done}/${total} ${itemLabel}`}
           </p>
           {pipSupported && (
             <PipToggleButton
@@ -59,8 +69,8 @@ export default function FloatingQueuePanel({
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
-            title={collapsed ? "Mở rộng" : "Thu nhỏ"}
-            aria-label={collapsed ? "Mở rộng" : "Thu nhỏ"}
+            title={toggleLabel}
+            aria-label={toggleLabel}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             {collapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
@@ -68,8 +78,8 @@ export default function FloatingQueuePanel({
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            title="Đóng"
-            aria-label="Đóng"
+            title={isEn ? "Close" : "Đóng"}
+            aria-label={isEn ? "Close" : "Đóng"}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-red-500 dark:hover:bg-slate-800"
           >
             <X size={14} />
@@ -84,7 +94,7 @@ export default function FloatingQueuePanel({
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-400">{percent}%</p>
+            <p className="mt-1.5 text-[11px] text-slate-500">{percent}%</p>
           </div>
         )}
       </div>

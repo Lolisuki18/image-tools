@@ -8,3 +8,7 @@ docs
 package-lock.json
 next-env.d.ts
 *.tsbuildinfo
+
+/test-results
+/playwright-report
+/.github/modernize

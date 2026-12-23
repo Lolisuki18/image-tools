@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCarriedState } from "@/lib/carriedState";
+import { useEffect, useRef } from "react";
 import { Loader2, Trash2, CheckCircle2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
 import SmartSuggestBanner from "@/components/upload/SmartSuggestBanner";
@@ -24,16 +25,21 @@ const SOURCE_ACCEPTED_TYPES = [
   "image/png",
   "image/webp",
   "image/avif",
+  "image/heic",
+  "image/heif",
   "image/gif",
   "image/bmp",
   "image/x-ms-bmp",
 ];
-const SOURCE_ACCEPTED_LABEL = "JPG, PNG, WebP, AVIF, GIF, BMP";
+const SOURCE_ACCEPTED_LABEL = "JPG, PNG, WebP, AVIF, HEIC, GIF, BMP";
 
 export default function ConvertTool() {
   const locale = useLocale();
-  const [targetFormat, setTargetFormat] = useState<ImageFormat>("jpeg");
-  const [quality, setQuality] = useState(90);
+  const [targetFormat, setTargetFormat] = useCarriedState<ImageFormat>(
+    "convert.targetFormat",
+    "jpeg"
+  );
+  const [quality, setQuality] = useCarriedState("convert.quality", 90);
   const { items, stats, addFiles, removeItem, clearAll, reconvertAll, downloadAllAsZip } =
     useImageConverter();
 

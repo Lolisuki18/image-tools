@@ -50,9 +50,11 @@ export async function renderPageThumbnail(
 ): Promise<PageThumbnail> {
   const page = await doc.getPage(pageNumber);
   const originalRotation = (((page.rotate % 360) + 360) % 360) as PdfRotation;
-  const unscaledViewport = page.getViewport({ scale: 1, rotation: userRotation });
+  // pdf.js coi rotation là góc tuyệt đối nên phải cộng góc xoay gốc của trang.
+  const rotation = (originalRotation + userRotation) % 360;
+  const unscaledViewport = page.getViewport({ scale: 1, rotation });
   const scale = maxDimension / Math.max(unscaledViewport.width, unscaledViewport.height);
-  const viewport = page.getViewport({ scale, rotation: userRotation });
+  const viewport = page.getViewport({ scale, rotation });
 
   const canvas = new OffscreenCanvas(viewport.width, viewport.height);
 

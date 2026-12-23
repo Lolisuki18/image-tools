@@ -6,7 +6,7 @@ import PrivacyPolicyContent from "@/components/legal/PrivacyPolicyContent";
 export const metadata: Metadata = buildMetadata({
   title: "Chính sách bảo mật",
   description:
-    "Chính sách bảo mật của Picsmith: cam kết xử lý 100% trên trình duyệt (client-side), không lưu trữ ảnh, không thu thập dữ liệu cá nhân của bạn.",
+    "Chính sách bảo mật của Picsmith: file được xử lý trên trình duyệt, không tải lên máy chủ, không thu thập dữ liệu cá nhân của bạn.",
   path: "/privacy-policy",
 });
 

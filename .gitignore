@@ -55,3 +55,19 @@ docs
 # copied from node_modules/onnxruntime-web at predev/prebuild — see
 # scripts/copy-onnxruntime-assets.mjs
 /public/onnx
+
+# copied from node_modules/browser-image-compression at predev/prebuild — see
+# scripts/copy-compression-lib.mjs
+/public/vendor
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# generated at predev/prebuild — see scripts/build-licenses.mjs
+/public/third-party-licenses.txt
+
+# báo cáo rà soát trước ra mắt, chỉ dùng nội bộ
+/launch-check/

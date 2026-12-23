@@ -1,4 +1,5 @@
 import { Loader2, PackageCheck } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 type PipProgressViewProps = {
   total: number;
@@ -13,6 +14,7 @@ export default function PipProgressView({
   processing,
   itemLabel = "ảnh",
 }: PipProgressViewProps) {
+  const isEn = useLocale() === "en";
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
@@ -25,8 +27,8 @@ export default function PipProgressView({
         )}
         <p className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
           {processing
-            ? `Đang xử lý ${done}/${total} ${itemLabel}...`
-            : `Hoàn tất ${done}/${total} ${itemLabel}`}
+            ? `${isEn ? "Processing" : "Đang xử lý"} ${done}/${total} ${itemLabel}...`
+            : `${isEn ? "Done" : "Hoàn tất"} ${done}/${total} ${itemLabel}`}
         </p>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
@@ -35,7 +37,7 @@ export default function PipProgressView({
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="text-[11px] text-slate-400">{percent}%</p>
+      <p className="text-[11px] text-slate-500">{percent}%</p>
     </div>
   );
 }

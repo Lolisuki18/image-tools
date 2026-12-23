@@ -1,5 +1,7 @@
 "use client";
 
+import { readCarried, useCarriedState, useCarry } from "@/lib/carriedState";
+import { createId } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { formatBytes } from "@/lib/format";
@@ -12,10 +14,6 @@ import { renderPageForExport, type PdfExportFormat } from "@/lib/pdf/renderPageF
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { PdfToImagePageItem } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
@@ -31,7 +29,10 @@ export function usePdfToImages() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [pages, setPages] = useState<PdfToImagePageItem[]>([]);
   const [rejectionError, setRejectionError] = useState<string | null>(null);
-  const [exportFormat, setExportFormat] = useState<PdfExportFormat>("jpeg");
+  const [exportFormat, setExportFormat] = useCarriedState<PdfExportFormat>(
+    "pdf-to-img.exportFormat",
+    "jpeg"
+  );
   const [exportState, setExportState] = useState<"idle" | "exporting" | "error">("idle");
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
   const [exportProgress, setExportProgress] = useState<{
@@ -44,6 +45,10 @@ export function usePdfToImages() {
     pagesRef.current = pages;
   }, [pages]);
   const removedIdsRef = useRef<Set<string>>(new Set());
+
+  const carriedPages = useRef(readCarried<number[] | null>("pdf-to-img.pages", null));
+  const pageNumbers = useMemo(() => pages.map((p) => p.pageNumber), [pages]);
+  useCarry("pdf-to-img.pages", pages.length > 0 ? pageNumbers : undefined);
 
   const docRef = useRef<LoadedPdfDocument | null>(null);
 
@@ -121,14 +126,15 @@ export function usePdfToImages() {
 
       docRef.current = loaded;
       removedIdsRef.current = new Set();
-      const newPages: PdfToImagePageItem[] = Array.from(
-        { length: loaded.doc.numPages },
-        (_, i) => ({
-          id: createId(),
-          pageNumber: i + 1,
-          status: "loading",
-        })
-      );
+      const keep =
+        carriedPages.current ??
+        Array.from({ length: loaded.doc.numPages }, (_, i) => i + 1);
+      carriedPages.current = null;
+      const newPages: PdfToImagePageItem[] = keep.map((pageNumber) => ({
+        id: createId(),
+        pageNumber,
+        status: "loading",
+      }));
       setPages(newPages);
       pagesRef.current = newPages;
 

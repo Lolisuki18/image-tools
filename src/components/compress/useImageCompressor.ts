@@ -1,69 +1,24 @@
 "use client";
 
+import {
+  assertWebP,
+  createId,
+  fileNameForBlob,
+  uniqueName,
+  withExtension,
+  withTimeout,
+  runWithConcurrency,
+} from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
+import { compressImageFile, compressImageToSize } from "@/lib/imageCompress";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
-import type { CompressImageItem } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function withExtension(name: string, ext: string) {
-  const dotIndex = name.lastIndexOf(".");
-  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
-  return `${base}.${ext}`;
-}
+import type { CompressImageItem, CompressSettings } from "./types";
 
 const COMPRESSION_TIMEOUT_MS = 30_000;
 
-const MAX_WIDTH_OR_HEIGHT = 4096;
-
 const MAX_CONCURRENT_COMPRESSIONS = 3;
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-  onTimeout?: () => void
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      onTimeout?.();
-      reject(new Error(message));
-    }, ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
-}
-
-async function runWithConcurrency<T>(
-  items: T[],
-  limit: number,
-  worker: (item: T) => Promise<void>,
-  globalExecuting: Set<Promise<void>>
-): Promise<void> {
-  const own: Promise<void>[] = [];
-  for (const item of items) {
-    const p = worker(item).finally(() => globalExecuting.delete(p));
-    globalExecuting.add(p);
-    own.push(p);
-    if (globalExecuting.size >= limit) {
-      await Promise.race(globalExecuting);
-    }
-  }
-  await Promise.all(own);
-}
 
 export function useImageCompressor() {
   const locale = useLocale();
@@ -78,7 +33,8 @@ export function useImageCompressor() {
   }, [items]);
 
   const compressOne = useCallback(
-    async (id: string, fileToCompress: File, quality: number, convertToWebP: boolean) => {
+    async (id: string, fileToCompress: File, settings: CompressSettings) => {
+      const { quality, convertToWebP, targetKB } = settings;
       if (removedIdsRef.current.has(id)) return;
       abortControllersRef.current.get(id)?.abort();
       const controller = new AbortController();
@@ -87,47 +43,59 @@ export function useImageCompressor() {
 
       try {
         const fileType = convertToWebP ? "image/webp" : undefined;
+        // Mỗi lần thử có signal riêng: hết giờ chỉ huỷ lần đó, lần thử lại vẫn chạy được.
+        const attempt = (useWebWorker: boolean, timeoutMessage: string) => {
+          const inner = new AbortController();
+          controller.signal.addEventListener("abort", () => inner.abort(), {
+            once: true,
+          });
+          return withTimeout(
+            targetKB === null
+              ? compressImageFile(fileToCompress, {
+                  quality,
+                  fileType,
+                  signal: inner.signal,
+                  useWebWorker,
+                })
+              : compressImageToSize(fileToCompress, targetKB * 1024, {
+                  toWebP: convertToWebP,
+                  signal: inner.signal,
+                  locale,
+                }),
+            COMPRESSION_TIMEOUT_MS,
+            timeoutMessage,
+            () => inner.abort()
+          );
+        };
+
         let compressedBlob: Blob;
         try {
-          compressedBlob = await withTimeout(
-            imageCompression(fileToCompress, {
-              useWebWorker: true,
-              initialQuality: quality / 100,
-              maxSizeMB: 50,
-              maxWidthOrHeight: MAX_WIDTH_OR_HEIGHT,
-              fileType,
-              signal: controller.signal,
-            }),
-            COMPRESSION_TIMEOUT_MS,
+          compressedBlob = await attempt(
+            true,
             locale === "en"
               ? "Compressing the image is taking too long (worker stalled)"
-              : "Nén ảnh mất quá nhiều thời gian (worker bị treo)",
-            () => controller.abort()
+              : "Nén ảnh mất quá nhiều thời gian (worker bị treo)"
           );
-        } catch {
-          compressedBlob = await withTimeout(
-            imageCompression(fileToCompress, {
-              useWebWorker: false,
-              initialQuality: quality / 100,
-              maxSizeMB: 50,
-              maxWidthOrHeight: MAX_WIDTH_OR_HEIGHT,
-              fileType,
-              signal: controller.signal,
-            }),
-            COMPRESSION_TIMEOUT_MS,
+        } catch (error) {
+          // Nén theo dung lượng không dùng worker nên thử lại cũng cho cùng kết quả.
+          if (controller.signal.aborted || targetKB !== null) throw error;
+          compressedBlob = await attempt(
+            false,
             locale === "en"
               ? "Couldn't compress this image, please try another one"
-              : "Không thể nén ảnh này, vui lòng thử ảnh khác",
-            () => controller.abort()
+              : "Không thể nén ảnh này, vui lòng thử ảnh khác"
           );
         }
 
         if (!isCurrent()) return;
+        assertWebP(convertToWebP, compressedBlob, locale);
         abortControllersRef.current.delete(id);
         const compressedUrl = URL.createObjectURL(compressedBlob);
         const outputFileName = convertToWebP
           ? withExtension(fileToCompress.name, "webp")
-          : fileToCompress.name;
+          : fileToCompress.type === "image/png" && compressedBlob.type === "image/jpeg"
+            ? withExtension(fileToCompress.name, "jpg")
+            : fileNameForBlob(fileToCompress.name, compressedBlob);
 
         setItems((prev) =>
           prev.map((item) => {
@@ -168,11 +136,7 @@ export function useImageCompressor() {
   );
 
   const compressIds = useCallback(
-    async (
-      targets: { id: string; file: File }[],
-      quality: number,
-      convertToWebP: boolean
-    ) => {
+    async (targets: { id: string; file: File }[], settings: CompressSettings) => {
       if (targets.length === 0) return;
 
       const ids = targets.map((target) => target.id);
@@ -185,7 +149,7 @@ export function useImageCompressor() {
       await runWithConcurrency(
         targets,
         MAX_CONCURRENT_COMPRESSIONS,
-        ({ id, file }) => compressOne(id, file, quality, convertToWebP),
+        ({ id, file }) => compressOne(id, file, settings),
         activeTasksRef.current
       );
     },
@@ -193,7 +157,7 @@ export function useImageCompressor() {
   );
 
   const addFiles = useCallback(
-    (files: File[], quality: number, convertToWebP: boolean) => {
+    (files: File[], settings: CompressSettings) => {
       const newItems: CompressImageItem[] = files.map((file) => ({
         id: createId(),
         file,
@@ -204,19 +168,17 @@ export function useImageCompressor() {
       setItems((prev) => [...prev, ...newItems]);
       compressIds(
         newItems.map((item) => ({ id: item.id, file: item.file })),
-        quality,
-        convertToWebP
+        settings
       );
     },
     [compressIds]
   );
 
   const recompressAll = useCallback(
-    (quality: number, convertToWebP: boolean) => {
+    (settings: CompressSettings) => {
       compressIds(
         itemsRef.current.map((item) => ({ id: item.id, file: item.file })),
-        quality,
-        convertToWebP
+        settings
       );
     },
     [compressIds]
@@ -260,17 +222,7 @@ export function useImageCompressor() {
 
     doneItems.forEach((item) => {
       const originalName = item.outputFileName ?? item.file.name;
-      let name = originalName;
-      let counter = 1;
-      while (usedNames.has(name)) {
-        const dotIndex = originalName.lastIndexOf(".");
-        const base = dotIndex >= 0 ? originalName.slice(0, dotIndex) : originalName;
-        const ext = dotIndex >= 0 ? originalName.slice(dotIndex) : "";
-        name = `${base}-${counter}${ext}`;
-        counter += 1;
-      }
-      usedNames.add(name);
-      zip.file(name, item.compressedBlob as Blob);
+      zip.file(uniqueName(originalName, usedNames), item.compressedBlob as Blob);
     });
 
     const zipBlob = await zip.generateAsync({ type: "blob" });

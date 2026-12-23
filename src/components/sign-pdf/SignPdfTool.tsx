@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCarriedState } from "@/lib/carriedState";
+import { useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,8 +15,9 @@ import {
 import UploadZone from "@/components/upload/UploadZone";
 import { Button } from "@/components/ui/Button";
 import PositionGridPicker from "@/components/watermark/PositionGridPicker";
+import SavedSignature from "./SavedSignature";
 import SignaturePad from "./SignaturePad";
-import SignPdfPreview from "./SignPdfPreview";
+import SignPdfPreview, { MAX_SCALE_PERCENT, MIN_SCALE_PERCENT } from "./SignPdfPreview";
 import { useSignPdf } from "./useSignPdf";
 import { useLocale } from "@/hooks/useLocale";
 import type { CSSProperties } from "react";
@@ -42,6 +44,8 @@ export default function SignPdfTool() {
     setPreviewPageIndex,
     position,
     setPosition,
+    customPosition,
+    setCustomPosition,
     scalePercent,
     setScalePercent,
     signatureFile,
@@ -53,7 +57,7 @@ export default function SignPdfTool() {
     applyAndDownload,
   } = useSignPdf();
 
-  const [mode, setMode] = useState<"draw" | "upload">("draw");
+  const [mode, setMode] = useCarriedState<"draw" | "upload">("sign.mode", "draw");
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   const canApply =
@@ -104,7 +108,7 @@ export default function SignPdfTool() {
             </Button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-[1fr_320px]">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex gap-2">
                 <button
@@ -193,15 +197,32 @@ export default function SignPdfTool() {
                 </div>
               )}
 
+              <SavedSignature
+                signatureFile={signatureFile}
+                disabled={status === "exporting"}
+                onUse={(file) => {
+                  setMode("upload");
+                  setSignatureFile(file);
+                }}
+              />
+
               <div className="space-y-1.5">
                 <p className="text-sm font-semibold text-slate-700">
                   {locale === "en" ? "Position" : "Vị trí"}
                 </p>
                 <PositionGridPicker
-                  value={position}
-                  onChange={setPosition}
+                  value={customPosition ? null : position}
+                  onChange={(next) => {
+                    setPosition(next);
+                    setCustomPosition(null);
+                  }}
                   disabled={status === "exporting"}
                 />
+                <p className="text-xs text-slate-500">
+                  {locale === "en"
+                    ? "Or drag the signature on the preview; pull its corner to resize."
+                    : "Hoặc kéo chữ ký ngay trên bản xem trước; kéo góc để đổi cỡ."}
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -212,12 +233,16 @@ export default function SignPdfTool() {
                 </label>
                 <input
                   type="range"
-                  min={10}
-                  max={60}
+                  min={MIN_SCALE_PERCENT}
+                  max={MAX_SCALE_PERCENT}
                   value={scalePercent}
                   disabled={status === "exporting"}
                   onChange={(e) => setScalePercent(Number(e.target.value))}
-                  style={rangeProgressStyle(scalePercent, 10, 60)}
+                  style={rangeProgressStyle(
+                    scalePercent,
+                    MIN_SCALE_PERCENT,
+                    MAX_SCALE_PERCENT
+                  )}
                   className="w-full"
                 />
               </div>
@@ -281,7 +306,11 @@ export default function SignPdfTool() {
                   fileName={fileName}
                   pageIndex={previewPageIndex}
                   position={position}
+                  customPosition={customPosition}
+                  onCustomPositionChange={setCustomPosition}
                   scalePercent={scalePercent}
+                  onScalePercentChange={setScalePercent}
+                  disabled={status === "exporting"}
                   signatureFile={signatureFile}
                   isPageSelected={selectedPages.includes(previewPageIndex)}
                 />

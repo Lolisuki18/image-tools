@@ -50,3 +50,12 @@ export async function idbDelete(store: string, key: string): Promise<void> {
     tx.onerror = () => reject(tx.error);
   });
 }
+
+export async function idbKeys(store: string): Promise<string[]> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(store, "readonly").objectStore(store).getAllKeys();
+    request.onsuccess = () => resolve(request.result.map(String));
+    request.onerror = () => reject(request.error);
+  });
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
@@ -14,15 +15,21 @@ export function useWatermarkPdf() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileBytes, setFileBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [config, setConfig] = useState<WatermarkPdfConfig>({
-    mode: "text",
-    position: "bottom-right",
-    opacity: 50,
-    text: "© Your Brand",
-    color: "#94a3b8",
-    fontSizePercent: 4,
-  });
+  const [logoFile, setLogoFile] = useCarriedState<File | null>(
+    "watermark-pdf.logoFile",
+    null
+  );
+  const [config, setConfig] = useCarriedState<WatermarkPdfConfig>(
+    "watermark-pdf.config",
+    {
+      mode: "text",
+      position: "bottom-right",
+      opacity: 50,
+      text: "© Your Brand",
+      color: "#94a3b8",
+      fontSizePercent: 4,
+    }
+  );
   const [status, setStatus] = useState<
     "idle" | "loading" | "ready" | "exporting" | "error"
   >("idle");
@@ -87,7 +94,7 @@ export function useWatermarkPdf() {
     setLogoFile(null);
     setStatus("idle");
     setErrorMessage(null);
-  }, []);
+  }, [setLogoFile]);
 
   const applyAndDownload = useCallback(async () => {
     if (!fileBytes || status === "exporting") return;

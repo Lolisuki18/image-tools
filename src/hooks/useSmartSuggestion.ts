@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { analyzeUpload } from "@/lib/imageAnalysis";
 import { setPendingHandoff } from "@/lib/pendingHandoff";
+import { localizedPath, stripLocale } from "@/lib/localePath";
+import { useLocale } from "@/hooks/useLocale";
 import { tools } from "@/lib/tools";
 
 export type SmartSuggestionReason = "heavy-file" | "solid-background" | "shared-generic";
@@ -24,6 +26,7 @@ const SOLID_BACKGROUND_SUGGESTION = {
 export function useSmartSuggestion(onFilesSelected: (files: File[]) => void) {
   const router = useRouter();
   const pathname = usePathname();
+  const locale = useLocale();
   const [suggestion, setSuggestion] = useState<SmartSuggestion | null>(null);
   const requestIdRef = useRef(0);
 
@@ -46,7 +49,7 @@ export function useSmartSuggestion(onFilesSelected: (files: File[]) => void) {
             : null;
         if (!candidate) return;
 
-        if (pathname === `/${candidate.slug}`) return;
+        if (stripLocale(pathname) === `/${candidate.slug}`) return;
 
         const tool = tools.find((t) => t.slug === candidate.slug);
         if (!tool) return;
@@ -69,8 +72,8 @@ export function useSmartSuggestion(onFilesSelected: (files: File[]) => void) {
       suggestedToolSlug: suggestion.toolSlug,
     });
     setSuggestion(null);
-    router.push(`/${suggestion.toolSlug}`);
-  }, [suggestion, router]);
+    router.push(localizedPath(`/${suggestion.toolSlug}`, locale));
+  }, [suggestion, router, locale]);
 
   const dismiss = useCallback(() => setSuggestion(null), []);
 

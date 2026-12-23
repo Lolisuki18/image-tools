@@ -13,6 +13,8 @@ import {
   ShieldOff,
   CircleUserRound,
   EyeOff,
+  Scan,
+  SquareUserRound,
   AppWindowMac,
   Grid3x3,
   Workflow,
@@ -28,6 +30,12 @@ import {
   Wand2,
   IdCard,
   Maximize2,
+  Star,
+  LayoutGrid,
+  FileMinus,
+  Minimize2,
+  LockKeyhole,
+  TextCursorInput,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,9 +45,7 @@ export type Tool = {
   slug: string;
   name: string;
   shortDescription: string;
-  // Tên/mô tả tiếng Anh — dùng khi bật chế độ Anh ở Header/Footer (xem
-  // useLocale.ts). Trang tool đích vẫn hiển thị nội dung tiếng Việt khi bấm
-  // vào cho tới khi được dịch ở đợt sau.
+  // Tên/mô tả tiếng Anh — dùng cho giao diện và metadata của các trang /en.
   nameEn: string;
   shortDescriptionEn: string;
   icon: LucideIcon;
@@ -397,6 +403,18 @@ export const tools: Tool[] = [
     accentColor: "indigo",
   },
   {
+    slug: "compress-pdf",
+    name: "Nén PDF",
+    shortDescription: "Giảm dung lượng PDF scan/ảnh để gửi email hoặc nộp hồ sơ online.",
+    nameEn: "Compress PDF",
+    shortDescriptionEn:
+      "Shrink scanned/photo PDFs to email them or submit applications online.",
+    icon: Minimize2,
+    available: true,
+    category: "document",
+    accentColor: "rose",
+  },
+  {
     slug: "id-photo-kit",
     name: "Bộ ảnh hồ sơ / CCCD",
     shortDescription:
@@ -409,7 +427,177 @@ export const tools: Tool[] = [
     category: "utility",
     accentColor: "emerald",
   },
+  {
+    slug: "favicon-generator",
+    name: "Tạo favicon",
+    shortDescription:
+      "Tạo favicon.ico, PNG và Apple Touch Icon từ logo cho website của bạn.",
+    nameEn: "Favicon Generator",
+    shortDescriptionEn:
+      "Generate favicon.ico, PNG and Apple Touch icons from your logo for your website.",
+    icon: Star,
+    available: true,
+    category: "utility",
+    accentColor: "violet",
+  },
+  {
+    slug: "remove-blank-pdf-pages",
+    name: "Xóa trang trống PDF",
+    shortDescription:
+      "Tự động tìm và loại bỏ các trang trắng trong PDF scan hoặc xuất từ phần mềm.",
+    nameEn: "Remove Blank PDF Pages",
+    shortDescriptionEn:
+      "Automatically find and drop blank pages from scanned or exported PDFs.",
+    icon: FileMinus,
+    available: true,
+    category: "document",
+    accentColor: "rose",
+  },
+  {
+    slug: "extract-pdf-images",
+    name: "Trích ảnh từ PDF",
+    shortDescription:
+      "Lấy lại các ảnh JPEG nhúng trong PDF nguyên bản, không giảm chất lượng.",
+    nameEn: "Extract Images from PDF",
+    shortDescriptionEn:
+      "Pull embedded JPEG images out of a PDF in their original quality.",
+    icon: ImageDown,
+    available: true,
+    category: "document",
+    accentColor: "violet",
+  },
+  {
+    slug: "photo-collage",
+    name: "Ghép ảnh",
+    shortDescription:
+      "Ghép nhiều ảnh thành một ảnh dạng lưới, chỉnh cột, khoảng cách và bo góc.",
+    nameEn: "Photo Collage",
+    shortDescriptionEn:
+      "Combine several photos into one grid image with custom spacing and corners.",
+    icon: LayoutGrid,
+    available: true,
+    category: "image",
+    accentColor: "pink",
+  },
+  {
+    slug: "edit-pdf",
+    name: "Điền & ghi chữ PDF",
+    shortDescription: "Điền form PDF hoặc gõ chữ vào bất kỳ vị trí nào trên trang.",
+    nameEn: "Fill & Type on PDF",
+    shortDescriptionEn: "Fill in PDF forms or type text anywhere on the page.",
+    icon: TextCursorInput,
+    available: true,
+    category: "document",
+    accentColor: "sky",
+  },
+  {
+    slug: "protect-pdf",
+    name: "Mật khẩu PDF",
+    shortDescription: "Đặt mật khẩu mở file, hoặc gỡ mật khẩu khi bạn đã biết nó.",
+    nameEn: "PDF Password",
+    shortDescriptionEn: "Lock a PDF with a password, or remove a password you know.",
+    icon: LockKeyhole,
+    available: true,
+    category: "document",
+    accentColor: "emerald",
+  },
+  {
+    slug: "scan-document",
+    name: "Quét giấy tờ",
+    shortDescription: "Chụp giấy tờ, tự nắn thẳng, làm rõ chữ rồi xuất PDF.",
+    nameEn: "Scan Document",
+    shortDescriptionEn: "Photograph documents, straighten them, and export a clean PDF.",
+    icon: Scan,
+    available: true,
+    category: "document",
+    accentColor: "indigo",
+  },
+  {
+    slug: "id-photo-maker",
+    name: "Tạo ảnh thẻ",
+    shortDescription: "Ảnh 3×4, 4×6 nền trắng hoặc xanh, xếp sẵn tờ in nhiều ảnh.",
+    nameEn: "ID Photo Maker",
+    shortDescriptionEn:
+      "ID and visa photos with a new background and ready-to-print sheets.",
+    icon: SquareUserRound,
+    available: true,
+    category: "ai",
+    accentColor: "indigo",
+  },
+  {
+    slug: "redact-pdf",
+    name: "Che thông tin PDF",
+    shortDescription: "Bôi đen số CCCD, số tài khoản và xóa hẳn nội dung bên dưới.",
+    nameEn: "Redact PDF",
+    shortDescriptionEn: "Black out sensitive details and remove the content underneath.",
+    icon: EyeOff,
+    available: true,
+    category: "document",
+    accentColor: "slate",
+  },
 ];
+
+// 3 tool thường dùng tiếp theo, theo mục đích chứ không theo thứ tự danh sách.
+const RELATED_TOOL_SLUGS: Record<string, [string, string, string]> = {
+  "compress-image": ["convert-image-format", "crop-resize-image", "images-to-pdf"],
+  "convert-image-format": ["compress-image", "crop-resize-image", "images-to-pdf"],
+  "remove-background": [
+    "blur-background",
+    "crop-circle-avatar",
+    "image-pipeline-builder",
+  ],
+  "qr-code-generator": ["watermark-image", "favicon-generator", "images-to-pdf"],
+  "merge-pdf": ["organize-pdf", "compress-pdf", "pdf-page-numbers"],
+  "crop-resize-image": ["compress-image", "crop-circle-avatar", "image-grid-splitter"],
+  "watermark-image": [
+    "compress-image",
+    "remove-image-metadata",
+    "image-pipeline-builder",
+  ],
+  "images-to-pdf": ["scan-document", "merge-pdf", "compress-pdf"],
+  "pdf-to-images": ["extract-pdf-images", "compress-image", "pdf-to-markdown"],
+  "extract-text-ocr": ["ocr-pdf", "pdf-to-markdown", "images-to-pdf"],
+  "extract-color-palette": ["favicon-generator", "qr-code-generator", "photo-collage"],
+  "remove-image-metadata": ["blur-censor-image", "compress-image", "id-photo-kit"],
+  "crop-circle-avatar": ["remove-background", "crop-resize-image", "compress-image"],
+  "blur-censor-image": ["remove-image-metadata", "blur-background", "remove-logo"],
+  "screenshot-frame": ["blur-censor-image", "compress-image", "photo-collage"],
+  "image-grid-splitter": ["photo-collage", "crop-resize-image", "watermark-image"],
+  "image-pipeline-builder": ["compress-image", "remove-background", "watermark-image"],
+  "organize-pdf": ["merge-pdf", "rotate-pdf", "remove-blank-pdf-pages"],
+  "rotate-pdf": ["organize-pdf", "crop-pdf", "merge-pdf"],
+  "split-pdf": ["organize-pdf", "merge-pdf", "compress-pdf"],
+  "crop-pdf": ["rotate-pdf", "organize-pdf", "compress-pdf"],
+  "pdf-page-numbers": ["watermark-pdf", "merge-pdf", "organize-pdf"],
+  "watermark-pdf": ["protect-pdf", "sign-pdf", "pdf-page-numbers"],
+  "sign-pdf": ["edit-pdf", "protect-pdf", "compress-pdf"],
+  "pdf-to-markdown": ["ocr-pdf", "extract-pdf-images", "split-pdf"],
+  "ocr-pdf": ["pdf-to-markdown", "extract-text-ocr", "compress-pdf"],
+  "blur-background": ["remove-background", "blur-censor-image", "upscale-image"],
+  "remove-logo": ["upscale-image", "blur-censor-image", "remove-background"],
+  "upscale-image": ["remove-logo", "crop-resize-image", "compress-image"],
+  "compress-pdf": ["merge-pdf", "split-pdf", "remove-blank-pdf-pages"],
+  "id-photo-kit": ["id-photo-maker", "compress-image", "images-to-pdf"],
+  "favicon-generator": ["remove-background", "extract-color-palette", "compress-image"],
+  "remove-blank-pdf-pages": ["organize-pdf", "compress-pdf", "ocr-pdf"],
+  "extract-pdf-images": ["pdf-to-images", "compress-image", "pdf-to-markdown"],
+  "photo-collage": ["image-grid-splitter", "crop-resize-image", "compress-image"],
+  "scan-document": ["ocr-pdf", "images-to-pdf", "compress-pdf"],
+  "id-photo-maker": ["id-photo-kit", "compress-image", "remove-background"],
+  "redact-pdf": ["protect-pdf", "ocr-pdf", "compress-pdf"],
+  "edit-pdf": ["sign-pdf", "protect-pdf", "merge-pdf"],
+  "protect-pdf": ["redact-pdf", "sign-pdf", "compress-pdf"],
+};
+
+export function getTool(slug: string): Tool {
+  const tool = tools.find((t) => t.slug === slug);
+  if (!tool) throw new Error(`Unknown tool "${slug}"`);
+  return tool;
+}
+
+export function getRelatedTools(slug: string): Tool[] {
+  return (RELATED_TOOL_SLUGS[slug] ?? []).map(getTool);
+}
 
 export function getAvailableTools() {
   return tools.filter((tool) => tool.available);

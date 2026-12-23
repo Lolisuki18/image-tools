@@ -1,66 +1,22 @@
 "use client";
 
+import {
+  assertWebP,
+  createId,
+  withExtension,
+  withTimeout,
+  runWithConcurrency,
+} from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { convertImageToFormat, FORMAT_EXTENSION } from "@/lib/imageConversion";
+import { heicFileToPng, isHeicLike } from "@/lib/heic";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { ConvertImageItem, ImageFormat } from "./types";
 
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function withExtension(name: string, ext: string) {
-  const dotIndex = name.lastIndexOf(".");
-  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
-  return `${base}.${ext}`;
-}
-
 const CONVERSION_TIMEOUT_MS = 20_000;
 const MAX_CONCURRENT_CONVERSIONS = 3;
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-  onTimeout?: () => void
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      onTimeout?.();
-      reject(new Error(message));
-    }, ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
-}
-
-async function runWithConcurrency<T>(
-  items: T[],
-  limit: number,
-  worker: (item: T) => Promise<void>,
-  globalExecuting: Set<Promise<void>>
-): Promise<void> {
-  const own: Promise<void>[] = [];
-  for (const item of items) {
-    const p = worker(item).finally(() => globalExecuting.delete(p));
-    globalExecuting.add(p);
-    own.push(p);
-    if (globalExecuting.size >= limit) {
-      await Promise.race(globalExecuting);
-    }
-  }
-  await Promise.all(own);
-}
 
 export function useImageConverter() {
   const locale = useLocale();
@@ -103,6 +59,7 @@ export function useImageConverter() {
           () => controller.abort()
         );
         if (!isCurrent()) return;
+        assertWebP(targetFormat === "webp", convertedBlob, locale);
         abortControllersRef.current.delete(id);
         const convertedUrl = URL.createObjectURL(convertedBlob);
         const outputFileName = withExtension(
@@ -178,11 +135,29 @@ export function useImageConverter() {
       const newItems: ConvertImageItem[] = files.map((file) => ({
         id: createId(),
         file,
-        previewUrl: URL.createObjectURL(file),
+        // HEIC không hiển thị được trong <img>: để rỗng, bổ sung bản PNG bên dưới.
+        previewUrl: isHeicLike(file) ? "" : URL.createObjectURL(file),
         originalSize: file.size,
         status: "pending",
       }));
       setItems((prev) => [...prev, ...newItems]);
+
+      for (const item of newItems) {
+        if (!isHeicLike(item.file)) continue;
+        heicFileToPng(item.file)
+          .then((png) => {
+            if (removedIdsRef.current.has(item.id)) return;
+            const previewUrl = URL.createObjectURL(png);
+            setItems((prev) =>
+              prev.some((p) => p.id === item.id)
+                ? prev.map((p) => (p.id === item.id ? { ...p, previewUrl } : p))
+                : (URL.revokeObjectURL(previewUrl), prev)
+            );
+          })
+          .catch(() => {
+            // Lỗi giải mã sẽ được báo ở bước chuyển đổi chính; preview để trống.
+          });
+      }
 
       convertIds(
         newItems.map((item) => ({ id: item.id, file: item.file })),

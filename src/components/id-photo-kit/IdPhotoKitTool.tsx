@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -24,9 +25,12 @@ export default function IdPhotoKitTool() {
   const locale = useLocale();
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [quality, setQuality] = useState(DEFAULT_QUALITY);
-  const [watermarkEnabled, setWatermarkEnabled] = useState(false);
-  const [watermarkText, setWatermarkText] = useState("");
+  const [quality, setQuality] = useCarriedState("id-kit.quality", DEFAULT_QUALITY);
+  const [watermarkEnabled, setWatermarkEnabled] = useCarriedState(
+    "id-kit.watermarkEnabled",
+    false
+  );
+  const [watermarkText, setWatermarkText] = useCarriedState("id-kit.watermarkText", "");
   const { run, statuses, isRunning, errorMessage } = usePipelineRunner();
 
   useEffect(() => {
@@ -189,7 +193,7 @@ export default function IdPhotoKitTool() {
 
       <button
         type="button"
-        onClick={() => sourceFile && run(sourceFile, order)}
+        onClick={() => sourceFile && run([sourceFile], order)}
         disabled={!canRun}
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >

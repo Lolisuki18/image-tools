@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Trash2, Wand2 } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
@@ -28,8 +29,14 @@ const DEFAULT_CONFIG: WatermarkConfig = {
 
 export default function WatermarkTool() {
   const locale = useLocale();
-  const [config, setConfig] = useState<WatermarkConfig>(DEFAULT_CONFIG);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [config, setConfig] = useCarriedState<WatermarkConfig>(
+    "watermark.config",
+    DEFAULT_CONFIG
+  );
+  const [logoFile, setLogoFile] = useCarriedState<File | null>(
+    "watermark.logoFile",
+    null
+  );
 
   const [loadedLogo, setLoadedLogo] = useState<{ file: File; drawable: Drawable } | null>(
     null

@@ -7,13 +7,16 @@ import {
   EyeOff,
   AppWindowMac,
   Eraser,
+  Scaling,
 } from "lucide-react";
 import {
   convertImageToFormat,
   FORMAT_EXTENSION,
   type ImageFormat,
 } from "./imageConversion";
+import { removeImageBackground } from "./removeImageBackground";
 import {
+  cropAndResizeImage,
   resolveImageFormat,
   compositeWatermarkToBlob,
   type GridPosition,
@@ -28,6 +31,7 @@ import {
   type FrameBackground,
   type FrameStyle,
 } from "./imageFrame";
+import { compressImageFile } from "./imageCompress";
 import { loadDrawable, getDrawableSize, closeDrawable } from "./imageLoader";
 import type { Locale } from "@/hooks/useLocale";
 
@@ -35,6 +39,7 @@ const REENCODE_QUALITY = 92;
 
 export type CompressNodeConfig = { quality: number };
 export type ConvertNodeConfig = { format: ImageFormat; quality: number };
+export type ResizeNodeConfig = { maxDimension: number };
 export type StripMetadataNodeConfig = Record<string, never>;
 
 export type WatermarkNodeConfig =
@@ -64,6 +69,7 @@ export type BgRemoveNodeConfig = Record<string, never>;
 export type PipelineNodeConfigMap = {
   compress: CompressNodeConfig;
   convert: ConvertNodeConfig;
+  resize: ResizeNodeConfig;
   "strip-metadata": StripMetadataNodeConfig;
   watermark: WatermarkNodeConfig;
   "censor-blur": CensorBlurNodeConfig;
@@ -118,15 +124,7 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     descriptionEn: "Reduces image size while keeping the format.",
     icon: ImageDown,
     defaultConfig: { quality: 80 },
-    run: async (file, config) => {
-      const imageCompression = (await import("browser-image-compression")).default;
-      return imageCompression(file, {
-        useWebWorker: true,
-        initialQuality: config.quality / 100,
-        maxSizeMB: 50,
-        maxWidthOrHeight: 4096,
-      });
-    },
+    run: (file, config) => compressImageFile(file, { quality: config.quality }),
   },
   {
     id: "convert",
@@ -138,6 +136,30 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
     defaultConfig: { format: "webp", quality: 90 },
     run: (file, config, locale) =>
       convertImageToFormat(file, config.format, config.quality, undefined, locale),
+  },
+  {
+    id: "resize",
+    label: "Đổi kích thước",
+    labelEn: "Resize",
+    description: "Thu nhỏ để cạnh dài nhất không vượt mức chọn, giữ nguyên tỉ lệ.",
+    descriptionEn: "Shrinks the image so its longest side fits the limit, keeping ratio.",
+    icon: Scaling,
+    defaultConfig: { maxDimension: 1200 },
+    run: async (file, config, locale) => {
+      const drawable = await loadDrawable(file);
+      const { width, height } = getDrawableSize(drawable);
+      closeDrawable(drawable);
+      if (Math.max(width, height) <= config.maxDimension) return file;
+      return cropAndResizeImage(
+        file,
+        { x: 0, y: 0, width, height },
+        config.maxDimension,
+        resolveImageFormat(file.type),
+        REENCODE_QUALITY,
+        undefined,
+        locale
+      );
+    },
   },
   {
     id: "strip-metadata",
@@ -245,10 +267,7 @@ export const PIPELINE_NODES: AnyPipelineNodeDef[] = [
       "Automatically removes the background using AI — the first run needs to load the model (~10-30s).",
     icon: Eraser,
     defaultConfig: {},
-    run: async (file) => {
-      const { removeBackground } = await import("@imgly/background-removal");
-      return removeBackground(file, { output: { format: "image/png" } });
-    },
+    run: (file) => removeImageBackground(file),
   },
 ];
 

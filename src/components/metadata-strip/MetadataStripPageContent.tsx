@@ -2,12 +2,7 @@
 
 import { Upload, Cpu, Download, MapPinOff, FileCheck2, ShieldCheck } from "lucide-react";
 import MetadataStripTool from "@/components/metadata-strip/MetadataStripTool";
-import { tools } from "@/lib/tools";
-import ToolFaqSection from "@/components/tools/ToolFaqSection";
-import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
-import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
-import StepGuide from "@/components/ui/StepGuide";
-import { useLocale } from "@/hooks/useLocale";
+import ToolPageShell, { type ToolPageCopy } from "@/components/tools/ToolPageShell";
 
 const stepsVi = [
   {
@@ -63,7 +58,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị.",
     color: "emerald" as const,
@@ -86,7 +81,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "Everything is processed in your browser — your image never leaves your device.",
     color: "emerald" as const,
@@ -159,7 +154,7 @@ const faqsEn = [
   },
 ];
 
-const T = {
+const copy: ToolPageCopy = {
   heroLine1: { vi: "Xóa metadata ảnh —", en: "Remove Image Metadata —" },
   heroLine2: { vi: "bảo vệ quyền riêng tư", en: "Protect Your Privacy" },
   subtitle: {
@@ -170,50 +165,15 @@ const T = {
     vi: "Công cụ xóa metadata ảnh này dùng để làm gì?",
     en: "What is this metadata removal tool for?",
   },
-} as const;
-
-const otherTools = tools
-  .filter((tool) => tool.slug !== "remove-image-metadata" && tool.available)
-  .slice(0, 3);
+  steps: { vi: stepsVi, en: stepsEn },
+  features: { vi: featuresVi, en: featuresEn },
+  faqs: { vi: faqsVi, en: faqsEn },
+};
 
 export default function MetadataStripPageContent() {
-  const locale = useLocale();
-  const steps = locale === "en" ? stepsEn : stepsVi;
-  const features = locale === "en" ? featuresEn : featuresVi;
-  const faqs = locale === "en" ? faqsEn : faqsVi;
-
   return (
-    <>
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
-        {T.heroLine1[locale]}{" "}
-        <span className="text-gradient bg-linear-to-r from-primary to-sky-400">
-          {T.heroLine2[locale]}
-        </span>
-      </h1>
-      <p className="mt-3 text-slate-600 dark:text-slate-400">{T.subtitle[locale]}</p>
-
-      <div className="mt-8">
-        <MetadataStripTool />
-      </div>
-
-      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          {T.aboutHeading[locale]}
-        </h2>
-        <ToolFeatureGrid features={features} />
-      </section>
-
-      <StepGuide steps={steps} title={locale === "en" ? "How to use" : undefined} />
-      <ToolFaqSection
-        faqs={faqs}
-        title={locale === "en" ? "Frequently Asked Questions" : undefined}
-        description={
-          locale === "en"
-            ? "Common questions about features, safety, and how to use this tool"
-            : undefined
-        }
-      />
-      <RelatedToolsSection tools={otherTools} />
-    </>
+    <ToolPageShell slug="remove-image-metadata" copy={copy}>
+      <MetadataStripTool />
+    </ToolPageShell>
   );
 }

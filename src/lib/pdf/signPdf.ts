@@ -1,15 +1,51 @@
 import { splitPosition, type GridPosition } from "@/lib/imageCanvas";
 import type { Locale } from "@/hooks/useLocale";
+import { getVisualPage } from "./visualPage";
 
 export type SignPdfConfig = {
   position: GridPosition;
+  /** Vị trí kéo thả (góc trên-trái, tỉ lệ 0–1 của trang); có thì bỏ qua `position`. */
+  customPosition?: { x: number; y: number } | null;
   scalePercent: number;
   pageIndices: number[];
 };
 
-export const MARGIN_FRAC = 0.04;
+const MARGIN_FRAC = 0.04;
 
-export { splitPosition };
+type Size = { width: number; height: number };
+
+/** Khung chữ ký theo tỉ lệ trang, gốc trên-trái. Dùng chung cho xem trước và xuất file. */
+export function signatureBox(
+  page: Size,
+  image: Size,
+  config: Pick<SignPdfConfig, "position" | "customPosition" | "scalePercent">
+) {
+  const width = config.scalePercent / 100;
+  const height = (width * page.width * image.height) / image.width / page.height;
+  if (config.customPosition) {
+    const clamp = (value: number, size: number) => Math.max(0, Math.min(value, 1 - size));
+    return {
+      x: clamp(config.customPosition.x, width),
+      y: clamp(config.customPosition.y, height),
+      width,
+      height,
+    };
+  }
+  const [row, col] = splitPosition(config.position);
+  const x =
+    col === "left"
+      ? MARGIN_FRAC
+      : col === "right"
+        ? 1 - MARGIN_FRAC - width
+        : (1 - width) / 2;
+  const y =
+    row === "top"
+      ? MARGIN_FRAC
+      : row === "bottom"
+        ? 1 - MARGIN_FRAC - height
+        : (1 - height) / 2;
+  return { x, y, width, height };
+}
 
 export async function signPdfPages(
   fileBytes: ArrayBuffer,
@@ -23,7 +59,7 @@ export async function signPdfPages(
     );
   }
 
-  const { PDFDocument } = await import("pdf-lib");
+  const { PDFDocument, degrees } = await import("pdf-lib");
   const doc = await PDFDocument.load(fileBytes);
   const pages = doc.getPages();
 
@@ -39,7 +75,6 @@ export async function signPdfPages(
     signature.mimeType === "image/png"
       ? await doc.embedPng(signature.bytes)
       : await doc.embedJpg(signature.bytes);
-  const [row, col] = splitPosition(config.position);
 
   for (const pageIndex of config.pageIndices) {
     const page = pages[pageIndex];
@@ -51,26 +86,15 @@ export async function signPdfPages(
       );
     }
 
-    const { width, height } = page.getSize();
-    const drawWidth = (config.scalePercent / 100) * width;
-    const scale = drawWidth / embedded.width;
-    const drawHeight = embedded.height * scale;
-    const marginX = width * MARGIN_FRAC;
-    const marginY = height * MARGIN_FRAC;
-    const x =
-      col === "left"
-        ? marginX
-        : col === "right"
-          ? width - marginX - drawWidth
-          : (width - drawWidth) / 2;
-    const y =
-      row === "bottom"
-        ? marginY
-        : row === "top"
-          ? height - marginY - drawHeight
-          : (height - drawHeight) / 2;
+    const { width, height, rotation, toPdf } = getVisualPage(page);
+    const box = signatureBox({ width, height }, embedded, config);
 
-    page.drawImage(embedded, { x, y, width: drawWidth, height: drawHeight });
+    page.drawImage(embedded, {
+      ...toPdf(box.x * width, (1 - box.y - box.height) * height),
+      width: box.width * width,
+      height: box.height * height,
+      rotate: degrees(rotation),
+    });
   }
 
   const bytes = await doc.save();

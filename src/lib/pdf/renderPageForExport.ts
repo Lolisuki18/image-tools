@@ -15,12 +15,13 @@ export async function renderPageForExport(
   pageNumber: number,
   format: PdfExportFormat,
   quality: number = PDF_EXPORT_JPEG_QUALITY,
-  maxDimension: number = EXPORT_MAX_DIMENSION
+  maxDimension: number = EXPORT_MAX_DIMENSION,
+  paint?: (ctx: OffscreenCanvasRenderingContext2D) => void
 ): Promise<Blob> {
   const page = await doc.getPage(pageNumber);
-  const unscaledViewport = page.getViewport({ scale: 1, rotation: 0 });
+  const unscaledViewport = page.getViewport({ scale: 1 });
   const scale = maxDimension / Math.max(unscaledViewport.width, unscaledViewport.height);
-  const viewport = page.getViewport({ scale, rotation: 0 });
+  const viewport = page.getViewport({ scale });
 
   const canvas = new OffscreenCanvas(viewport.width, viewport.height);
 
@@ -30,6 +31,11 @@ export async function renderPageForExport(
     intent: "print",
   });
   await renderTask.promise;
+  if (paint) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D context unavailable");
+    paint(ctx);
+  }
 
   return canvas.convertToBlob({
     type: MIME_TYPE[format],

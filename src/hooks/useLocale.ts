@@ -1,30 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { localeFromPath, type Locale } from "@/lib/localePath";
 
-export type Locale = "vi" | "en";
+export type { Locale };
 
-type Listener = () => void;
-const listeners = new Set<Listener>();
-
-function subscribe(listener: Listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function getSnapshot(): Locale {
-  return localStorage.getItem("locale") === "en" ? "en" : "vi";
-}
-
-function getServerSnapshot(): Locale {
-  return "vi";
-}
-
-export function setLocale(locale: Locale) {
-  localStorage.setItem("locale", locale);
-  listeners.forEach((listener) => listener());
-}
-
+/** Ngôn ngữ do URL quyết định: /en/... là tiếng Anh, còn lại là tiếng Việt. */
 export function useLocale(): Locale {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return localeFromPath(usePathname());
 }

@@ -82,7 +82,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
               }`}
             >
               <div className="text-xs font-bold">{item.label}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
                 {item.desc}
               </div>
             </button>
@@ -108,7 +108,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
               }`}
             >
               <div className="text-xs font-bold">{item.label}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
                 {item.desc}
               </div>
             </button>
@@ -152,7 +152,7 @@ export default function StylePicker({ options, onChange }: StylePickerProps) {
                 } disabled:opacity-60 disabled:cursor-not-allowed`}
               >
                 <div className="text-xs">{lvl.label}</div>
-                <div className="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">
+                <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
                   {lvl.percent}
                 </div>
               </button>

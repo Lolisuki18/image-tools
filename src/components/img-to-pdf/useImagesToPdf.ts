@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { createId } from "@/lib/async";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { readCarried, useCarry } from "@/lib/carriedState";
+import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { formatBytes } from "@/lib/format";
 import { imagesToPdfBlob } from "@/lib/pdf/imagesToPdf";
 import { saveBlob } from "@/lib/saveBlob";
 import { useLocale } from "@/hooks/useLocale";
 import type { ImagePageItem, ImageToPdfRotation } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 const MAX_IMAGE_COUNT = 100;
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30MB / ảnh
@@ -25,14 +24,42 @@ export function useImagesToPdf() {
     total: number;
   } | null>(null);
 
+  // Thứ tự, góc xoay và ảnh đã bỏ, để dựng lại sau khi đổi ngôn ngữ hoặc mở bản nháp.
+  const fileCountRef = useRef(0);
+  const carriedItems = useRef(
+    readCarried<Pick<ImagePageItem, "fileIndex" | "rotation">[] | null>(
+      "img-to-pdf.items",
+      null
+    )
+  );
+  const itemChoices = useMemo(
+    () => items.map(({ fileIndex, rotation }) => ({ fileIndex, rotation })),
+    [items]
+  );
+  useCarry("img-to-pdf.items", items.length > 0 ? itemChoices : undefined);
+  const [arranged, setArranged] = useState(false);
+  useUnsavedWarning(arranged && items.length > 0);
+
   const addFiles = useCallback(
     (files: File[]) => {
       setRejectionError(null);
+      const restore = carriedItems.current;
+      carriedItems.current = null;
+      const firstIndex = fileCountRef.current;
+      fileCountRef.current += files.length;
+      if (restore) setArranged(true);
+      const entries = (
+        restore ??
+        files.map((_, i) => ({ fileIndex: firstIndex + i, rotation: 0 as const }))
+      ).flatMap(({ fileIndex, rotation }) => {
+        const file = files[fileIndex - firstIndex];
+        return file ? [{ file, fileIndex, rotation }] : [];
+      });
       setItems((prev) => {
         const accepted: ImagePageItem[] = [];
         let rejectMessage: string | null = null;
 
-        for (const file of files) {
+        for (const { file, fileIndex, rotation } of entries) {
           if (prev.length + accepted.length >= MAX_IMAGE_COUNT) {
             rejectMessage =
               locale === "en"
@@ -50,8 +77,9 @@ export function useImagesToPdf() {
           accepted.push({
             id: createId(),
             file,
+            fileIndex,
             previewUrl: URL.createObjectURL(file),
-            rotation: 0,
+            rotation,
           });
         }
 
@@ -63,6 +91,7 @@ export function useImagesToPdf() {
   );
 
   const removeItem = useCallback((id: string) => {
+    setArranged(true);
     setItems((prev) => {
       const target = prev.find((item) => item.id === id);
       if (target) URL.revokeObjectURL(target.previewUrl);
@@ -71,6 +100,7 @@ export function useImagesToPdf() {
   }, []);
 
   const rotateItem = useCallback((id: string) => {
+    setArranged(true);
     setItems((prev) =>
       prev.map((item) =>
         item.id === id
@@ -81,6 +111,7 @@ export function useImagesToPdf() {
   }, []);
 
   const moveItem = useCallback((id: string, direction: "left" | "right") => {
+    setArranged(true);
     setItems((prev) => {
       const idx = prev.findIndex((item) => item.id === id);
       if (idx === -1) return prev;
@@ -93,6 +124,7 @@ export function useImagesToPdf() {
   }, []);
 
   const clearAll = useCallback(() => {
+    setArranged(false);
     setItems((prev) => {
       prev.forEach((item) => URL.revokeObjectURL(item.previewUrl));
       return [];
@@ -128,6 +160,7 @@ export function useImagesToPdf() {
       );
 
       await saveBlob(blob, "images-to-pdf.pdf");
+      setArranged(false);
       setExportState("idle");
     } catch (error) {
       setExportState("error");

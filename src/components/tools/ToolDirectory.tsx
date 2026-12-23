@@ -147,7 +147,10 @@ export default function ToolDirectory({
   };
 
   return (
-    <section id="tools-explorer" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section
+      id="tools-explorer"
+      className="mx-auto max-w-6xl px-4 py-12 [contain-intrinsic-size:auto_3000px] [content-visibility:auto] sm:px-6"
+    >
       {/*Control Bar: Search & Category Filter  */}
       <div className="mb-8 space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -192,7 +195,7 @@ export default function ToolDirectory({
                 <kbd
                   aria-hidden
                   title={T.slashHint[locale]}
-                  className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-500"
+                  className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-500"
                 >
                   /
                 </kbd>
@@ -229,8 +232,8 @@ export default function ToolDirectory({
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                     isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                      ? "bg-black/20 text-white"
+                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
                   }`}
                 >
                   {count}

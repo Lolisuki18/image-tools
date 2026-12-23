@@ -9,12 +9,7 @@ import {
   Download,
 } from "lucide-react";
 import { QRCodeTool } from "@/components/qr-code/QRCodeToolClient";
-import { tools } from "@/lib/tools";
-import ToolFaqSection from "@/components/tools/ToolFaqSection";
-import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
-import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
-import StepGuide from "@/components/ui/StepGuide";
-import { useLocale } from "@/hooks/useLocale";
+import ToolPageShell, { type ToolPageCopy } from "@/components/tools/ToolPageShell";
 
 const featuresVi = [
   {
@@ -33,7 +28,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Mọi dữ liệu (mật khẩu Wi-Fi, số tài khoản, danh thiếp) được xử lý trực tiếp trên trình duyệt bằng Canvas và SVG. Không có dữ liệu nào bị tải lên máy chủ.",
   },
@@ -56,7 +51,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "All data (Wi-Fi passwords, account numbers, business cards) is processed directly in your browser using Canvas and SVG. No data is ever uploaded to a server.",
   },
@@ -114,7 +109,7 @@ const faqsVi = [
   {
     question: "Mã QR chuyển khoản VietQR tạo ở đây có an toàn không?",
     answer:
-      "Tuyệt đối an toàn. Toàn bộ chuỗi mã VietQR được tính toán theo chuẩn EMVCo và kiểm tra mã CRC16-CCITT ngay trên trình duyệt của bạn (100% Client-side). Công cụ không sử dụng máy chủ trung gian và không lưu trữ bất kỳ số tài khoản hay thông tin chuyển khoản nào của bạn.",
+      "Thông tin của bạn không rời khỏi máy. Toàn bộ chuỗi mã VietQR được tính toán theo chuẩn EMVCo và kiểm tra mã CRC16-CCITT ngay trên trình duyệt của bạn (100% Client-side). Công cụ không sử dụng máy chủ trung gian và không lưu trữ bất kỳ số tài khoản hay thông tin chuyển khoản nào của bạn.",
   },
   {
     question: "Quét mã Wi-Fi có tự động kết nối được không?",
@@ -142,7 +137,7 @@ const faqsEn = [
   {
     question: "Is the VietQR transfer code generated here safe?",
     answer:
-      "Completely safe. The entire VietQR payload is computed following the EMVCo standard and CRC16-CCITT checksum right in your browser (100% client-side). No intermediary server is used, and no account number or transfer information is ever stored.",
+      "Your details never leave your device. The entire VietQR payload is computed following the EMVCo standard and CRC16-CCITT checksum right in your browser (100% client-side). No intermediary server is used, and no account number or transfer information is ever stored.",
   },
   {
     question: "Does scanning the Wi-Fi code connect automatically?",
@@ -166,7 +161,7 @@ const faqsEn = [
   },
 ];
 
-const T = {
+const copy: ToolPageCopy = {
   heroLine1: {
     vi: "Tạo mã QR Code online miễn phí —",
     en: "Free Online QR Code Generator —",
@@ -180,52 +175,15 @@ const T = {
     vi: "Công cụ Tạo mã QR Code này có gì đặc biệt?",
     en: "What makes this QR Code Generator special?",
   },
-} as const;
-
-const otherTools = tools
-  .filter((tool) => tool.slug !== "qr-code-generator" && tool.available)
-  .slice(0, 3);
+  steps: { vi: stepsVi, en: stepsEn },
+  features: { vi: featuresVi, en: featuresEn },
+  faqs: { vi: faqsVi, en: faqsEn },
+};
 
 export default function QRCodePageContent() {
-  const locale = useLocale();
-  const features = locale === "en" ? featuresEn : featuresVi;
-  const steps = locale === "en" ? stepsEn : stepsVi;
-  const faqs = locale === "en" ? faqsEn : faqsVi;
-
   return (
-    <>
-      <div className="max-w-3xl">
-        <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
-          {T.heroLine1[locale]}{" "}
-          <span className="text-gradient bg-linear-to-r from-primary to-emerald-500">
-            {T.heroLine2[locale]}
-          </span>
-        </h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-400">{T.subtitle[locale]}</p>
-      </div>
-
-      <div className="mt-8">
-        <QRCodeTool />
-      </div>
-
-      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          {T.aboutHeading[locale]}
-        </h2>
-        <ToolFeatureGrid features={features} />
-      </section>
-
-      <StepGuide steps={steps} title={locale === "en" ? "How to use" : undefined} />
-      <ToolFaqSection
-        faqs={faqs}
-        title={locale === "en" ? "Frequently Asked Questions" : undefined}
-        description={
-          locale === "en"
-            ? "Common questions about features, safety, and how to use this tool"
-            : undefined
-        }
-      />
-      <RelatedToolsSection tools={otherTools} />
-    </>
+    <ToolPageShell slug="qr-code-generator" copy={copy}>
+      <QRCodeTool />
+    </ToolPageShell>
   );
 }

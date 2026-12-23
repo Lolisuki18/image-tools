@@ -1,3 +1,5 @@
+import { drawBlurred } from "./canvasBlur";
+import { cutoutFromOriginal } from "./imageCutout";
 import { encodeCanvas, resolveImageFormat } from "./imageCanvas";
 import { loadDrawable, getDrawableSize, closeDrawable } from "./imageLoader";
 import type { Locale } from "@/hooks/useLocale";
@@ -35,15 +37,12 @@ export async function compositeBackgroundBlur(
     1,
     Math.round((blurAmount / 100) * Math.min(width, height) * 0.05)
   );
-  ctx.filter = `blur(${blurPx}px)`;
-  ctx.drawImage(drawable, 0, 0, width, height);
-  ctx.filter = "none";
-
-  const cutout = await createImageBitmap(foregroundCutoutBlob);
-  ctx.filter = `blur(${EDGE_FEATHER_PX}px)`;
-  ctx.drawImage(cutout, 0, 0, width, height);
-  ctx.filter = "none";
-  cutout.close();
+  drawBlurred(ctx, blurPx, (target) => target.drawImage(drawable, 0, 0, width, height));
+  ctx.drawImage(
+    await cutoutFromOriginal(originalFile, foregroundCutoutBlob, EDGE_FEATHER_PX),
+    0,
+    0
+  );
 
   if (protectRects.length > 0) {
     const sharpMask = document.createElement("canvas");
@@ -59,9 +58,9 @@ export async function compositeBackgroundBlur(
     featheredMask.width = width;
     featheredMask.height = height;
     const featheredMaskCtx = featheredMask.getContext("2d")!;
-    featheredMaskCtx.filter = `blur(${PROTECT_FEATHER_PX}px)`;
-    featheredMaskCtx.drawImage(sharpMask, 0, 0);
-    featheredMaskCtx.filter = "none";
+    drawBlurred(featheredMaskCtx, PROTECT_FEATHER_PX, (target) =>
+      target.drawImage(sharpMask, 0, 0)
+    );
 
     const sharpLayer = document.createElement("canvas");
     sharpLayer.width = width;

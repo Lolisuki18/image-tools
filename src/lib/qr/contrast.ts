@@ -3,6 +3,8 @@
  */
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const cleanHex = hex.replace("#", "").trim();
+  // Sai ký tự (vd "zzz") phải trả null để caller dùng màu mặc định, thay vì NaN.
+  if (!/^[0-9a-f]+$/i.test(cleanHex)) return null;
   if (cleanHex.length === 3) {
     const r = parseInt(cleanHex[0] + cleanHex[0], 16);
     const g = parseInt(cleanHex[1] + cleanHex[1], 16);

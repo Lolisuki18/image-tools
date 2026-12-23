@@ -1,12 +1,9 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useRef, useState } from "react";
 import { useLocale } from "@/hooks/useLocale";
 import type { RectPx } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 type DraftRect = { x: number; y: number; width: number; height: number };
 
@@ -16,6 +13,8 @@ type RectSelectOverlayProps = {
   containerWidth: number;
   containerHeight: number;
   disabled?: boolean;
+  /** Class thêm cho khung đã chọn (vd tô đen khi che PDF). */
+  rectClassName?: string;
 };
 
 const MIN_RECT_SIZE = 6;
@@ -30,6 +29,7 @@ export default function RectSelectOverlay({
   containerWidth,
   containerHeight,
   disabled,
+  rectClassName = "",
 }: RectSelectOverlayProps) {
   const locale = useLocale();
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -116,7 +116,7 @@ export default function RectSelectOverlay({
         <div
           key={r.id}
           style={toPercentStyle(r)}
-          className="absolute border-2 border-dashed border-red-500"
+          className={`absolute border-2 border-dashed border-red-500 ${rectClassName}`}
         >
           <button
             type="button"

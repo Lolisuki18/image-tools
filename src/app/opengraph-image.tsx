@@ -35,7 +35,9 @@ export default function OpengraphImage() {
           height={132}
           style={{ borderRadius: 32, marginRight: 36 }}
         />
-        <div style={{ display: "flex", fontSize: 128, fontWeight: 800, letterSpacing: -3 }}>
+        <div
+          style={{ display: "flex", fontSize: 128, fontWeight: 800, letterSpacing: -3 }}
+        >
           Picsmith
         </div>
       </div>

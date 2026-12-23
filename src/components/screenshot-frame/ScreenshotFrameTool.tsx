@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import UploadZone from "@/components/upload/UploadZone";
@@ -45,11 +46,23 @@ export default function ScreenshotFrameTool() {
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [baseImg, setBaseImg] = useState<HTMLImageElement | null>(null);
   const [autoBackground, setAutoBackground] = useState<FrameBackground | null>(null);
-  const [presetId, setPresetId] = useState<string>(AUTO_PRESET_ID);
-  const [frameStyle, setFrameStyle] = useState<FrameStyle>("macos");
-  const [paddingPercent, setPaddingPercent] = useState(DEFAULT_PADDING_PERCENT);
-  const [shadowPercent, setShadowPercent] = useState(DEFAULT_SHADOW_PERCENT);
-  const [browserUrl, setBrowserUrl] = useState("");
+  const [presetId, setPresetId] = useCarriedState<string>(
+    "frame.presetId",
+    AUTO_PRESET_ID
+  );
+  const [frameStyle, setFrameStyle] = useCarriedState<FrameStyle>(
+    "frame.frameStyle",
+    "macos"
+  );
+  const [paddingPercent, setPaddingPercent] = useCarriedState(
+    "frame.paddingPercent",
+    DEFAULT_PADDING_PERCENT
+  );
+  const [shadowPercent, setShadowPercent] = useCarriedState(
+    "frame.shadowPercent",
+    DEFAULT_SHADOW_PERCENT
+  );
+  const [browserUrl, setBrowserUrl] = useCarriedState("frame.browserUrl", "");
   const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resultBlob, setResultBlob] = useState<Blob | null>(null);
@@ -156,19 +169,15 @@ export default function ScreenshotFrameTool() {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-  }, []);
+  }, [setBrowserUrl, setFrameStyle, setPaddingPercent, setPresetId, setShadowPercent]);
 
-  const handleRawFilesSelected = useCallback(
-    (files: File[]) => {
-      // Tool này chỉ xử lý 1 ảnh/lần.
-      const [selected] = files;
-      if (!selected) return;
-      reset();
-      setFile(selected);
-      setImgSrc(URL.createObjectURL(selected));
-    },
-    [reset]
-  );
+  const handleRawFilesSelected = useCallback((files: File[]) => {
+    // Tool này chỉ xử lý 1 ảnh/lần.
+    const [selected] = files;
+    if (!selected) return;
+    setFile(selected);
+    setImgSrc(URL.createObjectURL(selected));
+  }, []);
 
   const { suggestion, handleFilesSelected, accept, dismiss } =
     useSmartSuggestion(handleRawFilesSelected);
@@ -238,7 +247,7 @@ export default function ScreenshotFrameTool() {
           <p className="text-sm font-semibold text-slate-700">
             {locale === "en" ? "Background color" : "Màu nền"}{" "}
             {presetId === AUTO_PRESET_ID && (
-              <span className="font-normal text-slate-400">
+              <span className="font-normal text-slate-500">
                 {locale === "en"
                   ? "(auto-matched to the image)"
                   : "(tự động theo màu ảnh)"}

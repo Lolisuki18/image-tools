@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Ghim theo peer dependency của @imgly/background-removal (đúng 1.21.x) —
+      # nâng riêng khi thư viện đó nâng theo.
+      - dependency-name: onnxruntime-web
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

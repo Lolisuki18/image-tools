@@ -1,17 +1,15 @@
 "use client";
 
+import { createId } from "@/lib/async";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { formatBytes } from "@/lib/format";
 import { loadPdfDocument, renderPageThumbnail } from "@/lib/pdf/thumbnail";
 import { extractPdfPages, splitPdfIntoSinglePages } from "@/lib/pdf/split";
 import { saveBlob } from "@/lib/saveBlob";
+import { readCarried, useCarry } from "@/lib/carriedState";
 import { useLocale } from "@/hooks/useLocale";
 import type { SplitPdfPageItem } from "./types";
-
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 const MAX_PAGES = 200;
@@ -31,6 +29,13 @@ export function useSplitPdf() {
     pagesRef.current = pages;
   }, [pages]);
   const removedIdsRef = useRef<Set<string>>(new Set());
+
+  const carriedSelection = useRef(readCarried<number[] | null>("split.selected", null));
+  const selection = useMemo(
+    () => pages.filter((p) => p.selected).map((p) => p.pageIndex),
+    [pages]
+  );
+  useCarry("split.selected", pages.length > 0 ? selection : undefined);
 
   const loadFile = useCallback(
     async (files: File[]) => {
@@ -98,13 +103,15 @@ export function useSplitPdf() {
 
       setFileBytes(bytes);
       removedIdsRef.current = new Set();
+      const restore = carriedSelection.current;
+      carriedSelection.current = null;
       const newPages: SplitPdfPageItem[] = Array.from(
         { length: loaded.doc.numPages },
         (_, i) => ({
           id: createId(),
           pageIndex: i,
           status: "loading",
-          selected: true,
+          selected: restore?.includes(i) ?? true,
         })
       );
       setPages(newPages);

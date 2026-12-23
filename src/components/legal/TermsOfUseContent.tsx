@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  Scale,
-  ShieldCheck,
-  AlertTriangle,
-  Copyright,
-  RefreshCw,
-  Mail,
-} from "lucide-react";
+import { Scale, ShieldCheck, AlertTriangle, Copyright, RefreshCw } from "lucide-react";
 import { useLocale } from "@/hooks/useLocale";
+import TelegramLink from "@/components/ui/TelegramLink";
 
-const LAST_UPDATED = "27/09/2026";
+const LAST_UPDATED = "23/12/2026";
 
 const T = {
   heroTitle: { vi: "Điều khoản", en: "Terms" },
@@ -41,8 +35,8 @@ const T = {
     en: "You retain 100% of the intellectual property rights to all images, documents, and outputs produced by this site. We claim no ownership or usage rights over content you process through our tools.",
   },
   s2Para2: {
-    vi: 'Mã nguồn giao diện và thương hiệu "Picsmith" thuộc quyền sở hữu của ban quản trị dự án, được bảo vệ theo quy định pháp luật hiện hành.',
-    en: 'The interface source code and the "Picsmith" brand belong to the project\'s administrators and are protected under applicable law.',
+    vi: 'Phần mềm Picsmith dùng giấy phép nguồn mở AGPL-3.0; các thư viện và mô hình AI đi kèm giữ giấy phép riêng của chúng (xem “Giấy phép nguồn mở” ở chân trang). Tên và logo "Picsmith" thuộc về dự án và không nằm trong giấy phép này.',
+    en: 'The Picsmith software is licensed under the open-source AGPL-3.0 licence; bundled libraries and AI models keep their own licences (see “Open-source licences” in the footer). The "Picsmith" name and logo belong to the project and are not covered by that licence.',
   },
   s3Title: {
     vi: "3. Quy định sử dụng và hành vi bị cấm",
@@ -81,8 +75,8 @@ const T = {
     en: "5. Changes to these terms & Contact",
   },
   s5Para: {
-    vi: "Chúng tôi có thể cập nhật các điều khoản này theo định kỳ nhằm phản ánh những thay đổi trong công nghệ và quy định pháp lý. Mọi thắc mắc về điều khoản dịch vụ, xin vui lòng gửi thư về:",
-    en: "We may update these terms periodically to reflect changes in technology and legal requirements. For any questions about these terms, please email:",
+    vi: "Chúng tôi có thể cập nhật các điều khoản này theo định kỳ nhằm phản ánh những thay đổi trong công nghệ và quy định pháp lý. Mọi thắc mắc về điều khoản dịch vụ, xin vui lòng nhắn qua Telegram:",
+    en: "We may update these terms periodically to reflect changes in technology and legal requirements. For any questions about these terms, please message us on Telegram:",
   },
 } as const;
 
@@ -197,13 +191,7 @@ export default function TermsOfUseContent() {
           </p>
 
           <div className="mt-4">
-            <a
-              href="mailto:leninh2004@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50/70 px-4 py-2.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-white dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-primary dark:hover:text-white"
-            >
-              <Mail size={14} />
-              <span>leninh2004@gmail.com</span>
-            </a>
+            <TelegramLink />
           </div>
         </section>
       </div>

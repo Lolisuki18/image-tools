@@ -1,5 +1,6 @@
 "use client";
 
+import { useCarriedState } from "@/lib/carriedState";
 import { useCallback, useState } from "react";
 import { formatBytes } from "@/lib/format";
 import { loadPdfDocument, renderPageThumbnail } from "@/lib/pdf/thumbnail";
@@ -20,7 +21,7 @@ export function useCropPdf() {
   const [pageCount, setPageCount] = useState(0);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewSize, setPreviewSize] = useState<PreviewSize | null>(null);
-  const [rect, setRect] = useState<RectPx | null>(null);
+  const [rect, setRect] = useCarriedState<RectPx | null>("crop-pdf.rect", null);
   const [status, setStatus] = useState<
     "idle" | "loading" | "ready" | "cropping" | "error"
   >("idle");
@@ -32,7 +33,6 @@ export function useCropPdf() {
       if (!file) return;
 
       setErrorMessage(null);
-      setRect(null);
       setPreviewUrl(null);
       setPreviewSize(null);
       setFileBytes(null);
@@ -101,7 +101,7 @@ export function useCropPdf() {
     setRect(null);
     setStatus("idle");
     setErrorMessage(null);
-  }, []);
+  }, [setRect]);
 
   const cropAndDownload = useCallback(async () => {
     if (!fileBytes || !rect || !previewSize || status === "cropping") return;

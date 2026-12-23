@@ -9,18 +9,13 @@ import {
   MousePointerClick,
 } from "lucide-react";
 import PipelineBuilderTool from "@/components/pipeline-builder/PipelineBuilderTool";
-import { tools } from "@/lib/tools";
-import ToolFaqSection from "@/components/tools/ToolFaqSection";
-import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
-import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
-import StepGuide from "@/components/ui/StepGuide";
-import { useLocale } from "@/hooks/useLocale";
+import ToolPageShell, { type ToolPageCopy } from "@/components/tools/ToolPageShell";
 
 const stepsVi = [
   {
     icon: Upload,
-    title: "Tải 1 ảnh lên",
-    description: "Chọn ảnh nguồn duy nhất — quy trình chạy trên 1 ảnh tại 1 thời điểm.",
+    title: "Tải ảnh lên",
+    description: "Chọn một hoặc nhiều ảnh — cùng một quy trình áp dụng cho tất cả.",
   },
   {
     icon: MousePointerClick,
@@ -38,9 +33,8 @@ const stepsVi = [
 const stepsEn = [
   {
     icon: Upload,
-    title: "Upload 1 image",
-    description:
-      "Choose a single source image — the pipeline runs on one image at a time.",
+    title: "Upload images",
+    description: "Pick one or more images — the same pipeline runs on all of them.",
   },
   {
     icon: MousePointerClick,
@@ -72,7 +66,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị.",
     color: "emerald" as const,
@@ -95,7 +89,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "Everything is processed in your browser — your image never leaves your device.",
     color: "emerald" as const,
@@ -111,7 +105,7 @@ const faqsVi = [
   {
     question: "Có thể xử lý nhiều ảnh cùng lúc qua quy trình không?",
     answer:
-      "Phiên bản hiện tại chỉ hỗ trợ 1 ảnh nguồn cho mỗi lần chạy quy trình — đây là giới hạn có chủ đích của bản MVP để giữ giao diện đơn giản.",
+      "Có. Chọn nhiều ảnh cùng lúc, quy trình chạy lần lượt từng ảnh và gói kết quả vào một file .zip. Quy trình bạn dựng cũng được nhớ trên máy này cho lần sau.",
   },
   {
     question:
@@ -140,7 +134,7 @@ const faqsEn = [
   {
     question: "Can it process multiple images at once?",
     answer:
-      "The current version only supports one source image per pipeline run — this is an intentional MVP limitation to keep the interface simple.",
+      "Yes. Pick several images at once; the pipeline runs on each one and packs the results into a .zip file. Your pipeline is also remembered on this device for next time.",
   },
   {
     question:
@@ -160,7 +154,7 @@ const faqsEn = [
   },
 ];
 
-const T = {
+const copy: ToolPageCopy = {
   heroLine1: { vi: "Quy trình ảnh —", en: "Image Pipeline Builder —" },
   heroLine2: { vi: "ghép nhiều bước, chạy 1 lần", en: "Chain Steps, Run Once" },
   subtitle: {
@@ -171,50 +165,15 @@ const T = {
     vi: "Quy trình ảnh dùng để làm gì?",
     en: "What is the Image Pipeline Builder for?",
   },
-} as const;
-
-const otherTools = tools
-  .filter((tool) => tool.slug !== "image-pipeline-builder" && tool.available)
-  .slice(0, 3);
+  steps: { vi: stepsVi, en: stepsEn },
+  features: { vi: featuresVi, en: featuresEn },
+  faqs: { vi: faqsVi, en: faqsEn },
+};
 
 export default function PipelinePageContent() {
-  const locale = useLocale();
-  const steps = locale === "en" ? stepsEn : stepsVi;
-  const features = locale === "en" ? featuresEn : featuresVi;
-  const faqs = locale === "en" ? faqsEn : faqsVi;
-
   return (
-    <>
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
-        {T.heroLine1[locale]}{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
-          {T.heroLine2[locale]}
-        </span>
-      </h1>
-      <p className="mt-3 text-slate-600 dark:text-slate-400">{T.subtitle[locale]}</p>
-
-      <div className="mt-8">
-        <PipelineBuilderTool />
-      </div>
-
-      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          {T.aboutHeading[locale]}
-        </h2>
-        <ToolFeatureGrid features={features} />
-      </section>
-
-      <StepGuide steps={steps} title={locale === "en" ? "How to use" : undefined} />
-      <ToolFaqSection
-        faqs={faqs}
-        title={locale === "en" ? "Frequently Asked Questions" : undefined}
-        description={
-          locale === "en"
-            ? "Common questions about features, safety, and how to use this tool"
-            : undefined
-        }
-      />
-      <RelatedToolsSection tools={otherTools} />
-    </>
+    <ToolPageShell slug="image-pipeline-builder" copy={copy}>
+      <PipelineBuilderTool />
+    </ToolPageShell>
   );
 }

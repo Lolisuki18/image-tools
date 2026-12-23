@@ -9,12 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import ConvertTool from "@/components/convert/ConvertTool";
-import { tools } from "@/lib/tools";
-import ToolFaqSection from "@/components/tools/ToolFaqSection";
-import ToolFeatureGrid from "@/components/tools/ToolFeatureGrid";
-import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
-import StepGuide from "@/components/ui/StepGuide";
-import { useLocale } from "@/hooks/useLocale";
+import ToolPageShell, { type ToolPageCopy } from "@/components/tools/ToolPageShell";
 
 const stepsVi = [
   {
@@ -58,7 +53,7 @@ const featuresVi = [
     icon: FileImage,
     title: "Nhận nhiều, xuất 3 định dạng",
     description:
-      "Nhận đầu vào JPG, PNG, WebP, AVIF, GIF, BMP — xuất ra đúng 1 trong 3 định dạng phổ biến JPG/PNG/WebP.",
+      "Nhận đầu vào JPG, PNG, WebP, AVIF, HEIC (ảnh iPhone), GIF, BMP — xuất ra đúng 1 trong 3 định dạng phổ biến JPG/PNG/WebP.",
   },
   {
     icon: Layers3,
@@ -69,7 +64,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Toàn bộ xử lý diễn ra trên trình duyệt của bạn — ảnh không rời khỏi thiết bị, không giới hạn lượt dùng.",
     color: "emerald" as const,
@@ -81,7 +76,7 @@ const featuresEn = [
     icon: FileImage,
     title: "Accepts many, exports 3 formats",
     description:
-      "Accepts JPG, PNG, WebP, AVIF, GIF, BMP as input — exports to one of the 3 most common formats: JPG/PNG/WebP.",
+      "Accepts JPG, PNG, WebP, AVIF, HEIC (ảnh iPhone), GIF, BMP as input — exports to one of the 3 most common formats: JPG/PNG/WebP.",
   },
   {
     icon: Layers3,
@@ -92,7 +87,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "Everything is processed in your browser — your images never leave your device, with unlimited use.",
     color: "emerald" as const,
@@ -119,7 +114,7 @@ const faqsVi = [
     question:
       "Vì sao chỉ chuyển đổi được sang JPG, PNG, WebP mà không có định dạng khác?",
     answer:
-      "Đây là 3 định dạng duy nhất mà trình duyệt có thể tạo ra trực tiếp mà không cần phần mềm hỗ trợ thêm. Ở chiều ngược lại, bạn vẫn có thể tải lên ảnh AVIF, GIF hoặc BMP làm ảnh gốc — công cụ sẽ chuyển chúng thành JPG, PNG hoặc WebP. Lưu ý: nếu ảnh gốc là GIF động, kết quả chuyển đổi chỉ lấy khung hình đầu tiên.",
+      "Đây là 3 định dạng duy nhất mà trình duyệt có thể tạo ra trực tiếp mà không cần phần mềm hỗ trợ thêm. Ở chiều ngược lại, bạn vẫn có thể tải lên ảnh AVIF, HEIC (ảnh iPhone), GIF hoặc BMP làm ảnh gốc — công cụ sẽ chuyển chúng thành JPG, PNG hoặc WebP. Lưu ý: nếu ảnh gốc là GIF động, kết quả chuyển đổi chỉ lấy khung hình đầu tiên.",
   },
 ];
 
@@ -142,11 +137,11 @@ const faqsEn = [
   {
     question: "Why can I only convert to JPG, PNG, or WebP and not other formats?",
     answer:
-      "These are the only 3 formats a browser can generate directly without extra software. You can still upload AVIF, GIF, or BMP as your source image — the tool will convert them into JPG, PNG, or WebP. Note: if the source is an animated GIF, only the first frame is used in the result.",
+      "These are the only 3 formats a browser can generate directly without extra software. You can still upload AVIF, HEIC (iPhone photos), GIF, or BMP as your source image — the tool will convert them into JPG, PNG, or WebP. Note: if the source is an animated GIF, only the first frame is used in the result.",
   },
 ];
 
-const T = {
+const copy: ToolPageCopy = {
   heroLine1: {
     vi: "Đổi định dạng ảnh online miễn phí —",
     en: "Free Online Image Format Converter —",
@@ -160,50 +155,15 @@ const T = {
     vi: "Công cụ đổi định dạng ảnh này dùng để làm gì?",
     en: "What is this image format converter for?",
   },
-} as const;
-
-const otherTools = tools
-  .filter((tool) => tool.slug !== "convert-image-format" && tool.available)
-  .slice(0, 3);
+  steps: { vi: stepsVi, en: stepsEn },
+  features: { vi: featuresVi, en: featuresEn },
+  faqs: { vi: faqsVi, en: faqsEn },
+};
 
 export default function ConvertPageContent() {
-  const locale = useLocale();
-  const steps = locale === "en" ? stepsEn : stepsVi;
-  const features = locale === "en" ? featuresEn : featuresVi;
-  const faqs = locale === "en" ? faqsEn : faqsVi;
-
   return (
-    <>
-      <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl dark:text-white">
-        {T.heroLine1[locale]}{" "}
-        <span className="text-gradient bg-gradient-to-r from-primary to-sky-400">
-          {T.heroLine2[locale]}
-        </span>
-      </h1>
-      <p className="mt-3 text-slate-600 dark:text-slate-400">{T.subtitle[locale]}</p>
-
-      <div className="mt-8">
-        <ConvertTool />
-      </div>
-
-      <section className="mt-16 space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111726]">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          {T.aboutHeading[locale]}
-        </h2>
-        <ToolFeatureGrid features={features} />
-      </section>
-
-      <StepGuide steps={steps} title={locale === "en" ? "How to use" : undefined} />
-      <ToolFaqSection
-        faqs={faqs}
-        title={locale === "en" ? "Frequently Asked Questions" : undefined}
-        description={
-          locale === "en"
-            ? "Common questions about features, safety, and how to use this tool"
-            : undefined
-        }
-      />
-      <RelatedToolsSection tools={otherTools} />
-    </>
+    <ToolPageShell slug="convert-image-format" copy={copy}>
+      <ConvertTool />
+    </ToolPageShell>
   );
 }
