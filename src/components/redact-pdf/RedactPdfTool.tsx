@@ -1,12 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Download,
   Loader2,
   Redo2,
   RotateCcw,
   ScanSearch,
+  Search,
+  Square,
   TriangleAlert,
   Undo2,
 } from "lucide-react";
@@ -22,7 +24,12 @@ import { useUndoableState } from "@/hooks/useUndoableState";
 import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { readCarried, useCarry } from "@/lib/carriedState";
 import { createId } from "@/lib/async";
-import { findSensitiveBoxes } from "@/lib/pdf/findSensitive";
+import {
+  findKeywordRanges,
+  findSensitiveRanges,
+  findTextBoxes,
+  isSearchable,
+} from "@/lib/pdf/findSensitive";
 import { getPdfPageCount } from "@/lib/pdf/getPageCount";
 import { getPdfPageSizes, redactPdf } from "@/lib/pdf/redactPdf";
 import { saveBlob } from "@/lib/saveBlob";
@@ -44,6 +51,17 @@ const covers = (outer: RectPx, inner: Omit<RectPx, "id">) =>
   outer.x + outer.width >= inner.x + inner.width &&
   outer.y + outer.height >= inner.y + inner.height;
 
+/** [0, 1, 2, 4] → "1–3, 5" */
+const pageList = (indexes: number[]) =>
+  indexes
+    .filter((index) => !indexes.includes(index - 1))
+    .map((first) => {
+      let last = first;
+      while (indexes.includes(last + 1)) last++;
+      return first === last ? `${first + 1}` : `${first + 1}–${last + 1}`;
+    })
+    .join(", ");
+
 const T = {
   vi: {
     loading: "Đang mở PDF…",
@@ -61,6 +79,16 @@ const T = {
       `Đã đánh dấu ${count} chỗ ở trang ${pages}. Hãy xem lại từng trang: máy có thể sót, và không nhận ra tên, địa chỉ hay ảnh giấy tờ chèn giữa trang chữ.`,
     notFound:
       "Không tìm thấy thêm chỗ nào. Máy có thể sót, và không nhận ra tên, địa chỉ hay ảnh giấy tờ chèn giữa trang chữ, nên bạn hãy tự xem lại.",
+    keyword: "Tên, địa chỉ hoặc cụm từ cần che",
+    keywordPlaceholder: "Ví dụ: Nguyễn Văn A",
+    findKeyword: "Đánh dấu",
+    keywordFound: (keyword: string, count: number, pages: string) =>
+      `Đã đánh dấu ${count} chỗ có “${keyword}” ở trang ${pages}. Hãy xem lại từng trang, máy có thể sót, nhất là ở trang scan.`,
+    keywordNotFound: (keyword: string) =>
+      `Không thấy thêm chỗ nào có “${keyword}”. Hãy thử một phần ngắn hơn; chữ trong ảnh chèn giữa trang chữ thì phải tự che.`,
+    stop: "Dừng",
+    stopped: (pages: string) =>
+      `Đã dừng, chưa đọc trang ${pages}. Tìm lại sẽ chạy tiếp từ đó.`,
     findFailed: "Không quét được file PDF này.",
     save: "Che & tải PDF",
     saving: (done: number, total: number) => `Đang xử lý trang ${done}/${total}…`,
@@ -82,6 +110,16 @@ const T = {
       `Marked ${count} spot${count === 1 ? "" : "s"} on page ${pages}. Check every page: it can miss things, and it doesn't recognize names, addresses, or document photos placed on text pages.`,
     notFound:
       "Nothing else found. It can miss things and doesn't recognize names, addresses, or document photos placed on text pages, so please check yourself.",
+    keyword: "Name, address, or phrase to hide",
+    keywordPlaceholder: "Example: Jane Smith",
+    findKeyword: "Mark",
+    keywordFound: (keyword: string, count: number, pages: string) =>
+      `Marked ${count} spot${count === 1 ? "" : "s"} with “${keyword}” on page ${pages}. Check every page: it can miss things, especially on scans.`,
+    keywordNotFound: (keyword: string) =>
+      `Nothing else found for “${keyword}”. Try a shorter part of it; text inside pictures on text pages has to be covered by hand.`,
+    stop: "Stop",
+    stopped: (pages: string) =>
+      `Stopped before reading page ${pages}. Searching again continues from there.`,
     findFailed: "Couldn't search this PDF.",
     save: "Redact & download PDF",
     saving: (done: number, total: number) => `Processing page ${done}/${total}…`,
@@ -96,6 +134,9 @@ export default function RedactPdfTool() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [finding, setFinding] = useState<{ done: number; total: number } | null>(null);
   const [findResult, setFindResult] = useState<string | null>(null);
+  const [keyword, setKeyword] = useState("");
+  const stopFinding = useRef<AbortController | null>(null);
+  useEffect(() => () => stopFinding.current?.abort(), []);
   const [error, setError] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const history = useUndoableState<Boxes>({});
@@ -197,15 +238,19 @@ export default function RedactPdfTool() {
     }
   };
 
-  const find = async () => {
+  /** Có `phrase` thì tìm đúng cụm đó, không thì tự tìm email và các loại số. */
+  const find = async (phrase?: string) => {
+    const controller = new AbortController();
+    stopFinding.current = controller;
     setError(null);
     setFindResult(null);
     setFinding({ done: 0, total: pdf.pages.length });
     try {
-      const found = await findSensitiveBoxes(
-        pdf.bytes,
-        pdf.name,
+      const { boxes: found, unread } = await findTextBoxes(
+        pdf,
+        phrase ? (text) => findKeywordRanges(text, phrase) : findSensitiveRanges,
         (done, total) => setFinding({ done, total }),
+        controller.signal,
         locale
       );
       const added: Boxes = {};
@@ -235,8 +280,22 @@ export default function RedactPdfTool() {
         }));
         if (!added[pageIndex]) setPageIndex(marked[0]);
       }
+      const pages = pageList(marked);
+      const summary = phrase
+        ? count > 0
+          ? t.keywordFound(phrase, count, pages)
+          : t.keywordNotFound(phrase)
+        : count > 0
+          ? t.found(count, pages)
+          : t.notFound;
+      // Dừng giữa chừng mà chưa thấy gì thì không nói "không tìm thấy".
       setFindResult(
-        count > 0 ? t.found(count, marked.map((i) => i + 1).join(", ")) : t.notFound
+        [
+          (count > 0 || unread.length === 0) && summary,
+          unread.length > 0 && t.stopped(pageList(unread)),
+        ]
+          .filter(Boolean)
+          .join(" ")
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : t.findFailed);
@@ -280,14 +339,60 @@ export default function RedactPdfTool() {
       </div>
 
       <p className="text-sm text-slate-600 dark:text-slate-300">{t.hint}</p>
-      <Button variant="secondary" disabled={busy} onClick={find}>
-        {finding ? (
-          <Loader2 size={15} className="animate-spin" />
-        ) : (
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#111726]">
+        <Button variant="secondary" disabled={busy} onClick={() => find()}>
           <ScanSearch size={15} />
+          {t.find}
+        </Button>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            find(keyword.trim());
+          }}
+        >
+          <label
+            htmlFor="redact-keyword"
+            className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+          >
+            {t.keyword}
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="redact-keyword"
+              type="text"
+              autoComplete="off"
+              value={keyword}
+              placeholder={t.keywordPlaceholder}
+              onChange={(e) => setKeyword(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={busy || !isSearchable(keyword)}
+            >
+              <Search size={15} />
+              {t.findKeyword}
+            </Button>
+          </div>
+        </form>
+        {finding && (
+          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <Loader2 size={15} className="shrink-0 animate-spin text-primary" />
+            <span role="status" className="flex-1">
+              {t.finding(Math.min(finding.done + 1, finding.total), finding.total)}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => stopFinding.current?.abort()}
+            >
+              <Square size={13} />
+              {t.stop}
+            </Button>
+          </div>
         )}
-        {finding ? t.finding(finding.done, finding.total) : t.find}
-      </Button>
+      </div>
       {findResult && (
         <p
           role="status"

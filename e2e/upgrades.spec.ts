@@ -387,8 +387,22 @@ test("ảnh thẻ: tự căn khung theo khuôn mặt, đổi khổ vẫn bám th
     return box.width / box.height;
   };
   expect(await ratio()).toBeCloseTo(3 / 4, 1);
+  // Ảnh có ba người: chọn người khác thì khung chuyển sang, đổi khổ vẫn giữ người đó.
+  const people = page.getByRole("button", { name: /^Người thứ \d từ trái sang$/ });
+  await expect(people).toHaveCount(3);
+  const photo = (await page.getByAltText("Ảnh chân dung cần cắt").boundingBox())!;
+  const center = async () => {
+    const box = (await frame.boundingBox())!;
+    return (box.x + box.width / 2 - photo.x) / photo.width;
+  };
+  await people.first().click();
+  await expect(people.first()).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(center).toBeLessThan(0.35);
+  await people.last().click();
+  await expect.poll(center).toBeGreaterThan(0.75);
   await page.getByRole("button", { name: "2×2 inch (5,1 cm)" }).click();
   await expect.poll(ratio).toBeCloseTo(1, 1);
+  expect(await center()).toBeGreaterThan(0.75);
 });
 
 test("ảnh thẻ: không thấy khuôn mặt thì báo để tự kéo khung", async ({ page }) => {
@@ -433,7 +447,7 @@ test("che PDF: tự tìm số giấy tờ và email, kể cả trang scan", asyn
     },
   ]);
   await page.getByRole("button", { name: /^Tự tìm email/ }).click();
-  await expect(page.getByText("Đã đánh dấu 3 chỗ ở trang 1, 2.")).toBeVisible({
+  await expect(page.getByText("Đã đánh dấu 3 chỗ ở trang 1–2.")).toBeVisible({
     timeout: 60_000,
   });
   await expect(page.getByText("3 chỗ che trên 2 trang")).toBeVisible();
@@ -622,4 +636,103 @@ test("quét giấy tờ: nút chụp ảnh chỉ hiện trên thiết bị cảm
   await phonePage.goto(page.url());
   await expect(phonePage.getByRole("button", { name: "Chụp ảnh" })).toBeVisible();
   await phone.close();
+});
+
+/** Ảnh trang giấy A4 trắng với các dòng chữ cho sẵn. */
+const pageImage = (page: Page, lines: string[]) =>
+  page.evaluate((lines) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1190;
+    canvas.height = 1684;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#000";
+    ctx.font = "40px Arial";
+    lines.forEach((line, i) => ctx.fillText(line, 150, 300 + i * 90));
+    return canvas.toDataURL("image/png");
+  }, lines);
+
+test("che PDF: gõ tên thì đánh dấu mọi chỗ, kể cả trang scan", async ({ page }) => {
+  await page.goto("/redact-pdf");
+  const doc = await PDFDocument.create();
+  const first = doc.addPage([595, 842]);
+  first.drawText("Nguyen Van An sinh nam 2004, que o Hue", { x: 72, y: 760, size: 14 });
+  first.drawText("Nguoi lam don: NGUYEN VAN AN", { x: 72, y: 700, size: 14 });
+  first.drawText("Nguyen Van Anh khong lien quan", { x: 72, y: 640, size: 14 });
+  const scan = await doc.embedPng(await pageImage(page, ["Họ tên: Nguyễn Văn An"]));
+  doc.addPage([595, 842]).drawImage(scan, { x: 0, y: 0, width: 595, height: 842 });
+  await upload(page, [
+    {
+      name: "don.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  const mark = page.getByRole("button", { name: "Đánh dấu", exact: true });
+  await expect(mark).toBeDisabled();
+  await page.getByLabel("Tên, địa chỉ hoặc cụm từ cần che").fill("Nguyễn Văn An");
+  await mark.click();
+  await expect(
+    page.getByText(/Đã đánh dấu 3 chỗ có “Nguyễn Văn An” ở trang 1–2/)
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("3 chỗ che trên 2 trang")).toBeVisible();
+});
+
+test("che PDF: dừng giữa chừng giữ phần đã tìm và báo trang chưa đọc", async ({
+  page,
+}) => {
+  await page.goto("/redact-pdf");
+  const doc = await PDFDocument.create();
+  doc
+    .addPage([595, 842])
+    .drawText("Lien he qua email: an@example.com", { x: 72, y: 700, size: 14 });
+  const scan = await doc.embedPng(await pageImage(page, ["Điện thoại: 0912345678"]));
+  for (let i = 0; i < 2; i++)
+    doc.addPage([595, 842]).drawImage(scan, { x: 0, y: 0, width: 595, height: 842 });
+  await upload(page, [
+    {
+      name: "dai.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  // Giữ dữ liệu OCR chưa tải xong để chắc chắn bấm Dừng lúc đang đọc trang 2.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.context().route(/traineddata/, async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  const find = page.getByRole("button", { name: /^Tự tìm email/ });
+  await find.click();
+  await expect(page.getByText("Đang tìm trang 2/3…")).toBeVisible();
+  await page.getByRole("button", { name: "Dừng", exact: true }).click();
+  await expect(
+    page.getByText(/Đã đánh dấu 1 chỗ ở trang 1\..*chưa đọc trang 2–3/)
+  ).toBeVisible();
+  await expect(page.getByText("1 chỗ che trên 1 trang")).toBeVisible();
+
+  release();
+  await find.click();
+  await expect(page.getByText("Đã đánh dấu 2 chỗ ở trang 2–3.")).toBeVisible({
+    timeout: 60_000,
+  });
+});
+
+test("quét giấy tờ: bật nhận dạng chữ thì PDF tìm được chữ", async ({ page }) => {
+  await page.goto("/scan-document");
+  const image = await pageImage(page, ["CỘNG HÒA XÃ HỘI", "Đơn xin xác nhận"]);
+  await upload(page, [
+    {
+      name: "don.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(image.split(",")[1], "base64"),
+    },
+  ]);
+  await page.getByRole("checkbox", { name: /Nhận dạng chữ/ }).check();
+  const pending = page.waitForEvent("download", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Tải PDF", exact: true }).click();
+  const [text] = await textOfPages(await bytesOf(await pending));
+  expect(text.normalize("NFC").replace(/\s/g, "")).toContain("Đơnxinxácnhận");
 });

@@ -59,6 +59,8 @@ const T = {
     remove: "Xóa trang",
     mode: "Kiểu ảnh",
     modes: { clean: "Rõ chữ", bw: "Đen trắng", color: "Màu gốc" },
+    searchable: "Nhận dạng chữ để tìm và sao chép được trong PDF",
+    searchableHint: "Xuất file lâu hơn. Chữ viết tay hoặc ảnh mờ có thể bị đọc sai.",
     clear: "Làm lại từ đầu",
     download: "Tải PDF",
     saving: (done: number, total: number) => `Đang tạo trang ${done}/${total}…`,
@@ -85,6 +87,9 @@ const T = {
     remove: "Remove page",
     mode: "Look",
     modes: { clean: "Clear text", bw: "Black & white", color: "Original color" },
+    searchable: "Recognize text so the PDF can be searched and copied",
+    searchableHint:
+      "Exporting takes longer. Handwriting and blurry photos may be misread.",
     clear: "Start over",
     download: "Download PDF",
     saving: (done: number, total: number) => `Creating page ${done}/${total}…`,
@@ -100,6 +105,7 @@ export default function ScanDocumentTool() {
   const [pages, setPages] = useState<ScanPage[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useCarriedState<ScanMode>("scan.mode", "clean");
+  const [searchable, setSearchable] = useCarriedState("scan.searchable", false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -214,7 +220,7 @@ export default function ScanDocumentTool() {
     setError(null);
     setSaving(0);
     try {
-      const blob = await createScanPdf(pages, mode, setSaving);
+      const blob = await createScanPdf(pages, mode, searchable, setSaving);
       await saveBlob(blob, `${pages[0].file.name.replace(/\.[^/.]+$/, "")}-scan.pdf`);
       setSavedPages(pages);
     } catch (err) {
@@ -420,6 +426,22 @@ export default function ScanDocumentTool() {
               </button>
             ))}
           </div>
+
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+            <input
+              type="checkbox"
+              checked={searchable}
+              disabled={busy}
+              onChange={(e) => setSearchable(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-primary"
+            />
+            <span>
+              {t.searchable}
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                {t.searchableHint}
+              </span>
+            </span>
+          </label>
 
           <Button
             size="lg"

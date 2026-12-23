@@ -33,7 +33,7 @@ const copy: ToolPageCopy = {
         icon: SquareDashedMousePointer,
         title: "Kéo khung che",
         description:
-          "Bấm tự tìm để đánh dấu email, số giấy tờ, số tài khoản, rồi kéo khung che thêm những chỗ còn lại.",
+          "Để máy tự tìm email và các loại số, gõ tên hoặc địa chỉ cần che, rồi kéo khung lên những chỗ còn lại.",
       },
       {
         icon: Download,
@@ -51,7 +51,7 @@ const copy: ToolPageCopy = {
         icon: SquareDashedMousePointer,
         title: "Draw boxes",
         description:
-          "Let the tool mark emails, ID numbers, and account numbers, then draw boxes over anything else.",
+          "Let the tool find emails and numbers, type names or addresses to hide, then draw boxes over anything else.",
       },
       {
         icon: Download,
@@ -113,7 +113,7 @@ const copy: ToolPageCopy = {
       {
         question: "Nút tự tìm có tìm hết thông tin nhạy cảm không?",
         answer:
-          "Không chắc chắn. Nó nhận ra email và các dãy số như CCCD, số điện thoại, số tài khoản, kể cả trên trang scan. Tên người, địa chỉ, chữ ký và ảnh giấy tờ chèn giữa trang chữ thì bạn phải tự che.",
+          "Không chắc chắn. Nó nhận ra email và các dãy số như CCCD, số điện thoại, số tài khoản, kể cả trên trang scan. Với tên người, địa chỉ, bạn gõ vào ô bên cạnh để đánh dấu mọi chỗ xuất hiện. Chữ ký và ảnh giấy tờ chèn giữa trang chữ thì phải tự che.",
       },
       {
         question: "Vì sao không chọn được chữ trong file mới?",
@@ -135,7 +135,7 @@ const copy: ToolPageCopy = {
       {
         question: "Does the find button catch everything sensitive?",
         answer:
-          "Not for certain. It recognizes emails and number sequences such as ID, phone, and account numbers, including on scanned pages. Names, addresses, signatures, and document photos placed on text pages are up to you.",
+          "Not for certain. It recognizes emails and number sequences such as ID, phone, and account numbers, including on scanned pages. For names and addresses, type them in the box to mark every place they appear. Signatures and document photos placed on text pages have to be covered by hand.",
       },
       {
         question: "Why can't I select text in the new file?",

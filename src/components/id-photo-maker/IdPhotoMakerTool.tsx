@@ -30,12 +30,14 @@ import {
   renderIdPhoto,
   type HeadArea,
 } from "@/lib/idPhoto";
-import { findHead } from "@/lib/findHead";
+import { findHeads } from "@/lib/findHead";
 import {
   backgroundRemovalError,
   removeImageBackground,
 } from "@/lib/removeImageBackground";
 import { saveBlob } from "@/lib/saveBlob";
+
+type Size = { width: number; height: number };
 
 const COLORS = [
   { value: "#ffffff", vi: "Nền trắng", en: "White background" },
@@ -48,6 +50,8 @@ const T = {
     loadingModel: "Đang tải AI lần đầu, chỉ cần một lần…",
     removing: "Đang tách nền. Bạn có thể chỉnh khung ngay trong lúc chờ.",
     retry: "Tách nền lại",
+    choose: "Chọn người cần làm ảnh thẻ:",
+    person: (index: number) => `Người thứ ${index} từ trái sang`,
     align: "Căn theo khuôn mặt",
     aligned: "Đã tự căn theo khuôn mặt. Bạn vẫn có thể kéo khung để chỉnh.",
     noFace: "Không tự tìm thấy khuôn mặt, bạn hãy tự kéo khung.",
@@ -68,6 +72,8 @@ const T = {
     loadingModel: "Loading the AI for the first time, only needed once…",
     removing: "Removing the background. You can adjust the frame while waiting.",
     retry: "Remove background again",
+    choose: "Choose who the ID photo is for:",
+    person: (index: number) => `Person ${index} from the left`,
     align: "Align to face",
     aligned: "Aligned to the face. You can still drag the frame to adjust it.",
     noFace: "Couldn't find a face automatically, so please move the frame yourself.",
@@ -85,6 +91,23 @@ const T = {
   },
 } as const;
 
+const THUMB_SIZE = 56;
+
+/** Cắt đúng khuôn mặt từ ảnh gốc bằng CSS, khỏi phải tạo thêm ảnh. */
+function faceThumbStyle(url: string, head: HeadArea, image: Size) {
+  const area = (head.bottom - head.top) * image.height * 1.15;
+  const scale = THUMB_SIZE / area;
+  const left = head.centerX * image.width - area / 2;
+  const top = ((head.top + head.bottom) / 2) * image.height - area / 2;
+  return {
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    backgroundImage: `url(${url})`,
+    backgroundSize: `${image.width * scale}px ${image.height * scale}px`,
+    backgroundPosition: `${-left * scale}px ${-top * scale}px`,
+  };
+}
+
 const chipClass = (active: boolean) =>
   `rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
     active
@@ -93,6 +116,7 @@ const chipClass = (active: boolean) =>
   }`;
 const LEGEND_CLASS = "mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200";
 
+type Faces = { source: Source; image: Size; heads: HeadArea[]; main: number };
 type Source = { file: File; url: string };
 type Cutout = { source: Source; blob: Blob; url: string };
 
@@ -108,7 +132,9 @@ export default function IdPhotoMakerTool() {
   const [busy, setBusy] = useState(false);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const [crop, setCrop] = useCarriedState<PercentCrop | null>("id-photo.crop", null);
-  const [face, setFace] = useState<{ source: Source; head: HeadArea | null } | null>(
+  const [faces, setFaces] = useState<Faces | null>(null);
+  const [chosenFace, setChosenFace] = useCarriedState<number | null>(
+    "id-photo.face",
     null
   );
   // Người dùng đã tự chỉnh khung (kể cả trước khi đổi ngôn ngữ) thì không tự căn đè lên.
@@ -121,7 +147,10 @@ export default function IdPhotoMakerTool() {
   const size = ID_PHOTO_SIZES.find((item) => item.id === sizeId)!;
   const paper = PAPER_SIZES.find((item) => item.id === paperId)!;
   const aspect = size.width / size.height;
-  const head = face?.source === source ? face?.head : undefined;
+  // undefined: đang tìm; null: không thấy khuôn mặt nào.
+  const found = faces?.source === source ? faces : null;
+  const faceIndex = chosenFace ?? found?.main ?? -1;
+  const head = found ? (found.heads[faceIndex] ?? null) : undefined;
   const ready = cutout?.source === source ? cutout : null;
 
   useEffect(() => {
@@ -149,16 +178,17 @@ export default function IdPhotoMakerTool() {
   useEffect(() => {
     if (!source) return;
     let cancelled = false;
-    findHead(source.file).then(
-      ({ image, head }) => {
+    findHeads(source.file).then(
+      ({ image, heads, main }) => {
         if (cancelled) return;
-        setFace({ source, head });
-        if (head && !cropTouched.current)
-          setCrop(cropAroundHead(head, image, aspectRef.current));
+        setFaces({ source, image, heads, main });
+        if (heads[main] && !cropTouched.current)
+          setCrop(cropAroundHead(heads[main], image, aspectRef.current));
       },
       // Không tải được model thì vẫn tự kéo khung như thường.
       () => {
-        if (!cancelled) setFace({ source, head: null });
+        if (!cancelled)
+          setFaces({ source, image: { width: 0, height: 0 }, heads: [], main: -1 });
       }
     );
     return () => {
@@ -232,6 +262,7 @@ export default function IdPhotoMakerTool() {
           onClick={() => {
             setSource(null);
             setCrop(null);
+            setChosenFace(null);
             cropTouched.current = false;
           }}
         >
@@ -307,6 +338,34 @@ export default function IdPhotoMakerTool() {
           <p role="status" className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             {head ? t.aligned : head === null ? t.noFace : null} {!head && t.hint}
           </p>
+          {found && found.heads.length > 1 && (
+            <div role="group" aria-label={t.choose} className="mt-3">
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                {t.choose}
+              </p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                {found.heads.map((item, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    aria-label={t.person(index + 1)}
+                    title={t.person(index + 1)}
+                    aria-pressed={index === faceIndex}
+                    onClick={() => {
+                      setChosenFace(index);
+                      setCrop(cropAroundHead(item, found.image, aspect));
+                    }}
+                    style={faceThumbStyle(source.url, item, found.image)}
+                    className={`rounded-full ring-offset-2 dark:ring-offset-slate-950 ${
+                      index === faceIndex
+                        ? "ring-2 ring-primary"
+                        : "opacity-70 ring-1 ring-slate-300 hover:opacity-100 dark:ring-slate-600"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           {head && natural && (
             <Button
               variant="ghost"

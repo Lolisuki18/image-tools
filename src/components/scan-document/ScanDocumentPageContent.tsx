@@ -103,7 +103,7 @@ const copy: ToolPageCopy = {
       {
         question: "Có tìm kiếm được chữ trong file PDF không?",
         answer:
-          "File xuất ra là ảnh. Hãy mở file đó bằng công cụ OCR PDF để thêm lớp chữ tìm kiếm được.",
+          "Có. Hãy bật “Nhận dạng chữ” trước khi tải PDF. Chữ in rõ nét được đọc khá tốt, còn chữ viết tay thường bị đọc sai.",
       },
     ],
     en: [
@@ -120,7 +120,7 @@ const copy: ToolPageCopy = {
       {
         question: "Can I search the text in the PDF?",
         answer:
-          "The exported file is made of images. Open it in OCR PDF to add a searchable text layer.",
+          "Yes. Turn on “Recognize text” before downloading. Clear printed text, best in Vietnamese or English, is read fairly well; handwriting often isn't.",
       },
     ],
   },
