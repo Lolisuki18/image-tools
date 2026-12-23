@@ -147,7 +147,10 @@ export default function ToolDirectory({
   };
 
   return (
-    <section id="tools-explorer" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section
+      id="tools-explorer"
+      className="mx-auto max-w-6xl px-4 py-12 [contain-intrinsic-size:auto_3000px] [content-visibility:auto] sm:px-6"
+    >
       {/*Control Bar: Search & Category Filter  */}
       <div className="mb-8 space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, MoveHorizontal } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 type ImageCompareModalProps = {
   beforeUrl: string;
@@ -14,10 +15,13 @@ type ImageCompareModalProps = {
 export default function ImageCompareModal({
   beforeUrl,
   afterUrl,
-  beforeLabel = "Trước",
-  afterLabel = "Sau",
+  beforeLabel: before,
+  afterLabel: after,
   onClose,
 }: ImageCompareModalProps) {
+  const isEn = useLocale() === "en";
+  const beforeLabel = before ?? (isEn ? "Before" : "Trước");
+  const afterLabel = after ?? (isEn ? "After" : "Sau");
   const [percent, setPercent] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
@@ -60,14 +64,14 @@ export default function ImageCompareModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="So sánh ảnh trước và sau"
+      aria-label={isEn ? "Compare before and after" : "So sánh ảnh trước và sau"}
     >
       <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={onClose}
-          title="Đóng"
-          aria-label="Đóng"
+          title={isEn ? "Close" : "Đóng"}
+          aria-label={isEn ? "Close" : "Đóng"}
           className="absolute -top-11 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
         >
           <X size={18} />
@@ -115,7 +119,9 @@ export default function ImageCompareModal({
         </div>
 
         <p className="mt-3 text-center text-xs text-white/60">
-          Kéo thanh trượt hoặc chạm vào ảnh để so sánh
+          {isEn
+            ? "Drag the slider or tap the image to compare"
+            : "Kéo thanh trượt hoặc chạm vào ảnh để so sánh"}
         </p>
       </div>
     </div>
