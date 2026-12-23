@@ -8,7 +8,6 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-pdf-worker.mjs && node scripts/copy-tesseract-assets.mjs && node scripts/copy-onnxruntime-assets.mjs && node scripts/copy-compression-lib.mjs && node scripts/copy-face-models.mjs && node scripts/build-licenses.mjs",
     "build": "next build",
-    "postbuild": "node scripts/set-english-lang.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",

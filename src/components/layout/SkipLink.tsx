@@ -1,16 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
 import { useLocale } from "@/hooks/useLocale";
 
 export default function SkipLink() {
   const locale = useLocale();
-
-  // Layout gốc dùng chung cho cả hai ngôn ngữ nên <html lang> phải cập nhật khi chuyển trang
-  // (lần tải đầu do script trong layout.tsx lo).
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
 
   return (
     <a

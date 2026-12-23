@@ -12,6 +12,14 @@ updates:
       # Ghim theo peer dependency của @imgly/background-removal (đúng 1.21.x) —
       # nâng riêng khi thư viện đó nâng theo.
       - dependency-name: onnxruntime-web
+      # eslint-config-next chỉ nhận TypeScript dưới 6.1, bản cao hơn làm npm install lỗi.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # Theo đúng Node 22 mà CI dùng.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+      # Phải nâng cùng lúc với phiên bản ảnh Docker trong ci.yml.
+      - dependency-name: "@playwright/test"
   - package-ecosystem: github-actions
     directory: /
     schedule:

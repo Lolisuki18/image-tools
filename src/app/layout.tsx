@@ -12,6 +12,7 @@ import InstallPrompt from "@/components/ui/InstallPrompt";
 import ZenModeToggle from "@/components/ui/ZenModeToggle";
 import ShortcutsModal from "@/components/ui/ShortcutsModal";
 import CommandPalette from "@/components/command-palette/CommandPalette";
+import HtmlRoot from "@/components/layout/HtmlRoot";
 import SkipLink from "@/components/layout/SkipLink";
 import RegisterServiceWorker from "@/components/layout/RegisterServiceWorker";
 import JsonLd from "@/components/seo/JsonLd";
@@ -146,9 +147,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="vi"
-      suppressHydrationWarning
+    <HtmlRoot
       className={`${interVietnamese.variable} ${inter.variable} ${jakartaVietnamese.variable} ${jakarta.variable} ${monoVietnamese.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
@@ -158,9 +157,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               (function() {
                 try {
                   var path = location.pathname;
-                  if (/^\\/en(\\/|$)/.test(path)) {
-                    document.documentElement.lang = 'en';
-                  } else if (localStorage.getItem('locale') === 'en') {
+                  if (!/^\\/en(\\/|$)/.test(path) && localStorage.getItem('locale') === 'en') {
                     location.replace('/en' + (path === '/' ? '' : path) + location.search + location.hash);
                   }
                   var saved = localStorage.getItem('theme');
@@ -205,6 +202,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CommandPalette />
         <RegisterServiceWorker />
       </body>
-    </html>
+    </HtmlRoot>
   );
 }
