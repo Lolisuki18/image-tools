@@ -7,6 +7,11 @@ export const HOME_DESCRIPTION_EN =
   "Free image and PDF tools that run right in your browser: compress images, remove backgrounds with AI, erase logos, sign PDFs, create QR codes... No uploads, no usage limits.";
 
 export const INFO_PAGES_EN = {
+  guides: {
+    title: "Guides",
+    description:
+      "Short guides: compress an image under 200KB, make an ID photo at home, scan documents with your phone, and redact or sign PDFs.",
+  },
   about: {
     title: "About",
     description:

@@ -31,6 +31,10 @@ export function forgetUpload() {
   current = null;
 }
 
+export function getUpload(slug: string): File[] | null {
+  return current?.suggestedToolSlug === slug ? current.files : null;
+}
+
 /** Chuẩn bị để bản ngôn ngữ khác của tool `slug` nhận lại đúng các file đang mở. */
 export function carryUploadOver(slug: string) {
   if (current?.suggestedToolSlug === slug) pending = current;

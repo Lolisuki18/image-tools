@@ -42,6 +42,32 @@ export function layoutSheet(photo: SizeMm, paper: SizeMm) {
   return landscape.positions.length > portrait.positions.length ? landscape : portrait;
 }
 
+/** Vị trí đầu trong ảnh, theo tỉ lệ 0–1: đỉnh đầu, cằm và trục giữa. */
+export type HeadArea = { top: number; bottom: number; centerX: number };
+
+/** Khung hướng dẫn trong ảnh thẻ: đầu nằm từ 12% tới 74% chiều cao. */
+export const HEAD_GUIDE = { top: 0.12, height: 0.62 };
+
+/** Khung cắt (theo %) đặt đầu đúng vào khung hướng dẫn, không vượt ra ngoài ảnh. */
+export function cropAroundHead(head: HeadArea, image: SizeMm, aspect: number) {
+  const wanted = ((head.bottom - head.top) * image.height) / HEAD_GUIDE.height;
+  const height = Math.min(wanted, image.height, image.width / aspect);
+  const width = height * aspect;
+  const inside = (value: number, max: number) => Math.min(Math.max(0, value), max);
+  const x = inside(head.centerX * image.width - width / 2, image.width - width);
+  const y = inside(
+    head.top * image.height - HEAD_GUIDE.top * height,
+    image.height - height
+  );
+  return {
+    unit: "%" as const,
+    x: (x / image.width) * 100,
+    y: (y / image.height) * 100,
+    width: (width / image.width) * 100,
+    height: (height / image.height) * 100,
+  };
+}
+
 /** Ghi mật độ điểm ảnh vào JPEG để khi in ra đúng kích thước thật. */
 export function setJpegDpi(bytes: Uint8Array, dpi: number): Uint8Array {
   const isJfif =
