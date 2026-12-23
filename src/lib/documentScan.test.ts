@@ -41,6 +41,23 @@ it("tìm đúng bốn góc tờ giấy chụp nghiêng", () => {
   });
 });
 
+it("giấy có chữ trên bàn sáng màu, có bóng đổ vẫn tìm đúng góc", () => {
+  const shot = photo(190);
+  for (let y = 0; y < HEIGHT; y++)
+    for (let x = 0; x < WIDTH; x++) {
+      const at = (y * WIDTH + x) * 4;
+      const ink = x > 50 && x < 150 && y > 70 && y < 190 && y % 8 < 3 && x % 5 < 3;
+      const light = (ink ? 0.15 : 1) * (1 - (0.4 * x) / WIDTH);
+      for (let i = at; i < at + 3; i++) shot.data[i] *= light;
+    }
+  const corners = findDocumentCorners(shot);
+  expect(corners).not.toBeNull();
+  corners!.forEach((corner, i) => {
+    expect(Math.abs(corner.x - QUAD[i].x), `góc ${i}`).toBeLessThan(0.02);
+    expect(Math.abs(corner.y - QUAD[i].y), `góc ${i}`).toBeLessThan(0.02);
+  });
+});
+
 it("không đoán bừa khi ảnh không có tờ giấy rõ ràng", () => {
   const noise = photo(50);
   for (let i = 0; i < noise.data.length; i++)

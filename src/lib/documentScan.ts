@@ -18,7 +18,7 @@ export const FULL_FRAME: Corners = [
   { x: 0, y: 1 },
 ];
 
-const DETECT_SIZE = 320;
+const DETECT_SIZE = 480;
 const MAX_SOURCE_SIZE = 3200;
 const EXPORT_SIZE = 2200;
 const A4_RATIO = Math.SQRT2;
@@ -28,109 +28,240 @@ const A4_LONG_PT = 841.89;
 const luminance = (data: Uint8ClampedArray, i: number) =>
   data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
 
-/** Ngưỡng tách sáng/tối tốt nhất (Otsu). */
-function brightnessThreshold(gray: Uint8Array) {
-  const histogram = new Array<number>(256).fill(0);
-  for (const value of gray) histogram[value]++;
-  const sumAll = histogram.reduce((sum, count, value) => sum + count * value, 0);
-  let best = 127;
-  let bestScore = -1;
-  let count = 0;
-  let sum = 0;
-  for (let value = 0; value < 255; value++) {
-    count += histogram[value];
-    sum += histogram[value] * value;
-    const rest = gray.length - count;
-    if (count === 0 || rest === 0) continue;
-    const score = count * rest * (sum / count - (sumAll - sum) / rest) ** 2;
-    if (score > bestScore) {
-      bestScore = score;
-      best = value;
+type Line = { angle: number; offset: number };
+const DEGREE = Math.PI / 180;
+// Đủ nhiều để các dòng chữ sát nhau không chiếm hết chỗ của mép giấy.
+const MAX_LINES = 20;
+const MIN_PAPER_AREA = 0.12;
+// Mỗi cạnh phải thấy mép giấy trên ít nhất từng này chiều dài.
+const MIN_EDGE_SUPPORT = 0.6;
+const EDGE_SAMPLES = 48;
+
+/** Độ dốc sáng/tối tại từng điểm ảnh, sau khi làm mờ nhẹ để bớt hạt. */
+function gradients({ data, width, height }: Pixels) {
+  const gray = new Float32Array(width * height);
+  for (let i = 0; i < gray.length; i++) gray[i] = luminance(data, i * 4);
+  const smooth = gray.slice();
+  const gx = new Float32Array(gray.length);
+  const gy = new Float32Array(gray.length);
+  const each = (margin: number, run: (at: number) => void) => {
+    for (let y = margin; y < height - margin; y++)
+      for (let x = margin; x < width - margin; x++) run(y * width + x);
+  };
+  each(1, (at) => {
+    let sum = 0;
+    for (const row of [at - width, at, at + width])
+      sum += gray[row - 1] + gray[row] + gray[row + 1];
+    smooth[at] = sum / 9;
+  });
+  each(2, (at) => {
+    gx[at] = (smooth[at + 1] - smooth[at - 1]) / 2;
+    gy[at] = (smooth[at + width] - smooth[at - width]) / 2;
+  });
+  return { gx, gy };
+}
+
+/** Các đường thẳng rõ nhất (biến đổi Hough), chia theo hướng gần dọc và gần ngang. */
+function strongLines(
+  gx: Float32Array,
+  gy: Float32Array,
+  width: number,
+  height: number,
+  threshold: number
+) {
+  const reach = Math.ceil(Math.hypot(width, height));
+  const span = reach * 2 + 1;
+  const votes = new Float32Array(180 * span);
+  const cos = Array.from({ length: 180 }, (_, angle) => Math.cos(angle * DEGREE));
+  const sin = Array.from({ length: 180 }, (_, angle) => Math.sin(angle * DEGREE));
+  for (let at = 0; at < gx.length; at++) {
+    if (Math.hypot(gx[at], gy[at]) < threshold) continue;
+    const x = at % width;
+    const y = Math.floor(at / width);
+    const direction = Math.round(Math.atan2(gy[at], gx[at]) / DEGREE);
+    for (let turn = -3; turn <= 3; turn++) {
+      const angle = (direction + turn + 360) % 180;
+      votes[angle * span + Math.round(x * cos[angle] + y * sin[angle]) + reach]++;
     }
   }
-  return best;
+
+  const pick = (matches: (angle: number) => boolean) => {
+    const lines: Line[] = [];
+    while (lines.length < MAX_LINES) {
+      let best = 0;
+      for (let angle = 0; angle < 180; angle++) {
+        if (!matches(angle)) continue;
+        for (let i = angle * span; i < (angle + 1) * span; i++)
+          if (votes[i] > votes[best]) best = i;
+      }
+      if (votes[best] < Math.min(width, height) * 0.15) break;
+      const angle = Math.floor(best / span);
+      const offset = (best % span) - reach;
+      lines.push({ angle: angle * DEGREE, offset });
+      // Bỏ các đường gần trùng: cùng hướng và cắt ngang ảnh ở gần như cùng chỗ.
+      for (let near = angle - 6; near <= angle + 6; near++) {
+        const a = (near + 180) % 180;
+        // Vòng qua 0°/180° thì khoảng cách đổi dấu.
+        const sign = near < 0 || near >= 180 ? -1 : 1;
+        const middle =
+          sign *
+          (offset +
+            (width / 2) * (cos[a] * sign - cos[angle]) +
+            (height / 2) * (sin[a] * sign - sin[angle]));
+        const from = Math.max(0, Math.round(middle) + reach - 7);
+        votes.fill(0, a * span + from, a * span + Math.min(span, from + 15));
+      }
+    }
+    return lines;
+  };
+  return {
+    upright: pick((angle) => angle < 45 || angle >= 135),
+    level: pick((angle) => angle >= 45 && angle < 135),
+  };
+}
+
+function intersect(a: Line, b: Line): Point {
+  const det = Math.sin(b.angle - a.angle);
+  return {
+    x: (a.offset * Math.sin(b.angle) - b.offset * Math.sin(a.angle)) / det,
+    y: (b.offset * Math.cos(a.angle) - a.offset * Math.cos(b.angle)) / det,
+  };
+}
+
+/** Đường thẳng khớp nhất với các điểm (bình phương tối thiểu). */
+function fitLine(points: Point[]): Line {
+  const cx = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+  const cy = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+  let xx = 0;
+  let xy = 0;
+  let yy = 0;
+  for (const { x, y } of points) {
+    xx += (x - cx) ** 2;
+    xy += (x - cx) * (y - cy);
+    yy += (y - cy) ** 2;
+  }
+  const angle = Math.atan2(2 * xy, xx - yy) / 2 + Math.PI / 2;
+  return { angle, offset: cx * Math.cos(angle) + cy * Math.sin(angle) };
 }
 
 /**
- * Tìm tờ giấy sáng trên nền tối hơn. Trả về null khi không chắc, để người dùng tự kéo góc.
- * shortcut: giấy trắng trên nền trắng không nhận ra được, thay bằng model khi cần.
+ * Tìm tờ giấy bằng bốn đường mép: bên trong sáng hơn bên ngoài dọc theo cả bốn cạnh. Không so
+ * độ sáng chung nên chịu được bóng đổ và nền sáng màu. Trả về null khi không chắc.
+ * shortcut: mép giấy nằm ngoài ảnh hoặc bị che nhiều thì không nhận ra, thay bằng model khi cần.
  */
-export function findDocumentCorners({ data, width, height }: Pixels): Corners | null {
-  const gray = new Uint8Array(width * height);
-  for (let i = 0; i < gray.length; i++) gray[i] = luminance(data, i * 4);
-  const threshold = brightnessThreshold(gray);
-
-  // Mảng sáng liền nhau lớn nhất.
-  const seen = new Uint8Array(gray.length);
-  let paper: number[] = [];
-  for (let start = 0; start < gray.length; start++) {
-    if (seen[start] || gray[start] <= threshold) continue;
-    seen[start] = 1;
-    const region = [start];
-    for (let i = 0; i < region.length; i++) {
-      const at = region[i];
-      const x = at % width;
-      const neighbours = [
-        x > 0 ? at - 1 : -1,
-        x < width - 1 ? at + 1 : -1,
-        at - width,
-        at + width,
-      ];
-      for (const next of neighbours) {
-        if (next < 0 || next >= gray.length || seen[next] || gray[next] <= threshold)
-          continue;
-        seen[next] = 1;
-        region.push(next);
-      }
-    }
-    if (region.length > paper.length) paper = region;
-  }
-  if (paper.length < gray.length * 0.12) return null;
-
-  const extreme = (score: (x: number, y: number) => number) => {
-    let best = -Infinity;
-    let point = { x: 0, y: 0 };
-    for (const at of paper) {
-      const x = at % width;
-      const y = Math.floor(at / width);
-      if (score(x, y) > best) {
-        best = score(x, y);
-        point = { x, y };
-      }
-    }
-    return point;
-  };
-  const corners = [
-    extreme((x, y) => -x - y),
-    extreme((x, y) => x - y),
-    extreme((x, y) => x + y),
-    extreme((x, y) => y - x),
-  ];
-
-  // Tứ giác phải trùng khít với mảng sáng, nếu không đó không phải một tờ giấy.
-  const area = Math.abs(
-    corners.reduce((sum, point, i) => {
-      const next = corners[(i + 1) % 4];
-      return sum + point.x * next.y - next.x * point.y;
-    }, 0) / 2
+export function findDocumentCorners(pixels: Pixels): Corners | null {
+  const { width, height } = pixels;
+  const { gx, gy } = gradients(pixels);
+  const strengths = gx.map((value, at) => Math.hypot(value, gy[at])).sort();
+  const strength = (part: number) => strengths[Math.floor(strengths.length * part)];
+  // Chữ đậm trong giấy không được làm mất mép giấy mờ trên nền sáng, nên ngưỡng có trần; ảnh rối
+  // khắp nơi (trung vị cao) thì trần cũng cao theo.
+  const threshold = Math.max(
+    1.5,
+    Math.min(strength(0.88), Math.max(5, strength(0.5) * 2))
   );
-  const rows = new Map<number, [number, number]>();
-  for (const at of paper) {
-    const x = at % width;
-    const y = Math.floor(at / width);
-    const row = rows.get(y);
-    if (!row) rows.set(y, [x, x]);
-    else if (x < row[0]) row[0] = x;
-    else if (x > row[1]) row[1] = x;
-  }
-  let outline = 0;
-  for (const [left, right] of rows.values()) outline += right - left + 1;
-  if (area < gray.length * 0.12 || outline / area > 1.15 || outline / area < 0.85)
-    return null;
+  const { upright, level } = strongLines(gx, gy, width, height, threshold);
 
-  return corners.map(({ x, y }) => ({
-    x: x / (width - 1),
-    y: y / (height - 1),
+  /** Các điểm thấy mép giấy dọc theo cạnh from→to (phần trong tờ giấy nằm bên phải). */
+  const edgePoints = (
+    from: Point,
+    to: Point,
+    start = 0.04,
+    end = 0.96,
+    count = EDGE_SAMPLES
+  ) => {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    const inX = -(to.y - from.y) / length;
+    const inY = (to.x - from.x) / length;
+    const points: Point[] = [];
+    for (let i = 0; i < count; i++) {
+      const t = start + ((end - start) * i) / (count - 1);
+      let best = threshold * 0.6;
+      let point: Point | null = null;
+      for (let shift = -2; shift <= 2; shift++) {
+        const x = Math.round(from.x + (to.x - from.x) * t + inX * shift);
+        const y = Math.round(from.y + (to.y - from.y) * t + inY * shift);
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
+        const rise = gx[y * width + x] * inX + gy[y * width + x] * inY;
+        if (rise > best) {
+          best = rise;
+          point = { x, y };
+        }
+      }
+      if (point) points.push(point);
+    }
+    return points;
+  };
+
+  const inFrame = ({ x, y }: Point) =>
+    x > -0.02 * width && y > -0.02 * height && x < 1.02 * width && y < 1.02 * height;
+  const middleX = (line: Line) =>
+    (line.offset - (height / 2) * Math.sin(line.angle)) / Math.cos(line.angle);
+  const middleY = (line: Line) =>
+    (line.offset - (width / 2) * Math.cos(line.angle)) / Math.sin(line.angle);
+  upright.sort((a, b) => middleX(a) - middleX(b));
+  level.sort((a, b) => middleY(a) - middleY(b));
+
+  let best: { score: number; sides: Point[][] } | null = null;
+  for (const [i, left] of upright.entries())
+    for (const right of upright.slice(i + 1))
+      for (const [j, top] of level.entries())
+        for (const bottom of level.slice(j + 1)) {
+          const quad = [
+            intersect(top, left),
+            intersect(top, right),
+            intersect(bottom, right),
+            intersect(bottom, left),
+          ];
+          if (!quad.every(inFrame)) continue;
+          // Diện tích có dấu: âm hoặc quá nhỏ nghĩa là các đường cắt chéo nhau.
+          const area =
+            quad.reduce((sum, point, k) => {
+              const next = quad[(k + 1) % 4];
+              return sum + point.x * next.y - next.x * point.y;
+            }, 0) /
+            2 /
+            (width * height);
+          if (area < MIN_PAPER_AREA) continue;
+          const sides = quad.map((point, k) => edgePoints(point, quad[(k + 1) % 4]));
+          const support = sides.map((points) => points.length / EDGE_SAMPLES);
+          if (Math.min(...support) < MIN_EDGE_SUPPORT) continue;
+          // Hai cạnh kề còn chạy tiếp ra ngoài cạnh k thì cạnh k chỉ là dòng chữ trong giấy.
+          const cutShort = quad.some((point, k) => {
+            const next = quad[(k + 1) % 4];
+            const before = edgePoints(quad[(k + 3) % 4], point, 1.04, 1.16, 8);
+            const after = edgePoints(next, quad[(k + 2) % 4], -0.16, -0.04, 8);
+            return before.length >= 6 && after.length >= 6;
+          });
+          if (cutShort) continue;
+          // Mép phải thấy được tới sát góc, nếu không cạnh đó là vân bàn nằm ngoài tờ giấy.
+          const ends = quad.reduce((sum, point, k) => {
+            const next = quad[(k + 1) % 4];
+            return (
+              sum +
+              edgePoints(point, next, 0.01, 0.08, 6).length +
+              edgePoints(point, next, 0.92, 0.99, 6).length
+            );
+          }, 0);
+          // Cùng độ rõ thì chọn khung lớn, vì bảng và khung in nằm bên trong tờ giấy.
+          const score =
+            (support.reduce((sum, value) => sum + value, 0) / 4) ** 2 *
+            Math.sqrt(area) *
+            (ends / 48);
+          if (!best || score > best.score) best = { score, sides };
+        }
+  if (!best) return null;
+
+  const [top, right, bottom, left] = best.sides.map(fitLine);
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+  return [
+    intersect(top, left),
+    intersect(top, right),
+    intersect(bottom, right),
+    intersect(bottom, left),
+  ].map(({ x, y }) => ({
+    x: clamp(x / (width - 1)),
+    y: clamp(y / (height - 1)),
   })) as Corners;
 }
 
@@ -264,6 +395,7 @@ async function readPixels(file: File, maxSize: number): Promise<ImageData> {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(drawable, 0, 0, canvas.width, canvas.height);

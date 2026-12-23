@@ -20,7 +20,7 @@ export function buildCsp({ isDev }: { isDev: boolean }): string {
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     // Ảnh người dùng (blob:/data:) và QR VietQR (img.vietqr.io).
-    "img-src": ["'self'", "blob:", "data:", "https:"],
+    "img-src": ["'self'", "blob:", "data:", "https://img.vietqr.io"],
     "font-src": ["'self'", "data:"],
     "connect-src": [
       "'self'",

@@ -14,6 +14,12 @@ describe("findSensitiveRanges", () => {
     ["Số CCCD: 001203004567, cấp ngày 12/05/2021", ["001203004567"]],
     ["ĐT 0912 345 678 hoặc +84 912.345.678", ["0912 345 678", "+84 912.345.678"]],
     ["Email: an.nguyen+hs@mail.example.vn.", ["an.nguyen+hs@mail.example.vn"]],
+    // Các kiểu OCR đọc sai "@" gặp thật trên trang scan.
+    ["Gửi an.nguyen(@example.com nhé", ["an.nguyen(@example.com"]],
+    ["Gửi an.nguyen(@)example.com nhé", ["an.nguyen(@)example.com"]],
+    ["Gửi an.nguyen(Đ9example.com nhé", ["an.nguyen(Đ9example.com"]],
+    ["Gửi contact(congty.vn nhé", ["contact(congty.vn"]],
+    ["Email: leanh 2004(@gmail.com (nhà)", ["leanh 2004(@gmail.com"]],
     ["STK: 1234567 tại ngân hàng", ["1234567"]],
     ["Số tài khoản 19034567890123", ["19034567890123"]],
     ["Hộ chiếu số B1234567", ["B1234567"]],
@@ -26,6 +32,7 @@ describe("findSensitiveRanges", () => {
     "Tổng cộng 1.250.000.000 đồng",
     "Ngày 23/12/2026, trang 12",
     "Mã đơn 123456",
+    "Hàm f(2.5) và mục (a.b), email: xem bên dưới",
     "Điều 5 khoản 2 Nghị định 123/2024",
   ])("bỏ qua %s", (text) => {
     expect(found(text)).toEqual([]);

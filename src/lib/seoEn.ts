@@ -4,7 +4,7 @@ import { tools } from "./tools";
 
 export const HOME_TITLE_EN = "Picsmith — Free Online Image & PDF Tools";
 export const HOME_DESCRIPTION_EN =
-  "Free image and PDF tools that run right in your browser: compress images, remove backgrounds with AI, erase logos, sign PDFs, create QR codes... No uploads, no usage limits.";
+  "Free image and PDF tools that run right in your browser: compress images, remove backgrounds with AI, sign PDFs, create QR codes. No uploads, no limits.";
 
 export const INFO_PAGES_EN = {
   guides: {
@@ -20,7 +20,7 @@ export const INFO_PAGES_EN = {
   "privacy-policy": {
     title: "Privacy Policy",
     description:
-      "Picsmith privacy policy: files are processed 100% in your browser, images are never stored, and no personal data is collected.",
+      "Picsmith privacy policy: files are processed in your browser and never uploaded, and no personal data is collected.",
   },
   "terms-of-use": {
     title: "Terms of Use",

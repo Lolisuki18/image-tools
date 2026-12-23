@@ -8,6 +8,10 @@ import type { RedactBox } from "./redactPdf";
 import { loadPdfDocument } from "./thumbnail";
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+// OCR hay đọc "@" thành "(@", "(@)", "(9", "(Đ" hoặc chỉ "(".
+const MISREAD_EMAIL = /[\w.+-]+\(\S{0,3}?[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi;
+// Sau nhãn "Email:" thì che cả khi "@" sai hẳn hoặc dấu "_" bị đọc thành khoảng trắng.
+const LABELLED_EMAIL = /mail[^\S\n]*:[^\S\n]*(\S+(?: \S+)?\.[a-z]{2,})/gi;
 // 9–19 chữ số (CCCD, điện thoại, tài khoản, thẻ), cho phép ngăn cách từng nhóm.
 const LONG_NUMBER = /(?<![\d.,])\+?\d(?:[ .-]?\d){8,18}(?!\d)/g;
 const MONEY = /^[1-9]\d{0,2}(?:[.,]\d{3})+$/;
@@ -25,7 +29,11 @@ export function findSensitiveRanges(text: string): TextRange[] {
     if (!ranges.some((range) => start < range.end && end > range.start))
       ranges.push({ start, end });
   };
+  for (const match of text.matchAll(LABELLED_EMAIL)) {
+    add(match.index + match[0].length - match[1].length, match[1]);
+  }
   for (const match of text.matchAll(EMAIL)) add(match.index, match[0]);
+  for (const match of text.matchAll(MISREAD_EMAIL)) add(match.index, match[0]);
   for (const match of text.matchAll(LONG_NUMBER)) {
     if (!MONEY.test(match[0])) add(match.index, match[0]);
   }

@@ -6,7 +6,12 @@ export const SITE_NAME = "Picsmith";
 
 // Canonical, sitemap và OG đều dựa vào giá trị này — xem resolveSiteUrl để biết quy tắc
 // (production thiếu biến thì fail sớm, preview Vercel tự dùng URL của deployment).
-export const SITE_URL = resolveSiteUrl(process.env);
+// Phải gọi đích danh NEXT_PUBLIC_SITE_URL: trình duyệt không có sẵn process.env, Next chỉ thay
+// những biến được viết ra đầy đủ.
+export const SITE_URL = resolveSiteUrl({
+  ...process.env,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+});
 
 export const HOME_TITLE = "Picsmith — Công cụ xử lý ảnh & PDF online miễn phí";
 
