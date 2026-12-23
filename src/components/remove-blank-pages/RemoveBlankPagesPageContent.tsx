@@ -79,7 +79,7 @@ const copy: ToolPageCopy = {
       },
       {
         icon: ShieldCheck,
-        title: "100% Bảo mật & Miễn phí",
+        title: "Miễn phí, xử lý trên máy bạn",
         description: "Mọi bước chạy trên trình duyệt — file không rời khỏi thiết bị.",
         color: "emerald" as const,
       },
@@ -98,7 +98,7 @@ const copy: ToolPageCopy = {
       },
       {
         icon: ShieldCheck,
-        title: "100% Secure & Free",
+        title: "Free & On Your Device",
         description: "Everything runs in your browser — files never leave your device.",
         color: "emerald" as const,
       },

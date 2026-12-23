@@ -28,7 +28,7 @@ const featuresVi = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Bảo mật & Miễn phí",
+    title: "Miễn phí, xử lý trên máy bạn",
     description:
       "Mọi dữ liệu (mật khẩu Wi-Fi, số tài khoản, danh thiếp) được xử lý trực tiếp trên trình duyệt bằng Canvas và SVG. Không có dữ liệu nào bị tải lên máy chủ.",
   },
@@ -51,7 +51,7 @@ const featuresEn = [
   },
   {
     icon: ShieldCheck,
-    title: "100% Secure & Free",
+    title: "Free & On Your Device",
     description:
       "All data (Wi-Fi passwords, account numbers, business cards) is processed directly in your browser using Canvas and SVG. No data is ever uploaded to a server.",
   },
@@ -109,7 +109,7 @@ const faqsVi = [
   {
     question: "Mã QR chuyển khoản VietQR tạo ở đây có an toàn không?",
     answer:
-      "Tuyệt đối an toàn. Toàn bộ chuỗi mã VietQR được tính toán theo chuẩn EMVCo và kiểm tra mã CRC16-CCITT ngay trên trình duyệt của bạn (100% Client-side). Công cụ không sử dụng máy chủ trung gian và không lưu trữ bất kỳ số tài khoản hay thông tin chuyển khoản nào của bạn.",
+      "Thông tin của bạn không rời khỏi máy. Toàn bộ chuỗi mã VietQR được tính toán theo chuẩn EMVCo và kiểm tra mã CRC16-CCITT ngay trên trình duyệt của bạn (100% Client-side). Công cụ không sử dụng máy chủ trung gian và không lưu trữ bất kỳ số tài khoản hay thông tin chuyển khoản nào của bạn.",
   },
   {
     question: "Quét mã Wi-Fi có tự động kết nối được không?",
@@ -137,7 +137,7 @@ const faqsEn = [
   {
     question: "Is the VietQR transfer code generated here safe?",
     answer:
-      "Completely safe. The entire VietQR payload is computed following the EMVCo standard and CRC16-CCITT checksum right in your browser (100% client-side). No intermediary server is used, and no account number or transfer information is ever stored.",
+      "Your details never leave your device. The entire VietQR payload is computed following the EMVCo standard and CRC16-CCITT checksum right in your browser (100% client-side). No intermediary server is used, and no account number or transfer information is ever stored.",
   },
   {
     question: "Does scanning the Wi-Fi code connect automatically?",
