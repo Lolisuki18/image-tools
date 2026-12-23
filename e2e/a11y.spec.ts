@@ -46,3 +46,14 @@ for (const path of PAGES) {
     ).toEqual([]);
   });
 }
+
+test("trợ năng: vùng chọn file đủ tương phản ở giao diện tối", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/compress-image");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  const { violations } = await new AxeBuilder({ page })
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(violations.flatMap((v) => v.nodes.map((n) => n.target))).toEqual([]);
+});

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ZenHidden from "@/components/layout/ZenHidden";
@@ -24,22 +24,96 @@ import {
 } from "@/lib/seo";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin", "vietnamese"],
+// Phông đặt sẵn trong repo, chỉ gồm chữ Latin và tiếng Việt: bản của next/font/google kéo thêm
+// file latin-ext (~100 KB) vì nó cũng nhận các chữ ă, đ, ơ, ư. Mỗi phông chia hai file theo
+// unicode-range, ghép lại ở globals.css.
+const interVietnamese = localFont({
+  src: "../fonts/inter-vietnamese.woff2",
+  weight: "100 900",
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-inter-vietnamese",
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB",
+    },
+  ],
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
+const inter = localFont({
+  src: "../fonts/inter-latin.woff2",
+  weight: "100 900",
   display: "swap",
-  variable: "--font-heading",
+  variable: "--font-inter-latin",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin", "vietnamese"],
+const jakartaVietnamese = localFont({
+  src: "../fonts/plus-jakarta-sans-vietnamese.woff2",
+  weight: "200 800",
   display: "swap",
-  variable: "--font-mono",
+  variable: "--font-heading-vietnamese",
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB",
+    },
+  ],
+});
+
+const jakarta = localFont({
+  src: "../fonts/plus-jakarta-sans-latin.woff2",
+  weight: "200 800",
+  display: "swap",
+  variable: "--font-heading-latin",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
+});
+
+const monoVietnamese = localFont({
+  src: "../fonts/jetbrains-mono-vietnamese.woff2",
+  weight: "100 800",
+  display: "swap",
+  variable: "--font-mono-vietnamese",
+  adjustFontFallback: false,
+  preload: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB",
+    },
+  ],
+});
+
+const mono = localFont({
+  src: "../fonts/jetbrains-mono-latin.woff2",
+  weight: "100 800",
+  display: "swap",
+  variable: "--font-mono-latin",
+  preload: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -75,7 +149,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${interVietnamese.variable} ${inter.variable} ${jakartaVietnamese.variable} ${jakarta.variable} ${monoVietnamese.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -108,8 +182,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             "@type": "WebSite",
             name: SITE_NAME,
             url: SITE_URL,
-            description: HOME_DESCRIPTION,
-            inLanguage: "vi",
+            inLanguage: ["vi", "en"],
           }}
         />
         <SkipLink />

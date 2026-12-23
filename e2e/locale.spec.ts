@@ -44,3 +44,24 @@ test("/en/<lạ>: 404 bằng tiếng Anh, không lỗi hydrate", async ({ page }
   await expect(page.locator("h1").first()).toHaveText("Page not found");
   expect(errors).toEqual([]);
 });
+
+test("HTML gốc khai báo đúng ngôn ngữ khi chưa chạy script", async ({ request }) => {
+  for (const [path, lang] of [
+    ["/", "vi"],
+    ["/merge-pdf", "vi"],
+    ["/en", "en"],
+    ["/en/merge-pdf", "en"],
+  ])
+    expect(await (await request.get(path)).text()).toContain(`<html lang="${lang}"`);
+});
+
+test("chân trang dẫn tới giấy phép nguồn mở", async ({ page, request }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("link", { name: "Giấy phép nguồn mở" })).toHaveAttribute(
+    "href",
+    "/third-party-licenses.txt"
+  );
+  const text = await (await request.get("/third-party-licenses.txt")).text();
+  for (const name of ["MI-GAN", "Real-ESRGAN", "@imgly/background-removal", "heic-to"])
+    expect(text).toContain(name);
+});
