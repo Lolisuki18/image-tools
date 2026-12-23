@@ -22,7 +22,7 @@ jobs:
       # Bắt buộc cho build production (xem src/lib/seo.ts). Giá trị giả cho CI.
       NEXT_PUBLIC_SITE_URL: https://ci.example.com
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
