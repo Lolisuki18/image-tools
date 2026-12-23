@@ -22,6 +22,7 @@ const T = {
   badgeNoAccount: { vi: "Không cần đăng ký tài khoản", en: "No account required" },
   popularTools: { vi: "Công cụ phổ biến", en: "Popular Tools" },
   aboutUs: { vi: "Về chúng tôi", en: "About Us" },
+  guides: { vi: "Hướng dẫn", en: "Guides" },
   about: { vi: "Giới thiệu", en: "About" },
   privacyPolicy: { vi: "Chính sách bảo mật", en: "Privacy Policy" },
   termsOfUse: { vi: "Điều khoản sử dụng", en: "Terms of Use" },
@@ -93,6 +94,14 @@ export default function Footer() {
               {T.aboutUs[locale]}
             </p>
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
+              <li>
+                <Link
+                  href="/guides"
+                  className="transition-colors hover:text-primary dark:hover:text-blue-400"
+                >
+                  {T.guides[locale]}
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/about"

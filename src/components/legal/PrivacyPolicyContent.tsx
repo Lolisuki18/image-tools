@@ -23,8 +23,8 @@ const T = {
     en: "Every tool on this site (image compression, format conversion, AI background removal, QR code generation, PDF merging...) runs entirely in your browser (100% client-side) using JavaScript, WebGL, and WebAssembly.",
   },
   s1Callout: {
-    vi: "🛡️ File ảnh, PDF hay dữ liệu của bạn không bao giờ được gửi lên máy chủ của chúng tôi hay bất kỳ bên thứ ba nào. Mọi phép toán diễn ra trực tiếp trong chip CPU/GPU của máy bạn, và dữ liệu tự động biến mất khi bạn đóng hoặc tải lại trang.",
-    en: "🛡️ Your image, PDF, or data files are never sent to our servers or any third party. Every computation happens directly on your device's CPU/GPU chip, and the data automatically disappears when you close or reload the page.",
+    vi: "🛡️ File ảnh, PDF hay dữ liệu của bạn không bao giờ được gửi lên máy chủ của chúng tôi hay bất kỳ bên thứ ba nào. Mọi phép toán diễn ra trực tiếp trong chip CPU/GPU của máy bạn, và không được lưu lại sau khi bạn đóng trang, trừ bản nháp trên chính máy bạn (xem mục 3).",
+    en: "🛡️ Your image, PDF, or data files are never sent to our servers or any third party. Every computation happens directly on your device's CPU/GPU chip, and nothing is kept after you close the page, except drafts on your own device (see section 3).",
   },
   s2Title: { vi: "2. Dữ liệu chúng tôi thu thập", en: "2. Data we collect" },
   s2Para: {
@@ -36,8 +36,8 @@ const T = {
     en: "3. Cookies and on-device storage",
   },
   s3Para: {
-    vi: "Trang web không hiển thị quảng cáo và không dùng cookie theo dõi. Các tùy chọn của bạn (giao diện sáng/tối, ngôn ngữ, công cụ yêu thích...) chỉ được lưu trong trình duyệt trên máy bạn; bạn có thể xóa bất cứ lúc nào bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt. Riêng chữ ký chỉ được lưu khi bạn tự bấm “Lưu chữ ký này để dùng lại” trong công cụ Ký PDF, cũng chỉ nằm trên máy bạn, và xóa được ngay tại đó.",
-    en: "This site shows no ads and uses no tracking cookies. Your preferences (light/dark theme, language, favorite tools...) are stored only in the browser on your device; you can erase them at any time by clearing this site's data in your browser settings. A signature is stored only if you choose “Save this signature for next time” in the Sign PDF tool; it also stays on your device, and you can delete it right there.",
+    vi: "Trang web không hiển thị quảng cáo và không dùng cookie theo dõi. Các tùy chọn của bạn (giao diện sáng/tối, ngôn ngữ, công cụ yêu thích...) chỉ được lưu trong trình duyệt trên máy bạn; bạn có thể xóa bất cứ lúc nào bằng cách xóa dữ liệu trang web trong cài đặt trình duyệt. Riêng chữ ký chỉ được lưu khi bạn tự bấm “Lưu chữ ký này để dùng lại” trong công cụ Ký PDF, cũng chỉ nằm trên máy bạn, và xóa được ngay tại đó. Khi bạn đang làm dở (ví dụ ghi chữ, ký, che thông tin PDF, quét giấy tờ), công cụ tự lưu bản nháp gồm file và phần đã làm vào trình duyệt để bạn mở lại được. Bản nháp bị xóa khi bạn tải kết quả về hoặc bấm “Xóa bản nháp”, và hết hạn sau 24 giờ (được dọn khi bạn mở lại trang web). Đừng để việc dở dang trên máy dùng chung.",
+    en: "This site shows no ads and uses no tracking cookies. Your preferences (light/dark theme, language, favorite tools...) are stored only in the browser on your device; you can erase them at any time by clearing this site's data in your browser settings. A signature is stored only if you choose “Save this signature for next time” in the Sign PDF tool; it also stays on your device, and you can delete it right there. While you have unfinished work (such as writing on, signing, or redacting a PDF, or scanning documents), the tool saves a draft with the file and your changes in your browser so you can reopen it. The draft is deleted when you download the result or choose “Delete draft”, and it expires after 24 hours (it is cleaned up the next time you open the site). Avoid leaving unfinished work on a shared computer.",
   },
   s4Title: {
     vi: "4. Thay đổi chính sách & Quyền trẻ em",

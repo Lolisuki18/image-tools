@@ -7,12 +7,16 @@ import { getPdfPageCount } from "@/lib/pdf/getPageCount";
 import { loadPdfDocument, renderPageThumbnail } from "@/lib/pdf/thumbnail";
 import { mergePdfPages } from "@/lib/pdf/merge";
 import { saveBlob } from "@/lib/saveBlob";
+import { readCarried, useCarry } from "@/lib/carriedState";
+import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { useLocale } from "@/hooks/useLocale";
 import type { PdfPageItem, PdfRotation, PdfSourceFile } from "./types";
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 const MAX_TOTAL_PAGES = 200;
 const THUMBNAIL_MAX_DIMENSION = 400;
+
+type CarriedPage = { fileIndex: number; pageIndex: number; rotation: PdfRotation };
 
 export function usePdfMerger() {
   const locale = useLocale();
@@ -27,6 +31,23 @@ export function usePdfMerger() {
     pagesRef.current = pages;
   }, [pages]);
   const removedIdsRef = useRef<Set<string>>(new Set());
+
+  // Thứ tự, góc xoay và trang đã bỏ, để dựng lại sau khi đổi ngôn ngữ hoặc mở bản nháp.
+  const fileCountRef = useRef(0);
+  const carriedPages = useRef(readCarried<CarriedPage[] | null>("merge.pages", null));
+  const pageChoices = useMemo(
+    () =>
+      pages.map(({ sourceId, sourcePageIndex, rotation }) => ({
+        fileIndex:
+          sources.find((source) => source.sourceId === sourceId)?.fileIndex ?? -1,
+        pageIndex: sourcePageIndex,
+        rotation,
+      })),
+    [pages, sources]
+  );
+  useCarry("merge.pages", pages.length > 0 ? pageChoices : undefined);
+  const [arranged, setArranged] = useState(false);
+  useUnsavedWarning(arranged && pages.length > 0);
 
   const renderThumbnailsForSource = useCallback(
     async (source: PdfSourceFile, pageItems: PdfPageItem[]) => {
@@ -43,7 +64,7 @@ export function usePdfMerger() {
               const { dataUrl, originalRotation } = await renderPageThumbnail(
                 doc,
                 item.sourcePageIndex + 1,
-                item.rotation,
+                0, // góc người dùng xoay được áp bằng CSS
                 THUMBNAIL_MAX_DIMENSION
               );
               if (removedIdsRef.current.has(item.id)) continue;
@@ -101,8 +122,12 @@ export function usePdfMerger() {
     async (files: File[]) => {
       setRejectionError(null);
       const toRender: { source: PdfSourceFile; pageItems: PdfPageItem[] }[] = [];
+      const restore = carriedPages.current;
+      carriedPages.current = null;
 
       for (const file of files) {
+        const fileIndex = fileCountRef.current++;
+        if (restore && !restore.some((page) => page.fileIndex === fileIndex)) continue;
         if (file.size > MAX_FILE_SIZE_BYTES) {
           setRejectionError(
             locale === "en"
@@ -148,14 +173,21 @@ export function usePdfMerger() {
         }
 
         const sourceId = createId();
-        const source: PdfSourceFile = { sourceId, file, fileBytes, pageCount };
-        const pageItems: PdfPageItem[] = Array.from({ length: pageCount }, (_, i) => ({
+        const source: PdfSourceFile = { sourceId, file, fileIndex, fileBytes, pageCount };
+        const choices: CarriedPage[] =
+          restore?.filter((page) => page.fileIndex === fileIndex) ??
+          Array.from({ length: pageCount }, (_, pageIndex) => ({
+            fileIndex,
+            pageIndex,
+            rotation: 0,
+          }));
+        const pageItems: PdfPageItem[] = choices.map(({ pageIndex, rotation }) => ({
           id: createId(),
           sourceId,
           sourceFileName: file.name,
-          sourcePageIndex: i,
+          sourcePageIndex: pageIndex,
           originalRotation: 0,
-          rotation: 0,
+          rotation,
           status: "loading",
         }));
 
@@ -163,6 +195,24 @@ export function usePdfMerger() {
         setPages((prev) => [...prev, ...pageItems]);
         pagesRef.current = [...pagesRef.current, ...pageItems];
         toRender.push({ source, pageItems });
+      }
+
+      if (restore) {
+        const rank = new Map<string, number>();
+        for (const { source, pageItems } of toRender)
+          for (const item of pageItems)
+            rank.set(
+              item.id,
+              restore.findIndex(
+                (page) =>
+                  page.fileIndex === source.fileIndex &&
+                  page.pageIndex === item.sourcePageIndex
+              )
+            );
+        setPages((prev) =>
+          [...prev].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
+        );
+        setArranged(true);
       }
 
       for (const { source, pageItems } of toRender) {
@@ -173,6 +223,7 @@ export function usePdfMerger() {
   );
 
   const removePage = useCallback((id: string) => {
+    setArranged(true);
     removedIdsRef.current.add(id);
     const removedPage = pagesRef.current.find((p) => p.id === id);
     setPages((prev) => prev.filter((p) => p.id !== id));
@@ -187,6 +238,7 @@ export function usePdfMerger() {
   }, []);
 
   const rotatePage = useCallback((id: string) => {
+    setArranged(true);
     setPages((prev) =>
       prev.map((p) =>
         p.id === id ? { ...p, rotation: ((p.rotation + 90) % 360) as PdfRotation } : p
@@ -195,6 +247,7 @@ export function usePdfMerger() {
   }, []);
 
   const movePage = useCallback((id: string, direction: "left" | "right") => {
+    setArranged(true);
     setPages((prev) => {
       const idx = prev.findIndex((p) => p.id === id);
       if (idx === -1) return prev;
@@ -210,6 +263,7 @@ export function usePdfMerger() {
     pagesRef.current.forEach((p) => removedIdsRef.current.add(p.id));
     setPages([]);
     setSources([]);
+    setArranged(false);
     setRejectionError(null);
     setMergeState("idle");
     setMergeErrorMessage(null);
@@ -244,6 +298,7 @@ export function usePdfMerger() {
 
       const blob = await mergePdfPages(mergeSources, pageSpecs);
       await saveBlob(blob, "merge-pdf.pdf");
+      setArranged(false);
       setMergeState("idle");
     } catch (error) {
       setMergeState("error");
