@@ -12,7 +12,7 @@ const FORMAT_OPTIONS: {
 }[] = [
   { value: "jpeg", label: "JPG", descVi: "Nhỏ gọn", descEn: "Compact" },
   { value: "png", label: "PNG", descVi: "Trong suốt", descEn: "Transparent" },
-  { value: "webp", label: "WebP", descVi: "Tốt nhất", descEn: "Best" },
+  { value: "webp", label: "WebP", descVi: "Nhẹ, cho web", descEn: "Small, for web" },
 ];
 
 type ConversionSettingsProps = {

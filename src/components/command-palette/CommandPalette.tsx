@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Command, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import {
   setCommandPaletteOpen,
@@ -36,7 +36,10 @@ const T = {
     en: "Not sure which tool fits — pick one below:",
   },
   noResults: { vi: "Không tìm thấy công cụ phù hợp.", en: "No matching tools found." },
-  footerHint: { vi: "K để mở/đóng · Esc để đóng", en: "K to toggle · Esc to close" },
+  footerHint: {
+    vi: "Ctrl K để mở/đóng · Esc để đóng",
+    en: "Ctrl K to toggle · Esc to close",
+  },
 } as const;
 
 type DropState = { files: File[] } | null;
@@ -230,7 +233,6 @@ function CommandPaletteDialog() {
         </div>
 
         <div className="flex items-center gap-1.5 border-t border-slate-100 px-4 py-2 text-[11px] text-slate-500 dark:border-slate-800">
-          <Command size={11} />
           <span>{T.footerHint[locale]}</span>
         </div>
       </div>
