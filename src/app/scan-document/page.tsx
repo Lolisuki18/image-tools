@@ -5,7 +5,7 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ScanDocumentPageContent from "@/components/scan-document/ScanDocumentPageContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Quét giấy tờ bằng điện thoại thành PDF — Miễn phí, không cần cài app",
+  title: "Quét giấy tờ thành PDF miễn phí, không cần app",
   description:
     "Chụp giấy tờ bằng camera hoặc chọn ảnh có sẵn, tự tìm mép giấy, nắn thẳng, làm rõ chữ rồi xuất PDF nhiều trang. Miễn phí, xử lý trên trình duyệt.",
   path: "/scan-document",

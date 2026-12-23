@@ -5,7 +5,7 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import ExtractPdfImagesPageContent from "@/components/extract-pdf-images/ExtractPdfImagesPageContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Trích ảnh từ PDF online — Lấy ảnh JPEG gốc không giảm chất lượng",
+  title: "Trích ảnh từ PDF online, giữ nguyên chất lượng",
   description:
     "Trích các ảnh JPEG nhúng trong file PDF nguyên bản, tải từng ảnh hoặc cả gói .zip ngay trên trình duyệt. Miễn phí, không upload file lên máy chủ.",
   path: "/extract-pdf-images",

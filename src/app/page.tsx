@@ -78,8 +78,8 @@ const T = {
   },
   heroTitleLine2: { vi: "trực tiếp trên trình duyệt", en: "Right in Your Browser" },
   heroSubtitle: {
-    vi: "Nén ảnh, tách nền AI, tạo VietQR, ghép PDF và nhiều hơn thế. Mọi thao tác xử lý ngay trong RAM thiết bị của bạn — nhanh chóng, an toàn, không lo lộ lọt dữ liệu.",
-    en: "Compress images, remove backgrounds with AI, generate QR codes, merge PDFs, and more. Everything runs right in your device's RAM — fast, safe, and worry-free.",
+    vi: "Nén ảnh, tách nền AI, tạo VietQR, ghép PDF và nhiều hơn thế. Mọi thao tác xử lý ngay trên thiết bị của bạn, file không bị tải lên máy chủ.",
+    en: "Compress images, remove backgrounds with AI, generate QR codes, merge PDFs, and more. Everything runs right on your device, and your files are never uploaded.",
   },
   ctaExplore: { vi: "Khám phá", en: "Explore" },
   ctaExploreSuffix: { vi: "công cụ ngay", en: "tools now" },
@@ -90,12 +90,12 @@ const T = {
   statUploadLabel: { vi: "Tải lên máy chủ", en: "Uploaded to server" },
   statFree: { vi: "0đ", en: "$0" },
   statFreeLabel: { vi: "Miễn phí vĩnh viễn", en: "Forever free" },
-  feature1Title: { vi: "Bảo mật tuyệt đối", en: "Absolute Security" },
+  feature1Title: { vi: "File ở lại máy bạn", en: "Files Stay With You" },
   feature1Desc: {
     vi: "Ảnh cá nhân, CCCD, hóa đơn tài chính của bạn không bao giờ gửi qua internet.",
     en: "Your personal photos, ID cards, and financial documents never go over the internet.",
   },
-  feature2Title: { vi: "Tốc độ tức thì", en: "Instant Speed" },
+  feature2Title: { vi: "Không chờ upload", en: "No Upload Wait" },
   feature2Desc: {
     vi: "Không mất thời gian upload hay tải lại. Xử lý trực tiếp bằng sức mạnh CPU/GPU máy bạn.",
     en: "No time wasted uploading or reloading. Processed directly using your device's CPU/GPU.",
@@ -115,36 +115,36 @@ const T = {
     en: "WebAssembly & Web Worker Technology",
   },
   comparisonTitle: {
-    vi: "Vì sao xử lý trực tiếp trên trình duyệt lại vượt trội?",
-    en: "Why is processing directly in the browser better?",
+    vi: "Xử lý trực tiếp trên trình duyệt khác gì?",
+    en: "What is different about processing in your browser?",
   },
   comparisonSubtitle: {
-    vi: "Đa số các trang web trực tuyến bắt bạn tải file lên máy chủ của họ rồi xử lý. Điều này tiềm ẩn nguy cơ bảo mật và phụ thuộc vào đường truyền mạng.",
-    en: "Most online tools make you upload your file to their server before processing it. This carries security risks and depends on your network connection.",
+    vi: "Nhiều trang web yêu cầu bạn tải file lên máy chủ của họ rồi xử lý. Khi đó file của bạn rời khỏi máy và tốc độ phụ thuộc vào đường truyền mạng.",
+    en: "Many online tools make you upload your file to their server before processing it. Your file then leaves your device, and the speed depends on your connection.",
   },
-  traditionalTitle: { vi: "Web công cụ truyền thống", en: "Traditional web tools" },
+  traditionalTitle: { vi: "Công cụ xử lý trên máy chủ", en: "Server-based tools" },
   traditionalItems: {
     vi: [
-      "Tải ảnh lên server máy chủ bên thứ ba không rõ nguồn gốc.",
-      "Mạng yếu sẽ tải lên rất lâu, dễ bị đứt quãng giữa chừng.",
-      "Thường giới hạn số lần tải, kích thước file hoặc ép mua gói VIP.",
+      "Ảnh được gửi lên máy chủ của bên cung cấp.",
+      "Mạng yếu thì tải lên lâu, có thể bị ngắt giữa chừng.",
+      "Có thể giới hạn số lượt, kích thước file hoặc cần mua gói trả phí.",
     ],
     en: [
-      "Uploads your image to an unknown third-party server.",
+      "Your image is sent to the provider's server.",
       "Weak connections mean slow uploads that can fail midway.",
-      "Often limits usage count, file size, or pushes a paid upgrade.",
+      "May limit usage or file size, or need a paid plan.",
     ],
   },
-  modernTitle: { vi: "Picsmith (Hiện đại)", en: "Picsmith (Modern)" },
+  modernTitle: { vi: "Picsmith", en: "Picsmith" },
   modernItems: {
     vi: [
       {
         bold: "100% Client-side:",
-        rest: "Dữ liệu chỉ nằm trong bộ nhớ RAM trình duyệt của bạn.",
+        rest: "File và bản nháp chỉ nằm trong trình duyệt trên máy bạn.",
       },
       {
-        bold: "Tốc độ bản địa:",
-        rest: "Xử lý siêu tốc với Canvas 2D, WebGL và AI ONNX Runtime.",
+        bold: "Không chờ mạng:",
+        rest: "Xử lý bằng Canvas 2D, WebGL và AI ONNX Runtime ngay trên máy.",
       },
       {
         bold: "Hoàn toàn tự do:",
@@ -154,11 +154,11 @@ const T = {
     en: [
       {
         bold: "100% Client-side:",
-        rest: "Your data only ever lives in your browser's RAM.",
+        rest: "Your files and drafts stay in the browser on your device.",
       },
       {
-        bold: "Native speed:",
-        rest: "Blazing-fast processing with Canvas 2D, WebGL, and the ONNX Runtime AI engine.",
+        bold: "No network wait:",
+        rest: "Processed on your device with Canvas 2D, WebGL, and the ONNX Runtime AI engine.",
       },
       {
         bold: "Completely free:",
@@ -166,14 +166,14 @@ const T = {
       },
     ],
   },
-  aiSectionBadge: { vi: "Công nghệ độc quyền", en: "Exclusive Technology" },
+  aiSectionBadge: { vi: "AI trên máy bạn", en: "On-Device AI" },
   aiSectionTitle: {
-    vi: "AI chạy thẳng trên trình duyệt — không nơi nào miễn phí làm được",
-    en: "AI that runs right in your browser — free, and nowhere else does this",
+    vi: "AI chạy thẳng trên trình duyệt, miễn phí",
+    en: "AI that runs right in your browser, for free",
   },
   aiSectionSubtitle: {
-    vi: "Các công cụ dưới đây chạy mô hình AI (ONNX Runtime + WebAssembly) ngay trên máy bạn — không upload ảnh lên server nào, kể cả các dịch vụ AI trả phí. Đây là phần chúng tôi đầu tư nhiều nhất.",
-    en: "The tools below run AI models (ONNX Runtime + WebAssembly) directly on your device — no image is ever uploaded, not even to paid AI services. This is where we invest the most.",
+    vi: "Các công cụ dưới đây chạy mô hình AI (ONNX Runtime + WebAssembly) ngay trên máy bạn — không upload ảnh lên server nào. Lần đầu dùng, trình duyệt cần tải mô hình AI về máy.",
+    en: "The tools below run AI models (ONNX Runtime + WebAssembly) directly on your device — no image is ever uploaded. The first time, your browser downloads the AI model.",
   },
   aiSectionCta: { vi: "Dùng thử ngay", en: "Try it now" },
 } as const;
@@ -460,7 +460,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 2a. Công cụ AI độc quyền (lợi thế kỹ thuật khó sao chép) ── */}
+      {/* ── 2a. Công cụ AI chạy trên máy người dùng ── */}
       <section className="mx-auto mt-14 max-w-5xl px-4 sm:mt-16 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl border border-fuchsia-200/60 bg-gradient-to-br from-fuchsia-50/70 via-white to-blue-50/50 p-6 shadow-sm sm:p-8 dark:border-fuchsia-900/40 dark:from-fuchsia-950/20 dark:via-[#0d1220] dark:to-blue-950/20">
           <div

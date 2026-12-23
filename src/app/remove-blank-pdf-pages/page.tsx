@@ -5,7 +5,7 @@ import ToolBreadcrumb from "@/components/tools/ToolBreadcrumb";
 import RemoveBlankPagesPageContent from "@/components/remove-blank-pages/RemoveBlankPagesPageContent";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Xóa trang trống PDF online — Tự động loại bỏ trang trắng miễn phí",
+  title: "Xóa trang trống trong PDF online miễn phí",
   description:
     "Tự động phát hiện và xóa các trang trống trong file PDF scan hoặc xuất từ phần mềm, ngay trên trình duyệt. Miễn phí, không upload file lên máy chủ.",
   path: "/remove-blank-pdf-pages",

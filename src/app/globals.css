@@ -45,6 +45,10 @@
 /* ─── Base Styles ─────────────────────────────────────────────────────────── */
 html {
   scroll-behavior: smooth;
+  /* Hai nửa của mỗi phông, xem src/app/layout.tsx */
+  --font-inter: var(--font-inter-vietnamese), var(--font-inter-latin);
+  --font-heading: var(--font-heading-vietnamese), var(--font-heading-latin);
+  --font-mono: var(--font-mono-vietnamese), var(--font-mono-latin);
 }
 
 body {
